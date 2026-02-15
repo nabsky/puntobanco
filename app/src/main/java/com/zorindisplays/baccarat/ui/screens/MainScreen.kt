@@ -4,9 +4,12 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.zorindisplays.baccarat.ui.components.roads.BeadResult
 import com.zorindisplays.baccarat.ui.components.roads.BeadRoadItem
+import com.zorindisplays.baccarat.ui.components.roads.BigRoadItem
 import com.zorindisplays.baccarat.ui.components.roads.Road
 import com.zorindisplays.baccarat.ui.components.sections.MinMaxSection
 import com.zorindisplays.baccarat.ui.components.sections.PairSection
@@ -17,6 +20,9 @@ import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 
 @Composable
 fun MainScreen() {
+    val density = LocalDensity.current
+    fun pxToDp(px: Float) = with(density) { px.toDp() }
+
     Road(
         centerX = 960f,
         topY = 185f,
@@ -52,4 +58,9 @@ fun MainScreen() {
     ResultSection()
     PairSection()
     PredictionSection()
+    BigRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(40, 185) }
+            .size(pxToDp(46f))
+    )
 }
