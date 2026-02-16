@@ -69,7 +69,15 @@ fun MainScreen() {
         modifier = Modifier
             .offset { IntOffset(40, 185+46) }
             .size(pxToDp(46f)),
-        links = listOf(true, false, false, false),
+        links = listOf(true, false, true, false),
         isPlayerPair = true
+    )
+    BigRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(40, 185+46+46) }
+            .size(pxToDp(46f)),
+        links = listOf(true, false, false, false),
+        isNatural = true,
+        tieCount = 3
     )
 }
