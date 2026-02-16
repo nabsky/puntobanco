@@ -83,4 +83,44 @@ fun MainScreen() {
         isNatural = true,
         tieCount = 3
     )
+    BigRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(40, 185+46+46+46) }
+            .size(pxToDp(46f)),
+        links = listOf(true, false, true, false),
+        isNatural = false,
+        tieCount = 0
+    )
+    BigRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(40, 185+46+46+46+46) }
+            .size(pxToDp(46f)),
+        links = listOf(true, false, true, false),
+        isNatural = false,
+        tieCount = 0
+    )
+    BigRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(40, 185+46+46+46+46+46) }
+            .size(pxToDp(46f)),
+        links = listOf(true, true, false, false),
+        isNatural = false,
+        tieCount = 0
+    )
+    BigRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(40+46, 185+46+46+46+46+46) }
+            .size(pxToDp(46f)),
+        links = listOf(false, true, false, true),
+        isNatural = false,
+        tieCount = 0
+    )
+    BigRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(40+46+46, 185+46+46+46+46+46) }
+            .size(pxToDp(46f)),
+        links = listOf(false, false, false, true),
+        isNatural = false,
+        tieCount = 0
+    )
 }
