@@ -11,6 +11,8 @@ import com.zorindisplays.baccarat.ui.components.roads.BeadResult
 import com.zorindisplays.baccarat.ui.components.roads.BeadRoadItem
 import com.zorindisplays.baccarat.ui.components.roads.BigRoadItem
 import com.zorindisplays.baccarat.ui.components.roads.BigRoadResult
+import com.zorindisplays.baccarat.ui.components.roads.DerivedRoadItem
+import com.zorindisplays.baccarat.ui.components.roads.DerivedRoadShape
 import com.zorindisplays.baccarat.ui.components.roads.Road
 import com.zorindisplays.baccarat.ui.components.sections.MinMaxSection
 import com.zorindisplays.baccarat.ui.components.sections.PairSection
@@ -122,5 +124,56 @@ fun MainScreen() {
         links = listOf(false, false, false, true),
         isNatural = false,
         tieCount = 0
+    )
+
+    DerivedRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(1190, 562) }
+            .size(pxToDp(23f)),
+        color = BaccaratTheme.colors.bankerColor,
+        shape = DerivedRoadShape.SMALL,
+        links = listOf(false, false, true, false)
+    )
+    DerivedRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(1190, 562 + 23) }
+            .size(pxToDp(23f)),
+        color = BaccaratTheme.colors.bankerColor,
+        shape = DerivedRoadShape.SMALL,
+        links = listOf(true, false, false, false)
+    )
+
+    DerivedRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(1190, 712) }
+            .size(pxToDp(23f)),
+        color = BaccaratTheme.colors.bankerColor,
+        shape = DerivedRoadShape.BIG_EYE_BOY,
+        links = listOf(false, false, true, false)
+    )
+    DerivedRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(1190, 712 + 23) }
+            .size(pxToDp(23f)),
+        color = BaccaratTheme.colors.bankerColor,
+        shape = DerivedRoadShape.BIG_EYE_BOY,
+        links = listOf(true, false, false, false)
+    )
+
+    DerivedRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(1190, 862) }
+            .size(pxToDp(23f)),
+        color = BaccaratTheme.colors.bankerColor,
+        shape = DerivedRoadShape.COCKROACH,
+        links = listOf(false, false, true, false)
+    )
+    DerivedRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(1190, 862 + 23) }
+            .size(pxToDp(23f)),
+        color = BaccaratTheme.colors.bankerColor,
+        shape = DerivedRoadShape.COCKROACH,
+        links = listOf(true, false, false, false)
     )
 }
