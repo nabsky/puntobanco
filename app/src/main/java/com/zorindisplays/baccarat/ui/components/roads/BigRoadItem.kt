@@ -15,50 +15,69 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 
+enum class BigRoadResult { BANKER, PLAYER }
+
 @OptIn(ExperimentalTextApi::class)
 @Composable
 fun BigRoadItem(
     modifier: Modifier = Modifier,
 
+    // фон ячейки
     cellColor: Color = BaccaratTheme.colors.roadBackground,
 
+    // геометрия “пары/натурала”
     circleRadius: Float = 10f,
     circleStrokeWidth: Float = 4f,
     pairOffset: Float = 13f,
 
+    // геометрия кольца
     ringRadius: Float = 18f,
     ringStrokeWidth: Float = 6f,
 
-    naturalColor: Color = BaccaratTheme.colors.naturalColor,
+    // данные
+    result: BigRoadResult = BigRoadResult.BANKER,
+    isBankerPair: Boolean = false,
+    isNatural: Boolean = false,
+    isPlayerPair: Boolean = false,
+
+    // связи [top, right, bottom, left]
+    links: List<Boolean> = listOf(false, false, false, false),
+
+    // цвета (из темы)
     bankerColor: Color = BaccaratTheme.colors.bankerColor,
     playerColor: Color = BaccaratTheme.colors.playerColor,
+    naturalColor: Color = BaccaratTheme.colors.naturalColor,
 
+    // stroke кружков (ободки) — фон дороги
     strokeColor: Color = BaccaratTheme.colors.roadBackground,
 
     // TIE overlay
-    tieCount: Int = 4,
+    tieCount: Int = 0,
     tieColor: Color = BaccaratTheme.colors.tieColor,
 
     // tie slashes
     tieShift2Dx: Float = 2f,
     tieShift2Dy: Float = 9f,
 
-    // tie badge (when tieCount >= 3)
-    tieBadgeFillColor: Color = Color(0xFF0B6B3A), // зелёный
+    // tie badge text style
     tieBadgeTextStyle: TextStyle = BaccaratTheme.typography.beadRoadItem.copy(
         fontSize = 8.sp,
         textAlign = TextAlign.Center
     )
 ) {
-    // забираем из темы в composable-контексте (чтобы внутри Canvas не было @Composable обращений)
+    // захватываем всё в composable-контексте, чтобы внутри Canvas не вызывать @Composable геттеры
     val _cellColor = cellColor
-    val _naturalColor = naturalColor
     val _bankerColor = bankerColor
     val _playerColor = playerColor
+    val _naturalColor = naturalColor
     val _strokeColor = strokeColor
     val _tieColor = tieColor
-    val _tieBadgeFill = tieBadgeFillColor
     val _tieBadgeTextStyle = tieBadgeTextStyle
+
+    val ringColor = when (result) {
+        BigRoadResult.BANKER -> _bankerColor
+        BigRoadResult.PLAYER -> _playerColor
+    }
 
     val tm = rememberTextMeasurer()
 
@@ -69,17 +88,56 @@ fun BigRoadItem(
 
             val center = Offset(size.width / 2f, size.height / 2f)
 
-            // 2) кольцо (под всем)
+            // 2) связи (под всем, чтобы не перекрывать пары/тай)
+            val linkStroke = ringStrokeWidth
+            val top = links.getOrNull(0) == true
+            val right = links.getOrNull(1) == true
+            val bottom = links.getOrNull(2) == true
+            val left = links.getOrNull(3) == true
+
+            if (top) {
+                drawLine(
+                    color = ringColor,
+                    start = Offset(center.x, center.y - ringRadius),
+                    end = Offset(center.x, 0f),
+                    strokeWidth = linkStroke
+                )
+            }
+            if (right) {
+                drawLine(
+                    color = ringColor,
+                    start = Offset(center.x + ringRadius, center.y),
+                    end = Offset(size.width, center.y),
+                    strokeWidth = linkStroke
+                )
+            }
+            if (bottom) {
+                drawLine(
+                    color = ringColor,
+                    start = Offset(center.x, center.y + ringRadius),
+                    end = Offset(center.x, size.height),
+                    strokeWidth = linkStroke
+                )
+            }
+            if (left) {
+                drawLine(
+                    color = ringColor,
+                    start = Offset(center.x - ringRadius, center.y),
+                    end = Offset(0f, center.y),
+                    strokeWidth = linkStroke
+                )
+            }
+
+            // 3) кольцо (над связями)
             drawCircle(
-                color = _bankerColor,
+                color = ringColor,
                 radius = ringRadius,
                 center = center,
                 style = Stroke(width = ringStrokeWidth)
             )
 
-            // 3) TIE slashes (над кольцом, под кружками)
+            // 4) TIE slashes (над кольцом, под кружками)
             if (tieCount > 0) {
-
                 fun drawTieSlash(atCenter: Offset) {
                     val len = circleRadius * 2f
                     val half = len / 2f
@@ -90,7 +148,7 @@ fun BigRoadItem(
                     val p1 = atCenter - d
                     val p2 = atCenter + d
 
-                    // обводка как у пар: сначала "ободок" цветом фона дороги
+                    // обводка как у кружков: сначала "ободок" цветом фона дороги
                     drawLine(
                         color = _strokeColor,
                         start = p1,
@@ -134,13 +192,12 @@ fun BigRoadItem(
                 // badge bottom-left (как пара)
                 val badgeCenter = Offset(center.x - pairOffset, center.y + pairOffset)
 
-                // заливка
+                // ✅ зелёный = tieColor
                 drawCircle(
-                    color = _tieBadgeFill,
+                    color = _tieColor,
                     radius = circleRadius,
                     center = badgeCenter
                 )
-                // обводка как у пар
                 drawCircle(
                     color = _strokeColor,
                     radius = circleRadius,
@@ -148,9 +205,7 @@ fun BigRoadItem(
                     style = Stroke(width = circleStrokeWidth)
                 )
 
-                // если > 9 — пишем X
                 val text = if (tieCount > 9) "X" else tieCount.toString()
-
                 val layout = tm.measure(
                     text = text,
                     style = _tieBadgeTextStyle.copy(color = _strokeColor)
@@ -167,23 +222,28 @@ fun BigRoadItem(
                 drawText(layout, topLeft = Offset(x, y))
             }
 
-            // 4) кружки (важен порядок слоёв!)
-            // центральный natural
-            drawChip(center, _naturalColor)
+            // 5) кружки (важен порядок слоёв!)
+            // центральный natural — только если isNatural
+            if (isNatural) {
+                drawChip(center, _naturalColor)
+            }
 
-            // ✅ tie badge поверх natural, но под парами
+            // tie badge поверх natural, но под парами
             drawTieBadgeIfNeeded()
 
-            // пары поверх всего этого
-            drawChip(
-                Offset(center.x - pairOffset, center.y - pairOffset),
-                _bankerColor
-            )
-
-            drawChip(
-                Offset(center.x + pairOffset, center.y + pairOffset),
-                _playerColor
-            )
+            // пары — по флагам
+            if (isBankerPair) {
+                drawChip(
+                    Offset(center.x - pairOffset, center.y - pairOffset),
+                    _bankerColor
+                )
+            }
+            if (isPlayerPair) {
+                drawChip(
+                    Offset(center.x + pairOffset, center.y + pairOffset),
+                    _playerColor
+                )
+            }
         }
     }
 }

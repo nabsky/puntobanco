@@ -61,6 +61,15 @@ fun MainScreen() {
     BigRoadItem(
         modifier = Modifier
             .offset { IntOffset(40, 185) }
-            .size(pxToDp(46f))
+            .size(pxToDp(46f)),
+        links = listOf(false, false, true, false),
+        isBankerPair = true
+    )
+    BigRoadItem(
+        modifier = Modifier
+            .offset { IntOffset(40, 185+46) }
+            .size(pxToDp(46f)),
+        links = listOf(true, false, false, false),
+        isPlayerPair = true
     )
 }
