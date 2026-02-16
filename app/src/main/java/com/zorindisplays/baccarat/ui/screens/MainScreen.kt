@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import com.zorindisplays.baccarat.ui.components.roads.BeadResult
 import com.zorindisplays.baccarat.ui.components.roads.BeadRoadItem
 import com.zorindisplays.baccarat.ui.components.roads.BigRoadItem
+import com.zorindisplays.baccarat.ui.components.roads.BigRoadResult
 import com.zorindisplays.baccarat.ui.components.roads.Road
 import com.zorindisplays.baccarat.ui.components.sections.MinMaxSection
 import com.zorindisplays.baccarat.ui.components.sections.PairSection
@@ -63,7 +64,9 @@ fun MainScreen() {
             .offset { IntOffset(40, 185) }
             .size(pxToDp(46f)),
         links = listOf(false, false, true, false),
-        isBankerPair = true
+        isBankerPair = true,
+        result = BigRoadResult.BANKER,
+        tieCount = 1
     )
     BigRoadItem(
         modifier = Modifier

@@ -15,7 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 
-enum class BigRoadResult { BANKER, PLAYER }
+enum class BigRoadResult { BANKER, PLAYER, TIE }
 
 @OptIn(ExperimentalTextApi::class)
 @Composable
@@ -77,6 +77,7 @@ fun BigRoadItem(
     val ringColor = when (result) {
         BigRoadResult.BANKER -> _bankerColor
         BigRoadResult.PLAYER -> _playerColor
+        BigRoadResult.TIE -> _tieColor
     }
 
     val tm = rememberTextMeasurer()
@@ -95,46 +96,49 @@ fun BigRoadItem(
             val bottom = links.getOrNull(2) == true
             val left = links.getOrNull(3) == true
 
-            if (top) {
-                drawLine(
-                    color = ringColor,
-                    start = Offset(center.x, center.y - ringRadius),
-                    end = Offset(center.x, 0f),
-                    strokeWidth = linkStroke
-                )
-            }
-            if (right) {
-                drawLine(
-                    color = ringColor,
-                    start = Offset(center.x + ringRadius, center.y),
-                    end = Offset(size.width, center.y),
-                    strokeWidth = linkStroke
-                )
-            }
-            if (bottom) {
-                drawLine(
-                    color = ringColor,
-                    start = Offset(center.x, center.y + ringRadius),
-                    end = Offset(center.x, size.height),
-                    strokeWidth = linkStroke
-                )
-            }
-            if (left) {
-                drawLine(
-                    color = ringColor,
-                    start = Offset(center.x - ringRadius, center.y),
-                    end = Offset(0f, center.y),
-                    strokeWidth = linkStroke
-                )
-            }
+            if(result != BigRoadResult.TIE) {
 
-            // 3) кольцо (над связями)
-            drawCircle(
-                color = ringColor,
-                radius = ringRadius,
-                center = center,
-                style = Stroke(width = ringStrokeWidth)
-            )
+                if (top) {
+                    drawLine(
+                        color = ringColor,
+                        start = Offset(center.x, center.y - ringRadius),
+                        end = Offset(center.x, 0f),
+                        strokeWidth = linkStroke
+                    )
+                }
+                if (right) {
+                    drawLine(
+                        color = ringColor,
+                        start = Offset(center.x + ringRadius, center.y),
+                        end = Offset(size.width, center.y),
+                        strokeWidth = linkStroke
+                    )
+                }
+                if (bottom) {
+                    drawLine(
+                        color = ringColor,
+                        start = Offset(center.x, center.y + ringRadius),
+                        end = Offset(center.x, size.height),
+                        strokeWidth = linkStroke
+                    )
+                }
+                if (left) {
+                    drawLine(
+                        color = ringColor,
+                        start = Offset(center.x - ringRadius, center.y),
+                        end = Offset(0f, center.y),
+                        strokeWidth = linkStroke
+                    )
+                }
+
+                // 3) кольцо (над связями)
+                drawCircle(
+                    color = ringColor,
+                    radius = ringRadius,
+                    center = center,
+                    style = Stroke(width = ringStrokeWidth)
+                )
+            }
 
             // 4) TIE slashes (над кольцом, под кружками)
             if (tieCount > 0) {
