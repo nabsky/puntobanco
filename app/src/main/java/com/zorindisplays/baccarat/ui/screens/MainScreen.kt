@@ -13,6 +13,8 @@ import com.zorindisplays.baccarat.ui.components.roads.BigRoadItem
 import com.zorindisplays.baccarat.ui.components.roads.BigRoadResult
 import com.zorindisplays.baccarat.ui.components.roads.DerivedRoadItem
 import com.zorindisplays.baccarat.ui.components.roads.DerivedRoadShape
+import com.zorindisplays.baccarat.ui.components.roads.GameResult
+import com.zorindisplays.baccarat.ui.components.roads.GameResultItem
 import com.zorindisplays.baccarat.ui.components.roads.Road
 import com.zorindisplays.baccarat.ui.components.sections.MinMaxSection
 import com.zorindisplays.baccarat.ui.components.sections.PairSection
@@ -175,5 +177,11 @@ fun MainScreen() {
         color = BaccaratTheme.colors.bankerColor,
         shape = DerivedRoadShape.COCKROACH,
         links = listOf(true, false, false, false)
+    )
+    GameResultItem(
+        result = GameResult.BANKER,
+        isBankerPair = true,
+        isPlayerPair = true,
+        isNatural = false
     )
 }
