@@ -2,6 +2,7 @@ package com.zorindisplays.baccarat.ui.components.roads
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -23,17 +24,12 @@ enum class GameResult { BANKER, PLAYER, TIE }
 fun GameResultItem(
     modifier: Modifier = Modifier,
 
-    // где рисовать (внутри Canvas-координат родителя)
     origin: Offset = Offset(695f, 200f),
-
-    // размер "ячейки" этого виджета
     itemSize: Size = Size(716f, 724f),
 
-    // большой круг
     bigCircleDiameter: Float = 690f,
     bigCircleStrokeWidth: Float = 25f,
 
-    // результат
     result: GameResult,
     isBankerPair: Boolean,
     isPlayerPair: Boolean,
@@ -42,17 +38,13 @@ fun GameResultItem(
     showPairs: Boolean = true,
     showNatural: Boolean = true,
 
-    // цвета
     bankerColor: Color = BaccaratTheme.colors.bankerColor,
     playerColor: Color = BaccaratTheme.colors.playerColor,
     tieColor: Color = BaccaratTheme.colors.tieColor,
     naturalColor: Color = BaccaratTheme.colors.naturalColor,
 
-    // фон и "ободки" (как в BeadRoadItem)
-    backgroundColor: Color = BaccaratTheme.colors.roadBackground,
     strokeColor: Color = BaccaratTheme.colors.roadBackground,
 
-    // текст
     centerTextYOffset: Float = 20f,
     centerTextStyle: TextStyle = BaccaratTheme.typography.beadRoadItem.copy(
         textAlign = TextAlign.Center,
@@ -61,16 +53,28 @@ fun GameResultItem(
 ) {
     val tm = rememberTextMeasurer()
 
-    Canvas(modifier = modifier) {
-        // --- фон "ячейки" ---
-/*
-        drawRect(
-            color = backgroundColor,
-            topLeft = origin,
-            size = itemSize
-        )
-*/
+    // геометрия пар — считаем один раз на набор параметров
+    val pairGeom = remember(itemSize, bigCircleDiameter, bigCircleStrokeWidth) {
+        val bigR = bigCircleDiameter / 2f
+        val pairStrokeWidth = bigCircleStrokeWidth
 
+        val cx = itemSize.width / 2f
+        val cy = itemSize.height / 2f
+
+        val a = cx - cy
+        val under = 2f * bigR * bigR - a * a
+        val outerR = ((cx + cy) - sqrt(under.coerceAtLeast(0f))) / 2f
+
+        val pairRadiusRaw = outerR - pairStrokeWidth / 2f
+        val pairRadius = pairRadiusRaw.coerceAtLeast(0f)
+
+        Pair(outerR, pairRadius)
+    }
+
+    val outerR = pairGeom.first
+    val pairRadius = pairGeom.second
+
+    Canvas(modifier = modifier) {
         val fill = when (result) {
             GameResult.BANKER -> bankerColor
             GameResult.PLAYER -> playerColor
@@ -79,13 +83,9 @@ fun GameResultItem(
 
         val center = origin + Offset(itemSize.width / 2f, itemSize.height / 2f)
 
-        // --- большой круг: fill + stroke ---
+        // большой круг
         val bigR = bigCircleDiameter / 2f
-        drawCircle(
-            color = fill,
-            radius = bigR,
-            center = center
-        )
+        drawCircle(color = fill, radius = bigR, center = center)
         drawCircle(
             color = strokeColor,
             radius = bigR,
@@ -93,46 +93,28 @@ fun GameResultItem(
             style = Stroke(width = bigCircleStrokeWidth)
         )
 
-        // --- пары: stroke такой же толщины, как у большого круга ---
-        val pairStrokeWidth = bigCircleStrokeWidth
-
-        // Нужно подобрать размер пары так, чтобы:
-        // 1) внешний край обводки совпал с краями itemSize
-        // 2) центр пары лежал на границе большого круга "по середине обводки" => расстояние до центра = bigR
-        //
-        // Для top-left: centerPair = (outerR, outerR) от origin, где outerR = pairRadius + pairStrokeWidth/2
-        // Решаем: (cx - outerR)^2 + (cy - outerR)^2 = bigR^2, где cx=itemW/2, cy=itemH/2
-        val cx = itemSize.width / 2f
-        val cy = itemSize.height / 2f
-
-        val a = cx - cy
-        val under = 2f * bigR * bigR - a * a
-        // берем "малый" корень (чтобы outerR был адекватным и попал в угол)
-        val outerR = ((cx + cy) - sqrt(under.coerceAtLeast(0f))) / 2f
-
-        // радиус заливки (как в bead): сначала fill круг, потом stroke по той же окружности
-        val pairRadius = outerR - pairStrokeWidth / 2f
-
+        // пары
         fun drawPair(centerPair: Offset, color: Color) {
             drawCircle(color = color, radius = pairRadius, center = centerPair)
             drawCircle(
                 color = strokeColor,
                 radius = pairRadius,
                 center = centerPair,
-                style = Stroke(width = pairStrokeWidth)
+                style = Stroke(width = bigCircleStrokeWidth)
             )
         }
 
-        if (showPairs && isBankerPair) {
-            val p = origin + Offset(outerR, outerR) // top-left
-            drawPair(p, bankerColor)
+        if (showPairs && isBankerPair && pairRadius > 0f) {
+            drawPair(origin + Offset(outerR, outerR), bankerColor)
         }
-        if (showPairs && isPlayerPair) {
-            val p = origin + Offset(itemSize.width - outerR, itemSize.height - outerR) // bottom-right
-            drawPair(p, playerColor)
+        if (showPairs && isPlayerPair && pairRadius > 0f) {
+            drawPair(
+                origin + Offset(itemSize.width - outerR, itemSize.height - outerR),
+                playerColor
+            )
         }
 
-        // --- центральный текст ---
+        // текст
         val symbol = when (result) {
             GameResult.BANKER -> "B"
             GameResult.PLAYER -> "P"
@@ -141,16 +123,9 @@ fun GameResultItem(
         val centerText = resultScore?.coerceIn(0, 9)?.toString() ?: symbol
         val textColor = if (showNatural && isNatural) naturalColor else Color.White
 
-        // Подбираем fontSize пропорционально диаметру круга (в px -> sp через density)
-        val targetTextHeightPx = bigCircleDiameter * 0.42f
-        val autoFontSizeSp = (targetTextHeightPx / density).sp
-
         val layout = tm.measure(
             text = centerText,
-            style = centerTextStyle.copy(
-                color = textColor,
-                fontSize = centerTextStyle.fontSize.takeIf { it.value > 0f } ?: autoFontSizeSp
-            )
+            style = centerTextStyle.copy(color = textColor)
         )
 
         val x = center.x - layout.size.width / 2f
