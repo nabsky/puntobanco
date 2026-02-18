@@ -63,6 +63,8 @@ fun MainScreen() {
     ResultSection()
     PairSection()
     PredictionSection()
+/*
+  This is example should be removed, it's just for testing roads and their items
     BigRoadItem(
         modifier = Modifier
             .offset { IntOffset(40, 185) }
@@ -178,10 +180,15 @@ fun MainScreen() {
         shape = DerivedRoadShape.COCKROACH,
         links = listOf(true, false, false, false)
     )
+*/
+
+/*
+should be removed, just for testing
     GameResultItem(
         result = GameResult.BANKER,
         isBankerPair = true,
         isPlayerPair = true,
         isNatural = false
     )
+*/
 }
