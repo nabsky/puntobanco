@@ -28,34 +28,35 @@ class MainActivity : ComponentActivity() {
         hideSystemUI()
     }
 
-    // ✅ Самый надежный хук для аппаратной клавиатуры
-    @SuppressLint("RestrictedApi")
-    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        val interesting = when (event.keyCode) {
-            android.view.KeyEvent.KEYCODE_1,
-            android.view.KeyEvent.KEYCODE_2,
-            android.view.KeyEvent.KEYCODE_3,
-            android.view.KeyEvent.KEYCODE_4,
-            android.view.KeyEvent.KEYCODE_5,
-            android.view.KeyEvent.KEYCODE_6,
-            android.view.KeyEvent.KEYCODE_7,
-            android.view.KeyEvent.KEYCODE_8,
-            android.view.KeyEvent.KEYCODE_9,
-            android.view.KeyEvent.KEYCODE_ENTER,
-            android.view.KeyEvent.KEYCODE_NUMPAD_ENTER -> true
-            else -> false
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (isInteresting(keyCode)) {
+            KeyBus.emit(keyCode)
+            return true
         }
-
-        if (interesting) {
-            if (event.action == android.view.KeyEvent.ACTION_DOWN) {
-                KeyBus.emit(event.keyCode) // или твой обработчик
-            }
-            return true // ✅ съедаем и DOWN и UP
-        }
-
-        return super.dispatchKeyEvent(event)
+        return super.onKeyDown(keyCode, event)
     }
 
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (isInteresting(keyCode)) {
+            return true // съедаем UP тоже
+        }
+        return super.onKeyUp(keyCode, event)
+    }
+
+    private fun isInteresting(keyCode: Int): Boolean = when (keyCode) {
+        KeyEvent.KEYCODE_1,
+        KeyEvent.KEYCODE_2,
+        KeyEvent.KEYCODE_3,
+        KeyEvent.KEYCODE_4,
+        KeyEvent.KEYCODE_5,
+        KeyEvent.KEYCODE_6,
+        KeyEvent.KEYCODE_7,
+        KeyEvent.KEYCODE_8,
+        KeyEvent.KEYCODE_9,
+        KeyEvent.KEYCODE_ENTER,
+        KeyEvent.KEYCODE_NUMPAD_ENTER -> true
+        else -> false
+    }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
