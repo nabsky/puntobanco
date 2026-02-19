@@ -7,6 +7,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import com.zorindisplays.baccarat.KeyBus
 import com.zorindisplays.baccarat.model.GameResult
+import com.zorindisplays.baccarat.model.HistoryStorageImpl
 import com.zorindisplays.baccarat.model.ShoeHistory
 import com.zorindisplays.baccarat.model.Winner
 import com.zorindisplays.baccarat.ui.InputGameResult
@@ -17,8 +18,30 @@ import com.zorindisplays.baccarat.ui.components.roads.GameResult as UiGameResult
 
 @Composable
 fun MainScreen() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    // storage создаётся ОДИН раз
+    val storage = remember { HistoryStorageImpl(context) }
+
     var inputResult by remember { mutableStateOf(InputGameResult()) }
     var shoeHistory by remember { mutableStateOf(ShoeHistory(1, 1)) }
+
+    /*
+     * 1️⃣ Загрузка при старте экрана
+     */
+    LaunchedEffect(Unit) {
+        storage.loadShoeHistory()?.let { loaded ->
+            shoeHistory = loaded
+        }
+    }
+
+    /*
+     * 2️⃣ Автосохранение при любом изменении истории
+     * (очень важный кусок)
+     */
+    LaunchedEffect(shoeHistory) {
+        storage.saveShoeHistory(shoeHistory)
+    }
 
     fun applyAction(keyCode: Int) {
         when (keyCode) {
@@ -85,6 +108,29 @@ fun MainScreen() {
         }
     }
 
+    data class Counters(
+        val bankerWins: Int,
+        val tieWins: Int,
+        val playerWins: Int,
+        val bankerPairs: Int,
+        val playerPairs: Int,
+        val naturals: Int
+    )
+
+    val counters by remember(shoeHistory) {
+        derivedStateOf {
+            val r = shoeHistory.results
+            Counters(
+                bankerWins = r.count { it.winner == Winner.BANKER },
+                tieWins    = r.count { it.winner == Winner.TIE },
+                playerWins = r.count { it.winner == Winner.PLAYER },
+                bankerPairs = r.count { it.pair.banker },
+                playerPairs = r.count { it.pair.player },
+                naturals    = r.count { it.natural }
+            )
+        }
+    }
+
     Box(Modifier.fillMaxSize()) {
         Road(centerX = 960f, topY = 185f, cellSize = 46f, colCount = 40)
         Road(centerX = 477f, topY = 562f, cellSize = 73f, colCount = 12)
@@ -94,8 +140,17 @@ fun MainScreen() {
 
         MinMaxSection()
         TableShoeHandSection()
-        ResultSection()
-        PairSection()
+        ResultSection(
+            bankerScore = counters.bankerWins,
+            tieScore = counters.tieWins,
+            playerScore = counters.playerWins
+        )
+
+        PairSection(
+            bankerPairCount = counters.bankerPairs,
+            naturalCount = counters.naturals,
+            playerPairCount = counters.playerPairs
+        )
         PredictionSection()
 
         if (inputResult.winner != null) {
