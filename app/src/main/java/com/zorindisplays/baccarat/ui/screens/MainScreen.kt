@@ -246,7 +246,7 @@ fun MainScreen() {
                 playerPairCount = pairs.third
             )
 
-            PredictionSection()
+            PredictionSection(results = shoeHistory.results)
 
             if (inputResult.winner != null) {
                 GameResultItem(
