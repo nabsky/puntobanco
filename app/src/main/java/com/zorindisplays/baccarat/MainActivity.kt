@@ -53,6 +53,8 @@ class MainActivity : ComponentActivity() {
         KeyEvent.KEYCODE_7,
         KeyEvent.KEYCODE_8,
         KeyEvent.KEYCODE_9,
+        KeyEvent.KEYCODE_R,
+        KeyEvent.KEYCODE_N,
         KeyEvent.KEYCODE_ENTER,
         KeyEvent.KEYCODE_NUMPAD_ENTER -> true
         else -> false
