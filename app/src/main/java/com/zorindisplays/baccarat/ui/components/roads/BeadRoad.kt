@@ -16,7 +16,13 @@ import androidx.compose.ui.unit.IntOffset
 import com.zorindisplays.baccarat.model.GameResult
 import com.zorindisplays.baccarat.model.Winner
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
+import kotlin.math.ceil
 import kotlin.math.roundToInt
+
+enum class OverflowShift {
+    COLUMN, // ✅ по умолчанию — как на табло: сдвигаем по колонкам (выпадает целая колонка)
+    CELL    // сдвигаем по ячейкам (drop по 1 игре)
+}
 
 @Composable
 fun BeadRoad(
@@ -28,6 +34,8 @@ fun BeadRoad(
     results: List<GameResult>,
 
     rows: Int = 6,
+    overflowShift: OverflowShift = OverflowShift.COLUMN, // ✅ default
+
     backgroundColor: Color = BaccaratTheme.colors.roadBackground,
     cellBackgroundColor: Color = BaccaratTheme.colors.roadBackground
 ) {
@@ -41,13 +49,28 @@ fun BeadRoad(
 
     val capacity = rows * colCount
 
-    // overflow -> показываем последние capacity, чтобы "новая игра всегда была в конце"
-    val visibleResults = remember(results, capacity) {
-        if (results.size > capacity) results.takeLast(capacity) else results
+    val visibleResults = remember(results, capacity, rows, colCount, overflowShift) {
+        if (results.size <= capacity) {
+            results
+        } else {
+            when (overflowShift) {
+                OverflowShift.CELL -> {
+                    results.takeLast(capacity)
+                }
+                OverflowShift.COLUMN -> {
+                    // как в табло: выбрасываем слева целые колонки
+                    val overflowCells = results.size - capacity
+                    val overflowCols = ceil(overflowCells / rows.toDouble()).toInt()
+                    val dropCells = overflowCols * rows
+                    // dropCells может сделать список чуть меньше capacity — это ок,
+                    // заполнение пойдёт слева направо, и последняя игра будет в конце.
+                    results.drop(dropCells).takeLast(capacity)
+                }
+            }
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // фон дороги
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawRect(
                 color = backgroundColor,
@@ -56,7 +79,6 @@ fun BeadRoad(
             )
         }
 
-        // элементы: колонками сверху вниз
         visibleResults.forEachIndexed { index, r ->
             val col = index / rows
             val row = index % rows
@@ -70,8 +92,7 @@ fun BeadRoad(
                 Winner.TIE -> BeadResult.TIE
             }
 
-            // Если хочешь показывать цифру, можно вот так:
-            // banker -> bankerScore, player -> playerScore, tie -> null (будет "T")
+            // цифра = score победителя, tie = null (будет "T")
             val score: Int? = when (r.winner) {
                 Winner.BANKER -> r.bankerScore
                 Winner.PLAYER -> r.playerScore
