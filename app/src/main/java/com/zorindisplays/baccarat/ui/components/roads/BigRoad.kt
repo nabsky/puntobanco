@@ -25,7 +25,8 @@ private data class BigCell(
     val isBankerPair: Boolean,
     val isPlayerPair: Boolean,
     val isNatural: Boolean,
-    val tieCount: Int
+    val tieCount: Int,
+    val chainId: Int             // ✅ чтобы не линковать одинаковый цвет из разных серий
 )
 
 @Composable
@@ -77,16 +78,16 @@ fun BigRoad(
                 Winner.TIE -> BigRoadResult.TIE // не должно случиться
             }
 
-            fun sameAt(dx: Int, dy: Int): Boolean {
+            fun sameChainAt(dx: Int, dy: Int): Boolean {
                 val n = cellMap[(c.col + dx) to (c.row + dy)] ?: return false
-                return n.winner == c.winner
+                return (n.winner == c.winner) && (n.chainId == c.chainId) // ✅ ключевая правка
             }
 
             val links = listOf(
-                sameAt(0, -1),
-                sameAt(1, 0),
-                sameAt(0, 1),
-                sameAt(-1, 0)
+                sameChainAt(0, -1),
+                sameChainAt(1, 0),
+                sameChainAt(0, 1),
+                sameChainAt(-1, 0)
             )
 
             BigRoadItem(
@@ -128,11 +129,13 @@ private fun buildBigRoadCells(
     var curCol = 0
     var curRow = 0
 
-    var headCol = 0          // колонка "головы" текущей серии
-    var inTail = false       // начали хвост? тогда до смены цвета считаем tail
+    var headCol = 0
+    var inTail = false
 
     var lastNonTieWinner: Winner? = null
     var pendingTie = 0
+
+    var chainId = 0 // ✅ серия/цепочка: растёт при смене победителя (не tie)
 
     fun ensureFits() {
         while (curCol >= colCount) {
@@ -154,7 +157,8 @@ private fun buildBigRoadCells(
             isBankerPair = src.pair.banker,
             isPlayerPair = src.pair.player,
             isNatural = src.natural,
-            tieCount = pendingTie
+            tieCount = pendingTie,
+            chainId = chainId
         )
         pendingTie = 0
         grid[curCol to curRow] = cell
@@ -173,22 +177,24 @@ private fun buildBigRoadCells(
         }
     }
 
+    /**
+     * ✅ Tail:
+     * 1) если можно упасть ВНИЗ (и не "слипнется" с таким же цветом слева в целевой клетке) — падаем вниз.
+     * 2) иначе — обычное движение вправо с коллизиями.
+     */
     fun nextTailPos(currentCol: Int, currentRow: Int, winner: Winner): Pair<Int, Int> {
         val down = currentRow + 1
 
-        // ✅ Ранний "drop вниз" (как в кейсе B-dragon vs P-dragon)
-        // но с исключением: если справа уже хвост того же цвета — НЕ падаем, иначе "слипнемся"
+        // ✅ 1) приоритетный drop вниз
         if (down < rows && !occupied(currentCol, down)) {
             val downLeft = get(currentCol - 1, down)
-
-            val rightSameColor = get(currentCol + 1, currentRow)?.winner == winner
-
-            if (downLeft != null && downLeft.winner != winner && !rightSameColor) {
+            val wouldStickSameColorOnLeft = (downLeft?.winner == winner)
+            if (!wouldStickSameColorOnLeft) {
                 return currentCol to down
             }
         }
 
-        // дальше — текущая логика вправо с коллизиями
+        // ✅ 2) вправо с коллизиями (твоя логика)
         var c = currentCol + 1
         val r = currentRow
 
@@ -209,7 +215,6 @@ private fun buildBigRoadCells(
         }
     }
 
-
     for (gr in results) {
         if (gr.winner == Winner.TIE) {
             incTieOnCurrent()
@@ -219,11 +224,11 @@ private fun buildBigRoadCells(
         val w = gr.winner
 
         if (lastNonTieWinner == null) {
-            // первая нетай-рука всегда (0,0)
             curCol = 0
             curRow = 0
             headCol = 0
             inTail = false
+            chainId = 0
             placeCell(w, gr)
             lastNonTieWinner = w
             continue
@@ -234,8 +239,6 @@ private fun buildBigRoadCells(
                 val downRow = curRow + 1
                 val canGoDownBasic = (downRow < rows) && !occupied(curCol, downRow)
 
-                // ✅ ОБЩЕЕ ПРАВИЛО:
-                // если в целевой строке слева уже стоит тот же цвет -> вниз нельзя, иначе "слипнется"
                 val wouldStickSameColorOnLeft =
                     (downRow < rows) && (get(curCol - 1, downRow)?.winner == w)
 
@@ -243,7 +246,6 @@ private fun buildBigRoadCells(
                     curRow = downRow
                     placeCell(w, gr)
                 } else if (canGoDownBasic && wouldStickSameColorOnLeft) {
-                    // ✅ сдвигаем колонку серии вправо (НЕ tail)
                     val targetCol = curCol + 1
                     val targetRow = curRow
 
@@ -251,7 +253,6 @@ private fun buildBigRoadCells(
                         curCol = targetCol
                         placeCell(w, gr)
                     } else {
-                        // fallback: если занято — уже tail позиционирование
                         inTail = true
                         val (nc, nr) = nextTailPos(curCol, curRow, w)
                         curCol = nc
@@ -259,7 +260,6 @@ private fun buildBigRoadCells(
                         placeCell(w, gr)
                     }
                 } else {
-                    // вниз нельзя (упёрлись/занято) => tail
                     inTail = true
                     val (nc, nr) = nextTailPos(curCol, curRow, w)
                     curCol = nc
@@ -272,18 +272,17 @@ private fun buildBigRoadCells(
                 curRow = nr
                 placeCell(w, gr)
             }
+
         } else {
-            // смена серии: старт НЕ после хвоста, а после головы
+            // ✅ смена серии => новая chainId
+            chainId += 1
+
             curCol = headCol + 1
             curRow = 0
             headCol = curCol
             inTail = false
 
-            // ⚠️ на всякий случай: если (headCol+1,0) занято (редко, но возможно при сдвигах),
-            // то двигаем вправо пока не найдём свободную стартовую клетку.
-            while (occupied(curCol, curRow)) {
-                curCol += 1
-            }
+            while (occupied(curCol, curRow)) curCol += 1
 
             placeCell(w, gr)
             lastNonTieWinner = w
