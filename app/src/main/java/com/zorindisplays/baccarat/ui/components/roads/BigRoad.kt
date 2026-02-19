@@ -173,42 +173,42 @@ private fun buildBigRoadCells(
         }
     }
 
-    /**
-     * Tail всегда "намеревается" идти вправо.
-     * Если клетка справа занята:
-     *  - другой цвет -> пытаемся "уронить" на строку ниже (в этой же колонке столкновения)
-     *  - тот же цвет -> делаем gap +1 вправо, и уже потом пытаемся "уронить" вниз
-     *
-     * Если уронить нельзя (низ/занято) — продолжаем искать вправо.
-     */
     fun nextTailPos(currentCol: Int, currentRow: Int, winner: Winner): Pair<Int, Int> {
+        val down = currentRow + 1
+
+        // ✅ Ранний "drop вниз" (как в кейсе B-dragon vs P-dragon)
+        // но с исключением: если справа уже хвост того же цвета — НЕ падаем, иначе "слипнемся"
+        if (down < rows && !occupied(currentCol, down)) {
+            val downLeft = get(currentCol - 1, down)
+
+            val rightSameColor = get(currentCol + 1, currentRow)?.winner == winner
+
+            if (downLeft != null && downLeft.winner != winner && !rightSameColor) {
+                return currentCol to down
+            }
+        }
+
+        // дальше — текущая логика вправо с коллизиями
         var c = currentCol + 1
         val r = currentRow
 
         while (true) {
-            // overflow по ширине разрулим через ensureFits() на этапе placeCell,
-            // но тут хотя бы не зациклиться: если упёрлись сильно вправо — всё равно идём.
             val occ = get(c, r)
             if (occ == null) return c to r
 
-            // есть столкновение
             if (occ.winner == winner) {
-                // тот же цвет: strategy 1/2 -> gap перед drop
                 c += 1
-                // пробуем drop вниз в колонке после gap
-                val down = r + 1
-                if (down < rows && !occupied(c, down)) return c to down
-                // если вниз нельзя — продолжаем вправо искать место
+                val down2 = r + 1
+                if (down2 < rows && !occupied(c, down2)) return c to down2
                 continue
             } else {
-                // другой цвет: drop сразу в этой же колонке
-                val down = r + 1
-                if (down < rows && !occupied(c, down)) return c to down
-                // вниз нельзя — едем дальше вправо
+                val down2 = r + 1
+                if (down2 < rows && !occupied(c, down2)) return c to down2
                 c += 1
             }
         }
     }
+
 
     for (gr in results) {
         if (gr.winner == Winner.TIE) {
@@ -232,26 +232,46 @@ private fun buildBigRoadCells(
         if (w == lastNonTieWinner) {
             if (!inTail) {
                 val downRow = curRow + 1
-                val canGoDown = (downRow < rows) && !occupied(curCol, downRow)
+                val canGoDownBasic = (downRow < rows) && !occupied(curCol, downRow)
 
-                if (canGoDown) {
+                // ✅ ОБЩЕЕ ПРАВИЛО:
+                // если в целевой строке слева уже стоит тот же цвет -> вниз нельзя, иначе "слипнется"
+                val wouldStickSameColorOnLeft =
+                    (downRow < rows) && (get(curCol - 1, downRow)?.winner == w)
+
+                if (canGoDownBasic && !wouldStickSameColorOnLeft) {
                     curRow = downRow
+                    placeCell(w, gr)
+                } else if (canGoDownBasic && wouldStickSameColorOnLeft) {
+                    // ✅ сдвигаем колонку серии вправо (НЕ tail)
+                    val targetCol = curCol + 1
+                    val targetRow = curRow
+
+                    if (!occupied(targetCol, targetRow)) {
+                        curCol = targetCol
+                        placeCell(w, gr)
+                    } else {
+                        // fallback: если занято — уже tail позиционирование
+                        inTail = true
+                        val (nc, nr) = nextTailPos(curCol, curRow, w)
+                        curCol = nc
+                        curRow = nr
+                        placeCell(w, gr)
+                    }
                 } else {
-                    // начинаем tail
+                    // вниз нельзя (упёрлись/занято) => tail
                     inTail = true
                     val (nc, nr) = nextTailPos(curCol, curRow, w)
                     curCol = nc
                     curRow = nr
+                    placeCell(w, gr)
                 }
             } else {
-                // продолжаем tail (вправо, с коллизиями по статье)
                 val (nc, nr) = nextTailPos(curCol, curRow, w)
                 curCol = nc
                 curRow = nr
+                placeCell(w, gr)
             }
-
-            placeCell(w, gr)
-
         } else {
             // смена серии: старт НЕ после хвоста, а после головы
             curCol = headCol + 1
