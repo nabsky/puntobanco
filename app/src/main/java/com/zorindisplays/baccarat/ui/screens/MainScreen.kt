@@ -25,9 +25,12 @@ import com.zorindisplays.baccarat.model.Winner
 import com.zorindisplays.baccarat.ui.InputGameResult
 import com.zorindisplays.baccarat.ui.components.MessageOverlay
 import com.zorindisplays.baccarat.ui.components.roads.BeadRoad
+import com.zorindisplays.baccarat.ui.components.roads.BigEyeBoyRoad
 import com.zorindisplays.baccarat.ui.components.roads.BigRoad
+import com.zorindisplays.baccarat.ui.components.roads.CockroachRoad
 import com.zorindisplays.baccarat.ui.components.roads.GameResultItem
 import com.zorindisplays.baccarat.ui.components.roads.Road
+import com.zorindisplays.baccarat.ui.components.roads.SmallRoadRoad
 import com.zorindisplays.baccarat.ui.components.sections.MinMaxSection
 import com.zorindisplays.baccarat.ui.components.sections.PairSection
 import com.zorindisplays.baccarat.ui.components.sections.PredictionSection
@@ -219,9 +222,9 @@ fun MainScreen() {
                 results = shoeHistory.results
             )
 
-            Road(centerX = 1534f, topY = 562f, cellSize = 23f, colCount = 30)
-            Road(centerX = 1534f, topY = 712f, cellSize = 23f, colCount = 30)
-            Road(centerX = 1534f, topY = 862f, cellSize = 23f, colCount = 30)
+            BigEyeBoyRoad(centerX = 1534f, topY = 562f, cellSize = 23f, colCount = 30, results = shoeHistory.results)
+            SmallRoadRoad(centerX = 1534f, topY = 712f, cellSize = 23f, colCount = 30, results = shoeHistory.results)
+            CockroachRoad(centerX = 1534f, topY = 862f, cellSize = 23f, colCount = 30, results = shoeHistory.results)
 
             MinMaxSection()
 
