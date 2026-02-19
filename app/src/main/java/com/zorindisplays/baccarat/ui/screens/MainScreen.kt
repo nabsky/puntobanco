@@ -139,7 +139,13 @@ fun MainScreen() {
         Road(centerX = 1534f, topY = 862f, cellSize = 23f, colCount = 30)
 
         MinMaxSection()
-        TableShoeHandSection()
+
+        TableShoeHandSection(
+            tableValue = shoeHistory.tableNumber.toString(),
+            shoeValue = shoeHistory.shoeNumber.toString(),
+            handValue = shoeHistory.currentHandNumber().toString()
+        )
+
         ResultSection(
             bankerScore = counters.bankerWins,
             tieScore = counters.tieWins,
