@@ -34,9 +34,7 @@ fun BigRoad(
     topY: Float,
     cellSize: Float,
     colCount: Int,
-
     results: List<GameResult>,
-
     rows: Int = 6,
     backgroundColor: Color = BaccaratTheme.colors.roadBackground
 ) {
@@ -56,13 +54,11 @@ fun BigRoad(
         )
     }
 
-    // Для links нужно знать соседей
     val cellMap = remember(cells) {
         cells.associateBy { it.col to it.row }
     }
 
     Box(Modifier.fillMaxSize()) {
-        // фон
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawRect(
                 color = backgroundColor,
@@ -71,7 +67,6 @@ fun BigRoad(
             )
         }
 
-        // элементы
         cells.forEach { c ->
             val x = left + c.col * cellSize
             val y = top + c.row * cellSize
@@ -87,7 +82,6 @@ fun BigRoad(
                 return n.winner == c.winner
             }
 
-            // links = [top, right, bottom, left]
             val links = listOf(
                 sameAt(0, -1),
                 sameAt(1, 0),
@@ -117,15 +111,15 @@ private fun buildBigRoadCells(
 ): List<BigCell> {
 
     val grid = HashMap<Pair<Int, Int>, BigCell>()
+
+    fun get(col: Int, row: Int): BigCell? = grid[col to row]
     fun occupied(col: Int, row: Int) = grid.containsKey(col to row)
 
     fun shiftLeftOne() {
         val moved = HashMap<Pair<Int, Int>, BigCell>()
         for (cell in grid.values) {
             val newCol = cell.col - 1
-            if (newCol >= 0) {
-                moved[newCol to cell.row] = cell.copy(col = newCol)
-            }
+            if (newCol >= 0) moved[newCol to cell.row] = cell.copy(col = newCol)
         }
         grid.clear()
         grid.putAll(moved)
@@ -134,8 +128,8 @@ private fun buildBigRoadCells(
     var curCol = 0
     var curRow = 0
 
-    var headCol = 0          // ✅ колонка "головы" текущей серии
-    var inTail = false       // ✅ начали хвост? тогда пока серия не сменится — всегда вправо
+    var headCol = 0          // колонка "головы" текущей серии
+    var inTail = false       // начали хвост? тогда до смены цвета считаем tail
 
     var lastNonTieWinner: Winner? = null
     var pendingTie = 0
@@ -171,22 +165,58 @@ private fun buildBigRoadCells(
             pendingTie += 1
             return
         }
-        val key = curCol to curRow
-        val existing = grid[key]
+        val existing = get(curCol, curRow)
         if (existing != null) {
-            grid[key] = existing.copy(tieCount = existing.tieCount + 1)
+            grid[curCol to curRow] = existing.copy(tieCount = existing.tieCount + 1)
         } else {
             pendingTie += 1
         }
     }
 
-    for (r in results) {
-        if (r.winner == Winner.TIE) {
+    /**
+     * Tail всегда "намеревается" идти вправо.
+     * Если клетка справа занята:
+     *  - другой цвет -> пытаемся "уронить" на строку ниже (в этой же колонке столкновения)
+     *  - тот же цвет -> делаем gap +1 вправо, и уже потом пытаемся "уронить" вниз
+     *
+     * Если уронить нельзя (низ/занято) — продолжаем искать вправо.
+     */
+    fun nextTailPos(currentCol: Int, currentRow: Int, winner: Winner): Pair<Int, Int> {
+        var c = currentCol + 1
+        val r = currentRow
+
+        while (true) {
+            // overflow по ширине разрулим через ensureFits() на этапе placeCell,
+            // но тут хотя бы не зациклиться: если упёрлись сильно вправо — всё равно идём.
+            val occ = get(c, r)
+            if (occ == null) return c to r
+
+            // есть столкновение
+            if (occ.winner == winner) {
+                // тот же цвет: strategy 1/2 -> gap перед drop
+                c += 1
+                // пробуем drop вниз в колонке после gap
+                val down = r + 1
+                if (down < rows && !occupied(c, down)) return c to down
+                // если вниз нельзя — продолжаем вправо искать место
+                continue
+            } else {
+                // другой цвет: drop сразу в этой же колонке
+                val down = r + 1
+                if (down < rows && !occupied(c, down)) return c to down
+                // вниз нельзя — едем дальше вправо
+                c += 1
+            }
+        }
+    }
+
+    for (gr in results) {
+        if (gr.winner == Winner.TIE) {
             incTieOnCurrent()
             continue
         }
 
-        val w = r.winner
+        val w = gr.winner
 
         if (lastNonTieWinner == null) {
             // первая нетай-рука всегда (0,0)
@@ -194,13 +224,12 @@ private fun buildBigRoadCells(
             curRow = 0
             headCol = 0
             inTail = false
-            placeCell(w, r)
+            placeCell(w, gr)
             lastNonTieWinner = w
             continue
         }
 
         if (w == lastNonTieWinner) {
-            // продолжаем серию
             if (!inTail) {
                 val downRow = curRow + 1
                 val canGoDown = (downRow < rows) && !occupied(curCol, downRow)
@@ -208,23 +237,35 @@ private fun buildBigRoadCells(
                 if (canGoDown) {
                     curRow = downRow
                 } else {
-                    curCol += 1
-                    inTail = true // ✅ с этого момента до смены серии только вправо
+                    // начинаем tail
+                    inTail = true
+                    val (nc, nr) = nextTailPos(curCol, curRow, w)
+                    curCol = nc
+                    curRow = nr
                 }
             } else {
-                curCol += 1
+                // продолжаем tail (вправо, с коллизиями по статье)
+                val (nc, nr) = nextTailPos(curCol, curRow, w)
+                curCol = nc
+                curRow = nr
             }
 
-            placeCell(w, r)
+            placeCell(w, gr)
 
         } else {
-            // ✅ смена серии: старт НЕ после хвоста, а после головы
+            // смена серии: старт НЕ после хвоста, а после головы
             curCol = headCol + 1
             curRow = 0
             headCol = curCol
             inTail = false
 
-            placeCell(w, r)
+            // ⚠️ на всякий случай: если (headCol+1,0) занято (редко, но возможно при сдвигах),
+            // то двигаем вправо пока не найдём свободную стартовую клетку.
+            while (occupied(curCol, curRow)) {
+                curCol += 1
+            }
+
+            placeCell(w, gr)
             lastNonTieWinner = w
         }
     }
