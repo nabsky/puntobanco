@@ -14,6 +14,7 @@ import com.zorindisplays.baccarat.ui.InputGameResult
 import com.zorindisplays.baccarat.ui.components.roads.GameResultItem
 import com.zorindisplays.baccarat.ui.components.roads.Road
 import com.zorindisplays.baccarat.ui.components.roads.BeadRoad
+import com.zorindisplays.baccarat.ui.components.roads.BigRoad
 import com.zorindisplays.baccarat.ui.components.sections.*
 import com.zorindisplays.baccarat.ui.components.roads.GameResult as UiGameResult
 
@@ -133,7 +134,13 @@ fun MainScreen() {
     }
 
     Box(Modifier.fillMaxSize()) {
-        Road(centerX = 960f, topY = 185f, cellSize = 46f, colCount = 40)
+        BigRoad(
+            centerX = 960f,
+            topY = 185f,
+            cellSize = 46f,
+            colCount = 40,
+            results = shoeHistory.results
+        )
 
         BeadRoad(
             centerX = 477f,
