@@ -20,7 +20,8 @@ import kotlin.math.roundToInt
 private data class RoadCell<T>(
     val col: Int,
     val row: Int,
-    val v: T
+    val v: T,
+    val chainId: Int // ✅ чтобы не линковать одинаковый цвет из разных цепочек
 )
 
 /**
@@ -54,6 +55,8 @@ private fun <T : Any> buildRoadCellsGeneric(
     var inTail = false
     var last: T? = null
 
+    var chainId = 0 // ✅ растёт когда меняется v (цвет derived)
+
     fun ensureFits() {
         while (curCol >= colCount) {
             shiftLeftOne()
@@ -66,7 +69,7 @@ private fun <T : Any> buildRoadCellsGeneric(
 
     fun place(v: T) {
         ensureFits()
-        grid[curCol to curRow] = RoadCell(curCol, curRow, v)
+        grid[curCol to curRow] = RoadCell(curCol, curRow, v, chainId)
     }
 
     fun nextTailPos(currentCol: Int, currentRow: Int, v: T): Pair<Int, Int> {
@@ -100,6 +103,7 @@ private fun <T : Any> buildRoadCellsGeneric(
     for (v in values) {
         if (last == null) {
             curCol = 0; curRow = 0; headCol = 0; inTail = false
+            chainId = 0
             place(v)
             last = v
             continue
@@ -137,6 +141,9 @@ private fun <T : Any> buildRoadCellsGeneric(
 
             place(v)
         } else {
+            // ✅ новая цепочка цвета
+            chainId += 1
+
             curCol = headCol + 1
             curRow = 0
             headCol = curCol
@@ -176,7 +183,7 @@ fun DerivedRoad(
     val left = centerX - width / 2f
     val top = topY
 
-    // ✅ ВАЖНО: derived считаем из ЛОГИЧЕСКОГО big road
+    // ✅ derived считаем из ЛОГИЧЕСКОГО big road
     val derivedColors = remember(results, n) {
         buildDerivedColorsLogical(results, n)
     }
@@ -203,16 +210,16 @@ fun DerivedRoad(
             val x = left + c.col * cellSize
             val y = top + c.row * cellSize
 
-            fun sameAt(dx: Int, dy: Int): Boolean {
+            fun sameChainAt(dx: Int, dy: Int): Boolean {
                 val nCell = cellMap[(c.col + dx) to (c.row + dy)] ?: return false
-                return nCell.v == c.v
+                return (nCell.v == c.v) && (nCell.chainId == c.chainId)
             }
 
             val links = listOf(
-                sameAt(0, -1),
-                sameAt(1, 0),
-                sameAt(0, 1),
-                sameAt(-1, 0)
+                sameChainAt(0, -1),
+                sameChainAt(1, 0),
+                sameChainAt(0, 1),
+                sameChainAt(-1, 0)
             )
 
             val color = when (c.v) {
