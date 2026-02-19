@@ -13,6 +13,7 @@ import com.zorindisplays.baccarat.model.Winner
 import com.zorindisplays.baccarat.ui.InputGameResult
 import com.zorindisplays.baccarat.ui.components.roads.GameResultItem
 import com.zorindisplays.baccarat.ui.components.roads.Road
+import com.zorindisplays.baccarat.ui.components.roads.BeadRoad
 import com.zorindisplays.baccarat.ui.components.sections.*
 import com.zorindisplays.baccarat.ui.components.roads.GameResult as UiGameResult
 
@@ -133,7 +134,15 @@ fun MainScreen() {
 
     Box(Modifier.fillMaxSize()) {
         Road(centerX = 960f, topY = 185f, cellSize = 46f, colCount = 40)
-        Road(centerX = 477f, topY = 562f, cellSize = 73f, colCount = 12)
+
+        BeadRoad(
+            centerX = 477f,
+            topY = 562f,
+            cellSize = 73f,
+            colCount = 12,
+            results = shoeHistory.results
+        )
+
         Road(centerX = 1534f, topY = 562f, cellSize = 23f, colCount = 30)
         Road(centerX = 1534f, topY = 712f, cellSize = 23f, colCount = 30)
         Road(centerX = 1534f, topY = 862f, cellSize = 23f, colCount = 30)
