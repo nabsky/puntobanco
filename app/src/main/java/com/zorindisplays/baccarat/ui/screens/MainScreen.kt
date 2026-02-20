@@ -1,11 +1,25 @@
 package com.zorindisplays.baccarat.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring.StiffnessMedium
+import androidx.compose.animation.core.Spring.StiffnessMediumLow
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -17,6 +31,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import com.zorindisplays.baccarat.KeyBus
 import com.zorindisplays.baccarat.R
 import com.zorindisplays.baccarat.model.GameResult
@@ -287,19 +302,52 @@ fun MainScreen() {
 
             DifferentialSection(amountText = "100000€")
 
-            if (inputResult.winner != null) {
+            val showPreview = inputResult.winner != null
+
+            // ✅ lastPreview всегда хранит последнее валидное состояние (с winner != null)
+            var lastPreview by remember { mutableStateOf(InputGameResult()) }
+
+            // ✅ обновляем lastPreview на любые изменения inputResult, пока winner выбран
+            LaunchedEffect(inputResult) {
+                if (inputResult.winner != null) {
+                    lastPreview = inputResult
+                }
+            }
+
+            val animY by animateFloatAsState(
+                targetValue = if (showPreview) 0f else 140f,
+                animationSpec = spring(stiffness = StiffnessMediumLow),
+                label = "result_slide_y"
+            )
+
+            val animA by animateFloatAsState(
+                targetValue = if (showPreview) 1f else 0f,
+                animationSpec = tween(if (showPreview) 90 else 80),
+                label = "result_alpha"
+            )
+
+            // ✅ рисуем, пока идёт анимация (даже если showPreview уже false)
+            if (lastPreview.winner != null && animA > 0.01f) {
                 GameResultItem(
-                    result = when (inputResult.winner) {
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { translationY = animY }
+                        .alpha(animA),
+
+                    origin = Offset(695f, 200f),
+
+                    result = when (lastPreview.winner!!) {
                         Winner.BANKER -> UiGameResult.BANKER
                         Winner.PLAYER -> UiGameResult.PLAYER
                         Winner.TIE -> UiGameResult.TIE
-                        else -> UiGameResult.BANKER
                     },
-                    isBankerPair = inputResult.pair.banker,
-                    isPlayerPair = inputResult.pair.player,
-                    isNatural = inputResult.natural
+                    isBankerPair = lastPreview.pair.banker,   // ✅ теперь обновляется
+                    isPlayerPair = lastPreview.pair.player,   // ✅ теперь обновляется
+                    isNatural = lastPreview.natural           // ✅ тоже
                 )
             }
+
+
         }
 
         // ✅ dim layer to mimic "blurred/disabled" background on Android 11
