@@ -8,15 +8,13 @@ import androidx.compose.ui.Modifier
 import com.zorindisplays.baccarat.ui.screens.MainScreen
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import com.zorindisplays.baccarat.ui.theme.BaccaratThemeProvider
-import com.zorindisplays.baccarat.ui.theme.DefaultBackground
 import com.zorindisplays.baccarat.ui.theme.baseTheme
-import com.zorindisplays.baccarat.ui.theme.themeVariantWhite
+import com.zorindisplays.baccarat.ui.theme.themeIvoryPremium
 
 @Composable
 fun App() {
-    val base = baseTheme()
 
-    val tokens = themeVariantWhite(base)
+    val tokens = baseTheme()
 
     BaccaratThemeProvider(tokens) {
         Box(
