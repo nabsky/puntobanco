@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.drawWithContent
 import com.zorindisplays.baccarat.KeyBus
+import com.zorindisplays.baccarat.R
 import com.zorindisplays.baccarat.model.GameResult
 import com.zorindisplays.baccarat.model.HistoryStorageImpl
 import com.zorindisplays.baccarat.model.ShoeHistory
@@ -31,6 +32,7 @@ import com.zorindisplays.baccarat.ui.components.roads.CockroachRoad
 import com.zorindisplays.baccarat.ui.components.roads.GameResultItem
 import com.zorindisplays.baccarat.ui.components.roads.Road
 import com.zorindisplays.baccarat.ui.components.roads.SmallRoadRoad
+import com.zorindisplays.baccarat.ui.components.sections.LogoSection
 import com.zorindisplays.baccarat.ui.components.sections.MinMaxSection
 import com.zorindisplays.baccarat.ui.components.sections.PairSection
 import com.zorindisplays.baccarat.ui.components.sections.PredictionSection
@@ -231,6 +233,8 @@ fun MainScreen() {
                 .fillMaxSize()
                 .desaturate(overlayActive)
         ) {
+
+            LogoSection(logoResId = R.drawable.logo_princess) // 418x185
 
             BigRoad(
                 centerX = 960f,
