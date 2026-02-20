@@ -38,7 +38,7 @@ import com.zorindisplays.baccarat.ui.components.sections.ResultSection
 import com.zorindisplays.baccarat.ui.components.sections.TableShoeHandSection
 import com.zorindisplays.baccarat.ui.components.roads.GameResult as UiGameResult
 
-private enum class OverlayMode { NONE, RESET, NEW_SHOE }
+private enum class OverlayMode { NONE, RESET, NEW_SHOE, UNDO }
 
 private fun Modifier.desaturate(enabled: Boolean): Modifier {
     if (!enabled) return this
@@ -85,10 +85,26 @@ fun MainScreen() {
         inputResult = InputGameResult()
     }
 
+    fun hasActiveInput(): Boolean {
+        return inputResult.winner != null ||
+                inputResult.pair.banker ||
+                inputResult.pair.player ||
+                inputResult.natural
+    }
+
+    fun undoLastHand() {
+        if (shoeHistory.results.isNotEmpty()) {
+            shoeHistory = shoeHistory.copy(
+                results = shoeHistory.results.dropLast(1)
+            )
+        }
+    }
+
     fun confirmOverlay() {
         when (overlayMode) {
             OverlayMode.RESET -> clearForNewHistory(newShoeNumber = 1)
             OverlayMode.NEW_SHOE -> clearForNewHistory(newShoeNumber = shoeHistory.shoeNumber + 1)
+            OverlayMode.UNDO -> undoLastHand()
             OverlayMode.NONE -> Unit
         }
         overlayMode = OverlayMode.NONE
@@ -159,6 +175,16 @@ fun MainScreen() {
             }
             AndroidKeyEvent.KEYCODE_N -> {
                 overlayMode = OverlayMode.NEW_SHOE
+                return
+            }
+            AndroidKeyEvent.KEYCODE_U -> {
+                if (hasActiveInput()) {
+                    // instant undo = clear input only
+                    inputResult = InputGameResult()
+                } else {
+                    // no input -> require confirmation
+                    overlayMode = OverlayMode.UNDO
+                }
                 return
             }
         }
@@ -277,6 +303,7 @@ fun MainScreen() {
             val title = when (overlayMode) {
                 OverlayMode.RESET -> "RESET"
                 OverlayMode.NEW_SHOE -> "NEW SHOE"
+                OverlayMode.UNDO -> "UNDO"
                 OverlayMode.NONE -> ""
             }
             val subtitle = when (overlayMode) {
@@ -284,6 +311,8 @@ fun MainScreen() {
                     "PRESS ENTER TO CONFIRM RESET OR ANY OTHER KEY TO CANCEL"
                 OverlayMode.NEW_SHOE ->
                     "PRESS ENTER TO CONFIRM NEW SHOE OR ANY OTHER KEY TO CANCEL"
+                OverlayMode.UNDO ->
+                    "PRESS ENTER TO CONFIRM UNDO OR ANY OTHER KEY TO CANCEL"
                 OverlayMode.NONE -> ""
             }
 
