@@ -200,7 +200,7 @@ fun MainScreen() {
     // preview “pop from below”
     LaunchedEffect(showPreview) {
         if (showPreview) {
-            previewY.snapTo(140f)
+            previewY.snapTo(420f)
             previewA.snapTo(0f)
             coroutineScope {
                 awaitAll(
