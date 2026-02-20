@@ -32,6 +32,8 @@ import com.zorindisplays.baccarat.ui.components.roads.CockroachRoad
 import com.zorindisplays.baccarat.ui.components.roads.GameResultItem
 import com.zorindisplays.baccarat.ui.components.roads.Road
 import com.zorindisplays.baccarat.ui.components.roads.SmallRoadRoad
+import com.zorindisplays.baccarat.ui.components.sections.DifferentialSection
+import com.zorindisplays.baccarat.ui.components.sections.DisclaimerSection
 import com.zorindisplays.baccarat.ui.components.sections.LogoSection
 import com.zorindisplays.baccarat.ui.components.sections.MinMaxSection
 import com.zorindisplays.baccarat.ui.components.sections.PairSection
@@ -244,7 +246,10 @@ fun MainScreen() {
                 results = shoeHistory.results
             )
 
-            BeadRoad(
+
+
+
+        BeadRoad(
                 centerX = 477f,
                 topY = 562f,
                 cellSize = 73f,
@@ -277,6 +282,10 @@ fun MainScreen() {
             )
 
             PredictionSection(results = shoeHistory.results)
+
+            DisclaimerSection()
+
+            DifferentialSection(amountText = "10 000€")
 
             if (inputResult.winner != null) {
                 GameResultItem(
