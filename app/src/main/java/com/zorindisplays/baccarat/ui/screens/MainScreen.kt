@@ -1,37 +1,35 @@
 package com.zorindisplays.baccarat.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
+import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring.StiffnessMedium
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.Spring.StiffnessMediumLow
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.graphicsLayer
 import com.zorindisplays.baccarat.KeyBus
 import com.zorindisplays.baccarat.R
 import com.zorindisplays.baccarat.model.GameResult
@@ -45,7 +43,7 @@ import com.zorindisplays.baccarat.ui.components.roads.BigEyeBoyRoad
 import com.zorindisplays.baccarat.ui.components.roads.BigRoad
 import com.zorindisplays.baccarat.ui.components.roads.CockroachRoad
 import com.zorindisplays.baccarat.ui.components.roads.GameResultItem
-import com.zorindisplays.baccarat.ui.components.roads.Road
+import com.zorindisplays.baccarat.ui.components.roads.OverflowShift
 import com.zorindisplays.baccarat.ui.components.roads.SmallRoadRoad
 import com.zorindisplays.baccarat.ui.components.sections.DifferentialSection
 import com.zorindisplays.baccarat.ui.components.sections.DisclaimerSection
@@ -56,16 +54,19 @@ import com.zorindisplays.baccarat.ui.components.sections.PredictionSection
 import com.zorindisplays.baccarat.ui.components.sections.ResultSection
 import com.zorindisplays.baccarat.ui.components.sections.TableShoeHandSection
 import com.zorindisplays.baccarat.ui.components.roads.GameResult as UiGameResult
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 private enum class OverlayMode { NONE, RESET, NEW_SHOE, UNDO }
 
 private fun Modifier.desaturate(enabled: Boolean): Modifier {
     if (!enabled) return this
-
     return this.drawWithContent {
         val matrix = ColorMatrix().apply { setToSaturation(0f) }
         val paint = Paint().apply { colorFilter = ColorFilter.colorMatrix(matrix) }
-
         drawIntoCanvas { canvas ->
             val layerRect = Rect(Offset.Zero, size)
             canvas.saveLayer(layerRect, paint)
@@ -75,20 +76,81 @@ private fun Modifier.desaturate(enabled: Boolean): Modifier {
     }
 }
 
+private fun beadTargetForNewResult(
+    centerX: Float,
+    topY: Float,
+    cellSize: Float,
+    colCount: Int,
+    rows: Int,
+    overflowShift: OverflowShift,
+    allResultsCount: Int
+): Offset {
+    val width = colCount * cellSize
+    val left = centerX - width / 2f
+    val capacity = rows * colCount
+
+    val visibleCount = if (allResultsCount <= capacity) {
+        allResultsCount
+    } else {
+        when (overflowShift) {
+            OverflowShift.CELL -> capacity
+            OverflowShift.COLUMN -> {
+                val overflowCells = allResultsCount - capacity
+                val overflowCols = ceil(overflowCells / rows.toDouble()).toInt()
+                val dropCells = overflowCols * rows
+                (allResultsCount - dropCells).coerceAtMost(capacity)
+            }
+        }
+    }
+
+    val index = (visibleCount - 1).coerceAtLeast(0)
+    val col = index / rows
+    val row = index % rows
+    return Offset(left + col * cellSize, topY + row * cellSize)
+}
+
 @Composable
 fun MainScreen() {
     var inputResult by remember { mutableStateOf(InputGameResult()) }
     var shoeHistory by remember { mutableStateOf(ShoeHistory(1, 1)) }
     var overlayMode by remember { mutableStateOf(OverlayMode.NONE) }
 
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     val storage = remember { HistoryStorageImpl(context) }
+
+    // --- BeadRoad params (чтобы target совпадал 1:1) ---
+    val beadCenterX = 477f
+    val beadTopY = 562f
+    val beadCell = 73f
+    val beadCols = 12
+    val beadRows = 6
+    val beadOverflow = OverflowShift.COLUMN
+
+    // --- Big preview geometry (как у GameResultItem defaults) ---
+    val bigOrigin = Offset(695f, 200f)
+    val bigSize = Size(716f, 724f)
+
+    // --- Fly animation state ---
+    var flyActive by remember { mutableStateOf(false) }
+    var flyPreview by remember { mutableStateOf<InputGameResult?>(null) }
+    var flyCommitResult by remember { mutableStateOf<GameResult?>(null) }
+    var flyStart by remember { mutableStateOf(Offset.Zero) }
+    var flyEnd by remember { mutableStateOf(Offset.Zero) }
+
+    val flyX = remember { Animatable(0f) }
+    val flyY = remember { Animatable(0f) }
+    val flyScale = remember { Animatable(1f) }
+    val flyAlpha = remember { Animatable(0f) }
+
+    // --- Small “pop-in” for preview before confirm (optional but nice) ---
+    val previewY = remember { Animatable(140f) }
+    val previewA = remember { Animatable(0f) }
+    var lastPreview by remember { mutableStateOf(InputGameResult()) }
+    val showPreview = inputResult.winner != null && !flyActive
 
     // load once
     LaunchedEffect(Unit) {
-        storage.loadShoeHistory()?.let { loaded ->
-            shoeHistory = loaded
-        }
+        storage.loadShoeHistory()?.let { loaded -> shoeHistory = loaded }
     }
 
     // autosave
@@ -97,10 +159,7 @@ fun MainScreen() {
     }
 
     fun clearForNewHistory(newShoeNumber: Int) {
-        shoeHistory = shoeHistory.copy(
-            shoeNumber = newShoeNumber,
-            results = emptyList()
-        )
+        shoeHistory = shoeHistory.copy(shoeNumber = newShoeNumber, results = emptyList())
         inputResult = InputGameResult()
     }
 
@@ -113,9 +172,7 @@ fun MainScreen() {
 
     fun undoLastHand() {
         if (shoeHistory.results.isNotEmpty()) {
-            shoeHistory = shoeHistory.copy(
-                results = shoeHistory.results.dropLast(1)
-            )
+            shoeHistory = shoeHistory.copy(results = shoeHistory.results.dropLast(1))
         }
     }
 
@@ -133,7 +190,107 @@ fun MainScreen() {
         overlayMode = OverlayMode.NONE
     }
 
+    // keep lastPreview synced while user toggles pairs/natural
+    LaunchedEffect(inputResult) {
+        if (inputResult.winner != null && !flyActive) {
+            lastPreview = inputResult
+        }
+    }
+
+    // preview “pop from below”
+    LaunchedEffect(showPreview) {
+        if (showPreview) {
+            previewY.snapTo(140f)
+            previewA.snapTo(0f)
+            coroutineScope {
+                awaitAll(
+                    async {
+                        previewY.animateTo(
+                            0f,
+                            animationSpec = spring(
+                                stiffness = StiffnessMediumLow,
+                                dampingRatio = 0.82f
+                            )
+                        )
+                    },
+                    async { previewA.animateTo(1f, animationSpec = tween(90)) }
+                )
+            }
+        } else {
+            previewA.animateTo(0f, animationSpec = tween(80))
+        }
+    }
+
+    suspend fun startFly(commit: GameResult, snap: InputGameResult) {
+        val newAllCount = shoeHistory.results.size + 1
+        val targetTopLeft = beadTargetForNewResult(
+            centerX = beadCenterX,
+            topY = beadTopY,
+            cellSize = beadCell,
+            colCount = beadCols,
+            rows = beadRows,
+            overflowShift = beadOverflow,
+            allResultsCount = newAllCount
+        ).let { Offset(it.x.roundToInt().toFloat(), it.y.roundToInt().toFloat()) }
+
+        val targetScale = beadCell / bigSize.width
+
+        flyPreview = snap
+        flyCommitResult = commit
+        flyActive = true
+
+        // ✅ абсолютные координаты top-left
+        flyX.snapTo(bigOrigin.x)
+        flyY.snapTo(bigOrigin.y)
+        flyScale.snapTo(1f)
+        flyAlpha.snapTo(1f)
+
+        coroutineScope {
+            awaitAll(
+                async {
+                    flyX.animateTo(
+                        targetTopLeft.x,
+                        animationSpec = tween(220) // X без рыскания
+                    )
+                },
+                async {
+                    flyY.animateTo(
+                        targetTopLeft.y,
+                        animationSpec = spring(
+                            stiffness = Spring.StiffnessMediumLow,
+                            dampingRatio = 0.82f
+                        )
+                    )
+                },
+                async {
+                    flyScale.animateTo(
+                        targetScale * 0.96f,
+                        animationSpec = spring(stiffness = Spring.StiffnessLow, dampingRatio = 0.80f)
+                    )
+                    flyScale.animateTo(
+                        targetScale,
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = 0.95f)
+                    )
+                },
+                async {
+                    flyAlpha.animateTo(0.98f, animationSpec = tween(140))
+                }
+            )
+        }
+
+        flyAlpha.animateTo(0f, animationSpec = tween(90))
+
+        flyCommitResult?.let { shoeHistory = shoeHistory.addResult(it) }
+
+        flyCommitResult = null
+        flyPreview = null
+        flyActive = false
+    }
+
     fun applyGameKey(keyCode: Int) {
+        // не принимаем confirm пока летит (чтобы не наслаивать)
+        if (flyActive) return
+
         when (keyCode) {
             AndroidKeyEvent.KEYCODE_1 -> inputResult = inputResult.copy(winner = Winner.BANKER, natural = false)
             AndroidKeyEvent.KEYCODE_2 -> inputResult = inputResult.copy(winner = Winner.TIE, natural = false)
@@ -158,19 +315,49 @@ fun MainScreen() {
 
             AndroidKeyEvent.KEYCODE_ENTER,
             AndroidKeyEvent.KEYCODE_NUMPAD_ENTER -> {
-                if (inputResult.winner != null) {
-                    val handNumber = shoeHistory.currentHandNumber()
-                    val result = GameResult(
-                        handNumber = handNumber,
-                        winner = inputResult.winner!!,
-                        playerScore = inputResult.playerScore,
-                        bankerScore = inputResult.bankerScore,
-                        pair = inputResult.pair,
-                        natural = inputResult.natural
-                    )
-                    shoeHistory = shoeHistory.addResult(result)
-                    inputResult = InputGameResult()
-                }
+                val w = inputResult.winner ?: return
+                val handNumber = shoeHistory.currentHandNumber()
+
+                val committed = GameResult(
+                    handNumber = handNumber,
+                    winner = w,
+                    playerScore = inputResult.playerScore,
+                    bankerScore = inputResult.bankerScore,
+                    pair = inputResult.pair,
+                    natural = inputResult.natural
+                )
+
+                // snapshot для полёта (чтобы UI не зависел от будущего сброса)
+                val snap = inputResult
+
+                // очищаем сразу, чтобы большой превью исчез
+                inputResult = InputGameResult()
+
+                // старт полёта
+                // (LaunchedEffect нельзя отсюда напрямую, поэтому через корутину)
+                // используем rememberCoroutineScope
+                // ниже: scope.launch { startFly(...) }
+                flyCommitResult = committed
+                flyPreview = snap
+                flyActive = true
+            }
+        }
+    }
+
+    val scope = rememberCoroutineScope()
+
+    // если flyActive подняли из applyGameKey — реально стартуем анимацию тут, один раз
+    LaunchedEffect(flyActive) {
+        if (flyActive) {
+            val commit = flyCommitResult
+            val snap = flyPreview
+            if (commit != null && snap != null) {
+                startFly(commit, snap)
+            } else {
+                // safety
+                flyCommitResult = null
+                flyPreview = null
+                flyActive = false
             }
         }
     }
@@ -186,24 +373,16 @@ fun MainScreen() {
             return
         }
 
+        // если летит — блокируем глобальные команды тоже
+        if (flyActive) return
+
         // global commands
         when (keyCode) {
-            AndroidKeyEvent.KEYCODE_R -> {
-                overlayMode = OverlayMode.RESET
-                return
-            }
-            AndroidKeyEvent.KEYCODE_N -> {
-                overlayMode = OverlayMode.NEW_SHOE
-                return
-            }
+            AndroidKeyEvent.KEYCODE_R -> { overlayMode = OverlayMode.RESET; return }
+            AndroidKeyEvent.KEYCODE_N -> { overlayMode = OverlayMode.NEW_SHOE; return }
             AndroidKeyEvent.KEYCODE_U -> {
-                if (hasActiveInput()) {
-                    // instant undo = clear input only
-                    inputResult = InputGameResult()
-                } else {
-                    // no input -> require confirmation
-                    overlayMode = OverlayMode.UNDO
-                }
+                if (hasActiveInput()) inputResult = InputGameResult()
+                else overlayMode = OverlayMode.UNDO
                 return
             }
         }
@@ -213,9 +392,7 @@ fun MainScreen() {
     }
 
     LaunchedEffect(Unit) {
-        KeyBus.events.collect { keyCode ->
-            handleKey(keyCode)
-        }
+        KeyBus.events.collect { handleKey(it) }
     }
 
     // counters from history
@@ -251,7 +428,7 @@ fun MainScreen() {
                 .desaturate(overlayActive)
         ) {
 
-            LogoSection(logoResId = R.drawable.logo_princess) // 418x185
+            LogoSection(logoResId = R.drawable.logo_princess)
 
             BigRoad(
                 centerX = 960f,
@@ -261,14 +438,13 @@ fun MainScreen() {
                 results = shoeHistory.results
             )
 
-
-
-
-        BeadRoad(
-                centerX = 477f,
-                topY = 562f,
-                cellSize = 73f,
-                colCount = 12,
+            BeadRoad(
+                centerX = beadCenterX,
+                topY = beadTopY,
+                cellSize = beadCell,
+                colCount = beadCols,
+                rows = beadRows,
+                overflowShift = beadOverflow,
                 results = shoeHistory.results
             )
 
@@ -299,55 +475,75 @@ fun MainScreen() {
             PredictionSection(results = shoeHistory.results)
 
             DisclaimerSection()
-
             DifferentialSection(amountText = "100000€")
 
-            val showPreview = inputResult.winner != null
-
-            // ✅ lastPreview всегда хранит последнее валидное состояние (с winner != null)
-            var lastPreview by remember { mutableStateOf(InputGameResult()) }
-
-            // ✅ обновляем lastPreview на любые изменения inputResult, пока winner выбран
-            LaunchedEffect(inputResult) {
-                if (inputResult.winner != null) {
-                    lastPreview = inputResult
-                }
-            }
-
-            val animY by animateFloatAsState(
-                targetValue = if (showPreview) 0f else 140f,
-                animationSpec = spring(stiffness = StiffnessMediumLow),
-                label = "result_slide_y"
-            )
-
-            val animA by animateFloatAsState(
-                targetValue = if (showPreview) 1f else 0f,
-                animationSpec = tween(if (showPreview) 90 else 80),
-                label = "result_alpha"
-            )
-
-            // ✅ рисуем, пока идёт анимация (даже если showPreview уже false)
-            if (lastPreview.winner != null && animA > 0.01f) {
+            // --- Big preview while typing (animated from below) ---
+            if (lastPreview.winner != null && previewA.value > 0.01f && !flyActive) {
                 GameResultItem(
                     modifier = Modifier
                         .fillMaxSize()
-                        .graphicsLayer { translationY = animY }
-                        .alpha(animA),
+                        .graphicsLayer { translationY = previewY.value }
+                        .alpha(previewA.value),
 
-                    origin = Offset(695f, 200f),
+                    origin = bigOrigin,
+                    itemSize = bigSize,
 
                     result = when (lastPreview.winner!!) {
                         Winner.BANKER -> UiGameResult.BANKER
                         Winner.PLAYER -> UiGameResult.PLAYER
                         Winner.TIE -> UiGameResult.TIE
                     },
-                    isBankerPair = lastPreview.pair.banker,   // ✅ теперь обновляется
-                    isPlayerPair = lastPreview.pair.player,   // ✅ теперь обновляется
-                    isNatural = lastPreview.natural           // ✅ тоже
+                    isBankerPair = lastPreview.pair.banker,
+                    isPlayerPair = lastPreview.pair.player,
+                    isNatural = lastPreview.natural,
+                    resultScore = when (lastPreview.winner!!) {
+                        Winner.BANKER -> lastPreview.bankerScore
+                        Winner.PLAYER -> lastPreview.playerScore
+                        Winner.TIE -> null
+                    }
                 )
             }
+        }
 
+        // --- Flying overlay (big -> bead) ---
+        if (flyActive && flyPreview?.winner != null) {
+            val density = LocalDensity.current
+            fun pxToDp(px: Float) = with(density) { px.toDp() }
 
+            Box(
+                modifier = Modifier
+                    .requiredSize(pxToDp(bigSize.width), pxToDp(bigSize.height))
+                    .graphicsLayer {
+                        translationX = flyX.value
+                        translationY = flyY.value
+
+                        scaleX = flyScale.value
+                        scaleY = flyScale.value
+                        alpha = flyAlpha.value
+
+                        // ✅ фиксируем top-left, чтобы ничего не “плавало”
+                        transformOrigin = TransformOrigin(0f, 0f)
+                    }
+            ) {
+                GameResultItem(
+                    modifier = Modifier.fillMaxSize(),
+                    origin = Offset.Zero,
+                    itemSize = bigSize,
+                    result = when (flyPreview!!.winner!!) {
+                        Winner.BANKER -> UiGameResult.BANKER
+                        Winner.PLAYER -> UiGameResult.PLAYER
+                        Winner.TIE -> UiGameResult.TIE
+                    },
+                    isBankerPair = flyPreview!!.pair.banker,
+                    isPlayerPair = flyPreview!!.pair.player,
+                    isNatural = flyPreview!!.natural,
+                    resultScore = when (flyPreview!!.winner!!) {
+                        Winner.BANKER -> flyPreview!!.bankerScore
+                        Winner.PLAYER -> flyPreview!!.playerScore
+                        Winner.TIE -> null
+                    }
+                )
+            }
         }
 
         // ✅ dim layer to mimic "blurred/disabled" background on Android 11
@@ -368,12 +564,9 @@ fun MainScreen() {
                 OverlayMode.NONE -> ""
             }
             val subtitle = when (overlayMode) {
-                OverlayMode.RESET ->
-                    "PRESS ENTER TO CONFIRM RESET OR ANY OTHER KEY TO CANCEL"
-                OverlayMode.NEW_SHOE ->
-                    "PRESS ENTER TO CONFIRM NEW SHOE OR ANY OTHER KEY TO CANCEL"
-                OverlayMode.UNDO ->
-                    "PRESS ENTER TO CONFIRM UNDO OR ANY OTHER KEY TO CANCEL"
+                OverlayMode.RESET -> "PRESS ENTER TO CONFIRM RESET OR ANY OTHER KEY TO CANCEL"
+                OverlayMode.NEW_SHOE -> "PRESS ENTER TO CONFIRM NEW SHOE OR ANY OTHER KEY TO CANCEL"
+                OverlayMode.UNDO -> "PRESS ENTER TO CONFIRM UNDO OR ANY OTHER KEY TO CANCEL"
                 OverlayMode.NONE -> ""
             }
 
