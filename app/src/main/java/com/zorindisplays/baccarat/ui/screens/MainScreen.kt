@@ -273,14 +273,14 @@ fun MainScreen() {
                     )
                 },
                 async {
-                    flyAlpha.animateTo(0.98f, animationSpec = tween(140))
+                    flyAlpha.animateTo(1.98f, animationSpec = tween(140))
                 }
             )
         }
 
-        flyAlpha.animateTo(0f, animationSpec = tween(90))
-
         flyCommitResult?.let { shoeHistory = shoeHistory.addResult(it) }
+
+        flyAlpha.animateTo(0f, animationSpec = tween(90))
 
         flyCommitResult = null
         flyPreview = null
