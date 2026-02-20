@@ -285,7 +285,7 @@ fun MainScreen() {
 
             DisclaimerSection()
 
-            DifferentialSection(amountText = "10 000€")
+            DifferentialSection(amountText = "100000€")
 
             if (inputResult.winner != null) {
                 GameResultItem(

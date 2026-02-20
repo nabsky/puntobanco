@@ -24,7 +24,7 @@ fun DifferentialSection(
     width: Float = 690f,
     height: Float = 68f,
 
-    amountText: String = "10 000€",
+    amountText: String = "100000€",
     color: Color = BaccaratTheme.colors.textSecondaryColor
 ) {
     val density = LocalDensity.current

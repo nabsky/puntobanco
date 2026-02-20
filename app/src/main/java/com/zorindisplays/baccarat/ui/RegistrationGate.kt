@@ -40,9 +40,24 @@ fun RegistrationGate(
     val ctx = LocalContext.current
     val prefs = remember { ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
 
-    var installationId by remember { mutableStateOf("") }
-    var expectedCode by remember { mutableStateOf<String?>(null) }
-    var registered by remember { mutableStateOf(false) }
+    // ✅ считаем сразу, синхронно
+    val initialState = remember {
+        var id = prefs.getString(KEY_INSTALLATION_ID, null)
+        if (id == null) {
+            id = UUID.randomUUID().toString()
+            prefs.edit().putString(KEY_INSTALLATION_ID, id).apply()
+        }
+
+        val expected = StringEncryption.sha1(id.take(6))?.takeLast(6)
+        val saved = prefs.getString(KEY_REGISTRATION_ID, null)
+        val isRegistered = expected != null && expected.equals(saved, ignoreCase = true)
+
+        Triple(id, expected, isRegistered)
+    }
+
+    var installationId by remember { mutableStateOf(initialState.first) }
+    var expectedCode by remember { mutableStateOf(initialState.second) }
+    var registered by remember { mutableStateOf(initialState.third) }
 
     fun recalcState() {
         var id = prefs.getString(KEY_INSTALLATION_ID, null)
@@ -57,8 +72,6 @@ fun RegistrationGate(
         val saved = prefs.getString(KEY_REGISTRATION_ID, null)
         registered = expectedCode != null && expectedCode.equals(saved, ignoreCase = true)
     }
-
-    LaunchedEffect(Unit) { recalcState() }
 
     Box(Modifier.fillMaxSize()) {
         content()
