@@ -690,6 +690,7 @@ fun MainScreen() {
                 topY = 185f,
                 cellSize = 46f,
                 colCount = 40,
+                showGrid = true,
                 results = shoeHistory.results
             )
 

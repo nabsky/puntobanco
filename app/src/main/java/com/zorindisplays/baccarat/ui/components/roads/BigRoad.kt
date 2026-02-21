@@ -42,7 +42,15 @@ fun BigRoad(
     colCount: Int,
     results: List<GameResult>,
     rows: Int = 6,
-    backgroundColor: Color = BaccaratTheme.colors.roadBackground
+
+    backgroundColor: Color = BaccaratTheme.colors.roadBackground,
+
+    // ✅ NEW: показывать ли сетку
+    showGrid: Boolean = false,
+    // ✅ NEW: цвет сетки (по умолчанию = screenBackground)
+    gridColor: Color = BaccaratTheme.colors.screenBackground,
+    // ✅ NEW: толщина линий (в px, т.к. всё у тебя в px-координатах)
+    gridStrokePx: Float = 1f
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float) = with(density) { px.toDp() }
@@ -66,11 +74,36 @@ fun BigRoad(
 
     Box(Modifier.fillMaxSize()) {
         Canvas(modifier = Modifier.fillMaxSize()) {
+            // фон
             drawRect(
                 color = backgroundColor,
                 topLeft = Offset(left, top),
                 size = Size(width, height)
             )
+
+            // ✅ NEW: сетка
+            if (showGrid) {
+                // вертикальные линии (включая границы)
+                for (c in 0..colCount) {
+                    val x = left + c * cellSize
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(x, top),
+                        end = Offset(x, top + height),
+                        strokeWidth = gridStrokePx
+                    )
+                }
+                // горизонтальные линии (включая границы)
+                for (r in 0..rows) {
+                    val y = top + r * cellSize
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(left, y),
+                        end = Offset(left + width, y),
+                        strokeWidth = gridStrokePx
+                    )
+                }
+            }
         }
 
         cells.forEach { c ->
