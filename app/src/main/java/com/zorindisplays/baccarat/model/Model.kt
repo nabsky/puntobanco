@@ -62,8 +62,8 @@ data class Settings(
     val minPairBet: Int = 10,                                       //only for TableLimitsType.FULL
     val maxPairBet: Int = 1000,                                     //only for TableLimitsType.FULL
     val language: String = "en",  // "es", "pt", etc.
-    val currency: String = "USD", // "EUR", "CNY", etc.
-    val currencyPosition: CurrencyPosition = CurrencyPosition.BEFORE, // BEFORE, AFTER or TITLE
+    val currency: String = "€", // "$", "€", "¥", "£", "₩", "₹" "฿", "₡", "₱", "₣"
+    val currencyPosition: CurrencyPosition = CurrencyPosition.AFTER, // BEFORE, AFTER or TITLE
     val thousandSeparator: String = " ", // e.g. "," or " " or "."
     val decimalSeparator: String = ".", // e.g. "." or ","
     val showNatural: Boolean = true, // показывать ли натуральные победы
