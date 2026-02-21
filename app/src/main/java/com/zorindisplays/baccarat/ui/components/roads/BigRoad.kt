@@ -26,7 +26,12 @@ private data class BigCell(
     val isPlayerPair: Boolean,
     val isNatural: Boolean,
     val tieCount: Int,
-    val chainId: Int             // ✅ чтобы не линковать одинаковый цвет из разных серий
+    val chainId: Int,            // ✅ чтобы не линковать одинаковый цвет из разных серий
+
+    // ✅ атрибуты ОТ ПОСЛЕДНЕЙ НИЧЬИ (если tieCount > 0)
+    val tieBankerPair: Boolean = false,
+    val tiePlayerPair: Boolean = false,
+    val tieNatural: Boolean = false
 )
 
 @Composable
@@ -90,14 +95,19 @@ fun BigRoad(
                 sameChainAt(-1, 0)
             )
 
+            // ✅ пары/натуральные показываем от последней ничьи, если tieCount > 0
+            val showBankerPair = if (c.tieCount > 0) c.tieBankerPair else c.isBankerPair
+            val showPlayerPair = if (c.tieCount > 0) c.tiePlayerPair else c.isPlayerPair
+            val showNatural = if (c.tieCount > 0) c.tieNatural else c.isNatural
+
             BigRoadItem(
                 modifier = Modifier
                     .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
                     .size(pxToDp(cellSize)),
                 result = result,
-                isBankerPair = c.isBankerPair,
-                isPlayerPair = c.isPlayerPair,
-                isNatural = c.isNatural,
+                isBankerPair = showBankerPair,
+                isPlayerPair = showPlayerPair,
+                isNatural = showNatural,
                 tieCount = c.tieCount,
                 links = links
             )
@@ -133,7 +143,13 @@ private fun buildBigRoadCells(
     var inTail = false
 
     var lastNonTieWinner: Winner? = null
+
     var pendingTie = 0
+
+    // ✅ флаги от последней ничьи (для pending и для записи в клетку)
+    var pendingTieBankerPair = false
+    var pendingTiePlayerPair = false
+    var pendingTieNatural = false
 
     var chainId = 0 // ✅ серия/цепочка: растёт при смене победителя (не tie)
 
@@ -158,20 +174,38 @@ private fun buildBigRoadCells(
             isPlayerPair = src.pair.player,
             isNatural = src.natural,
             tieCount = pendingTie,
-            chainId = chainId
+            chainId = chainId,
+
+            // ✅ если перед этой клеткой были ничьи — берём флаги последней ничьи
+            tieBankerPair = if (pendingTie > 0) pendingTieBankerPair else false,
+            tiePlayerPair = if (pendingTie > 0) pendingTiePlayerPair else false,
+            tieNatural = if (pendingTie > 0) pendingTieNatural else false
         )
+
         pendingTie = 0
         grid[curCol to curRow] = cell
     }
 
-    fun incTieOnCurrent() {
+    fun incTieOnCurrent(src: GameResult) {
+        // ✅ обновляем "последнюю ничью"
+        pendingTieBankerPair = src.pair.banker
+        pendingTiePlayerPair = src.pair.player
+        pendingTieNatural = src.natural
+
         if (lastNonTieWinner == null) {
             pendingTie += 1
             return
         }
+
         val existing = get(curCol, curRow)
         if (existing != null) {
-            grid[curCol to curRow] = existing.copy(tieCount = existing.tieCount + 1)
+            grid[curCol to curRow] = existing.copy(
+                tieCount = existing.tieCount + 1,
+                // ✅ оверлей от последней ничьи
+                tieBankerPair = src.pair.banker,
+                tiePlayerPair = src.pair.player,
+                tieNatural = src.natural
+            )
         } else {
             pendingTie += 1
         }
@@ -217,7 +251,7 @@ private fun buildBigRoadCells(
 
     for (gr in results) {
         if (gr.winner == Winner.TIE) {
-            incTieOnCurrent()
+            incTieOnCurrent(gr)
             continue
         }
 
