@@ -1,3 +1,4 @@
+// MainScreen.kt
 package com.zorindisplays.baccarat.ui.screens
 
 import android.util.Log
@@ -161,6 +162,10 @@ fun MainScreen() {
     var flyPreview by remember { mutableStateOf<InputGameResult?>(null) }
     var flyCommitResult by remember { mutableStateOf<GameResult?>(null) }
 
+    // ✅ NEW: скрываем последнюю клетку bead road ТОЛЬКО после того,
+    // как добавили результат в shoeHistory (то есть после сдвига табло)
+    var beadHideLastVisible by remember { mutableStateOf(false) }
+
     val flyX = remember { Animatable(0f) }
     val flyY = remember { Animatable(0f) }
     val flyScale = remember { Animatable(1f) }
@@ -212,6 +217,9 @@ fun MainScreen() {
         flyCommitResult = null
         flyPreview = null
         flyActive = false
+
+        // ✅ NEW
+        beadHideLastVisible = false
 
         scope.launch {
             flyX.stop(); flyY.stop(); flyScale.stop(); flyAlpha.stop()
@@ -270,6 +278,9 @@ fun MainScreen() {
         lastPreview = InputGameResult()
         uiShoeNumber = newShoeNumber
         uiHandNumber = 0
+
+        // ✅ NEW
+        beadHideLastVisible = false
     }
 
     fun hasActiveInput(): Boolean {
@@ -290,10 +301,7 @@ fun MainScreen() {
             OverlayMode.RESET -> clearForNewHistory(newShoeNumber = 1)
             OverlayMode.NEW_SHOE -> clearForNewHistory(newShoeNumber = shoeHistory.shoeNumber + 1)
             OverlayMode.UNDO -> undoLastHand()
-            OverlayMode.DEMO -> {
-                startDemoNow()
-            }
-
+            OverlayMode.DEMO -> startDemoNow()
             OverlayMode.NONE -> Unit
         }
         overlayMode = OverlayMode.NONE
@@ -344,6 +352,9 @@ fun MainScreen() {
         holdMs: Long,
         animateAppear: Boolean
     ) {
+        // ✅ ВАЖНО: до момента добавления commit в shoeHistory ничего не прячем
+        beadHideLastVisible = false
+
         val newAllCount = shoeHistory.results.size + 1
         val targetTopLeft = beadTargetForNewResult(
             centerX = beadCenterX,
@@ -355,7 +366,8 @@ fun MainScreen() {
             allResultsCount = newAllCount
         ).let { Offset(it.x.roundToInt().toFloat(), it.y.roundToInt().toFloat()) }
 
-        val targetScale = beadCell / bigSize.width
+        // ✅ FIX: чтобы точно влезало в квадрат beadCell
+        val targetScale = beadCell / minOf(bigSize.width, bigSize.height)
 
         flyPreview = snap
         flyCommitResult = commit
@@ -395,6 +407,12 @@ fun MainScreen() {
         if (holdMs > 0) delay(holdMs)
         currentCoroutineContext().ensureActive()
 
+        // ✅ Сдвиг/overflow табло делаем ДО полёта
+        shoeHistory = shoeHistory.addResult(commit)
+
+        // ✅ И только после этого скрываем последнюю видимую клетку (чтобы не было дубля)
+        beadHideLastVisible = true
+
         coroutineScope {
             awaitAll(
                 async { flyX.animateTo(targetTopLeft.x, animationSpec = tween(220)) },
@@ -423,13 +441,15 @@ fun MainScreen() {
                         )
                     )
                 },
-                async { flyAlpha.animateTo(1.98f, animationSpec = tween(140)) }
+                // ✅ alpha в пределах 0..1
+                async { flyAlpha.animateTo(1f, animationSpec = tween(140)) }
             )
         }
 
-        flyCommitResult?.let { shoeHistory = shoeHistory.addResult(it) }
-
         flyAlpha.animateTo(0f, animationSpec = tween(90))
+
+        // ✅ После "прилёта" показываем клетку
+        beadHideLastVisible = false
 
         flyCommitResult = null
         flyPreview = null
@@ -437,7 +457,6 @@ fun MainScreen() {
     }
 
     // очередь событий (Hand/NewShoe)
-
     LaunchedEffect(Unit) {
         while (true) {
             try {
@@ -465,7 +484,6 @@ fun MainScreen() {
                         try {
                             demoAnimJob?.join()
                         } finally {
-                            // очищаем ссылку, если это был именно этот job
                             if (demoAnimJob?.isCompleted == true || demoAnimJob?.isCancelled == true) {
                                 demoAnimJob = null
                             }
@@ -483,12 +501,14 @@ fun MainScreen() {
                         )
                         uiShoeNumber = ev.shoeNumber
                         uiHandNumber = 0
+
+                        // ✅ NEW
+                        beadHideLastVisible = false
                     }
                 }
             } catch (ce: CancellationException) {
                 throw ce // Compose отменяет корутины так — это норм
             } catch (t: Throwable) {
-                // ✅ не даём процессору умереть
                 Log.e("DEMO", "demoQueue processor error", t)
             }
         }
@@ -550,7 +570,6 @@ fun MainScreen() {
 
                 val snap = snapFrom(committed)
                 scope.launch {
-                    // ✅ ручной ввод: без hold и без demo-appear (у тебя уже есть manual preview pop-in)
                     showHoldThenFly(
                         commit = committed,
                         snap = snap,
@@ -578,7 +597,6 @@ fun MainScreen() {
         AndroidKeyEvent.KEYCODE_ENTER,
         AndroidKeyEvent.KEYCODE_NUMPAD_ENTER,
         AndroidKeyEvent.KEYCODE_D -> true
-
         else -> false
     }
 
@@ -586,11 +604,7 @@ fun MainScreen() {
         // ✅ если демо работает — любая кнопка мгновенно выключает демо и чистит всё, без оверлеев
         if (demoMode && isGameKey(keyCode)) {
             stopDemoImmediately()
-
-            // D в демо просто выключает и выходим (не открываем подтверждение)
             if (keyCode == AndroidKeyEvent.KEYCODE_D) return
-            // иначе продолжаем обработку уже как ручной ввод (первый же клик отработает)
-            // (overlay не показываем)
         }
 
         // overlay confirm/cancel
@@ -686,7 +700,9 @@ fun MainScreen() {
                 colCount = beadCols,
                 rows = beadRows,
                 overflowShift = beadOverflow,
-                results = shoeHistory.results
+                results = shoeHistory.results,
+                // ✅ FIX: прячем только после shoeHistory.addResult(commit)
+                hideLastVisible = beadHideLastVisible
             )
 
             BigEyeBoyRoad(

@@ -1,3 +1,4 @@
+// BeadRoad.kt
 package com.zorindisplays.baccarat.ui.components.roads
 
 import androidx.compose.foundation.Canvas
@@ -37,7 +38,11 @@ fun BeadRoad(
     overflowShift: OverflowShift = OverflowShift.COLUMN, // ✅ default
 
     backgroundColor: Color = BaccaratTheme.colors.roadBackground,
-    cellBackgroundColor: Color = BaccaratTheme.colors.roadBackground
+    cellBackgroundColor: Color = BaccaratTheme.colors.roadBackground,
+
+    // ✅ NEW: пока летит оверлей-результат, скрываем последнюю видимую ячейку,
+    // чтобы не было "дубликата" (т.к. результат уже добавлен в results)
+    hideLastVisible: Boolean = false
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float) = with(density) { px.toDp() }
@@ -62,8 +67,6 @@ fun BeadRoad(
                     val overflowCells = results.size - capacity
                     val overflowCols = ceil(overflowCells / rows.toDouble()).toInt()
                     val dropCells = overflowCols * rows
-                    // dropCells может сделать список чуть меньше capacity — это ок,
-                    // заполнение пойдёт слева направо, и последняя игра будет в конце.
                     results.drop(dropCells).takeLast(capacity)
                 }
             }
@@ -80,6 +83,9 @@ fun BeadRoad(
         }
 
         visibleResults.forEachIndexed { index, r ->
+            // ✅ NEW: скрываем последнюю "занятую" клетку, пока летит оверлей
+            if (hideLastVisible && index == visibleResults.lastIndex) return@forEachIndexed
+
             val col = index / rows
             val row = index % rows
 
