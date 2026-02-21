@@ -173,7 +173,12 @@ fun DerivedRoad(
     rows: Int = 6,
     backgroundColor: Color = BaccaratTheme.colors.roadBackground,
     redColor: Color = BaccaratTheme.colors.bankerColor,
-    blueColor: Color = BaccaratTheme.colors.playerColor
+    blueColor: Color = BaccaratTheme.colors.playerColor,
+
+    // ✅ NEW: сетка, но объединённая 2x2 (каждая линия через 2 клетки)
+    showGrid: Boolean = false,
+    gridColor: Color = BaccaratTheme.colors.screenBackground,
+    gridStrokePx: Float = 1f
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float) = with(density) { px.toDp() }
@@ -204,6 +209,57 @@ fun DerivedRoad(
                 topLeft = Offset(left, top),
                 size = Size(width, height)
             )
+
+            // ✅ NEW: сетка 2x2 (линии через 2 клетки)
+            if (showGrid) {
+                val step = 2
+
+                // вертикальные линии (включая границы 0 и colCount)
+                var c = 0
+                while (c <= colCount) {
+                    val x = left + c * cellSize
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(x, top),
+                        end = Offset(x, top + height),
+                        strokeWidth = gridStrokePx
+                    )
+                    c += step
+                }
+                // гарантируем правую границу если colCount не кратно 2
+                if (colCount % step != 0) {
+                    val x = left + colCount * cellSize
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(x, top),
+                        end = Offset(x, top + height),
+                        strokeWidth = gridStrokePx
+                    )
+                }
+
+                // горизонтальные линии (включая границы 0 и rows)
+                var r = 0
+                while (r <= rows) {
+                    val y = top + r * cellSize
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(left, y),
+                        end = Offset(left + width, y),
+                        strokeWidth = gridStrokePx
+                    )
+                    r += step
+                }
+                // гарантируем нижнюю границу если rows не кратно 2
+                if (rows % step != 0) {
+                    val y = top + rows * cellSize
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(left, y),
+                        end = Offset(left + width, y),
+                        strokeWidth = gridStrokePx
+                    )
+                }
+            }
         }
 
         cells.forEach { c ->
@@ -242,24 +298,57 @@ fun DerivedRoad(
 
 @Composable
 fun BigEyeBoyRoad(
-    centerX: Float, topY: Float, cellSize: Float, colCount: Int, results: List<GameResult>
+    centerX: Float,
+    topY: Float,
+    cellSize: Float,
+    colCount: Int,
+    results: List<GameResult>,
+    showGrid: Boolean
 ) = DerivedRoad(
-    centerX = centerX, topY = topY, cellSize = cellSize, colCount = colCount,
-    results = results, n = 1, shape = DerivedRoadShape.BIG_EYE_BOY
+    centerX = centerX,
+    topY = topY,
+    cellSize = cellSize,
+    colCount = colCount,
+    results = results,
+    n = 1,
+    showGrid = showGrid,
+    shape = DerivedRoadShape.BIG_EYE_BOY
 )
 
 @Composable
 fun SmallRoadRoad(
-    centerX: Float, topY: Float, cellSize: Float, colCount: Int, results: List<GameResult>
+    centerX: Float,
+    topY: Float,
+    cellSize: Float,
+    colCount: Int,
+    results: List<GameResult>,
+    showGrid: Boolean
 ) = DerivedRoad(
-    centerX = centerX, topY = topY, cellSize = cellSize, colCount = colCount,
-    results = results, n = 2, shape = DerivedRoadShape.SMALL
+    centerX = centerX,
+    topY = topY,
+    cellSize = cellSize,
+    colCount = colCount,
+    results = results,
+    n = 2,
+    showGrid = showGrid,
+    shape = DerivedRoadShape.SMALL
 )
 
 @Composable
 fun CockroachRoad(
-    centerX: Float, topY: Float, cellSize: Float, colCount: Int, results: List<GameResult>
+    centerX: Float,
+    topY: Float,
+    cellSize: Float,
+    colCount: Int,
+    results: List<GameResult>,
+    showGrid: Boolean
 ) = DerivedRoad(
-    centerX = centerX, topY = topY, cellSize = cellSize, colCount = colCount,
-    results = results, n = 3, shape = DerivedRoadShape.COCKROACH
+    centerX = centerX,
+    topY = topY,
+    cellSize = cellSize,
+    colCount = colCount,
+    results = results,
+    n = 3,
+    showGrid = showGrid,
+    shape = DerivedRoadShape.COCKROACH
 )

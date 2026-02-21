@@ -32,7 +32,7 @@ fun DerivedRoadItem(
     Canvas(modifier = modifier) {
         clipRect {
             // 1) клетка
-            drawRect(_cellColor, Offset.Zero, size)
+            //drawRect(_cellColor, Offset.Zero, size)
 
             val center = Offset(size.width / 2f, size.height / 2f)
 

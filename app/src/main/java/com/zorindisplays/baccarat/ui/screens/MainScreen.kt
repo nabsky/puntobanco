@@ -712,6 +712,7 @@ fun MainScreen() {
                 topY = 562f,
                 cellSize = 23f,
                 colCount = 30,
+                showGrid = true,
                 results = shoeHistory.results
             )
             SmallRoadRoad(
@@ -719,6 +720,7 @@ fun MainScreen() {
                 topY = 712f,
                 cellSize = 23f,
                 colCount = 30,
+                showGrid = true,
                 results = shoeHistory.results
             )
             CockroachRoad(
@@ -726,6 +728,7 @@ fun MainScreen() {
                 topY = 862f,
                 cellSize = 23f,
                 colCount = 30,
+                showGrid = true,
                 results = shoeHistory.results
             )
 
