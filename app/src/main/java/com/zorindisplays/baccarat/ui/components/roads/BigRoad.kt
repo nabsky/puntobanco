@@ -21,12 +21,12 @@ import kotlin.math.roundToInt
 private data class BigCell(
     val col: Int,
     val row: Int,
-    val winner: Winner,          // BANKER/PLAYER (TIE сюда не кладём)
+    val winner: Winner,          // ✅ теперь может быть и TIE (для "первых ничьих")
     val isBankerPair: Boolean,
     val isPlayerPair: Boolean,
     val isNatural: Boolean,
     val tieCount: Int,
-    val chainId: Int,            // ✅ чтобы не линковать одинаковый цвет из разных серий
+    val chainId: Int,            // ✅ серия; для tie-only можно ставить -1
 
     // ✅ атрибуты ОТ ПОСЛЕДНЕЙ НИЧЬИ (если tieCount > 0)
     val tieBankerPair: Boolean = false,
@@ -45,11 +45,11 @@ fun BigRoad(
 
     backgroundColor: Color = BaccaratTheme.colors.roadBackground,
 
-    // ✅ NEW: показывать ли сетку
+    // ✅ показывать ли сетку
     showGrid: Boolean = false,
-    // ✅ NEW: цвет сетки (по умолчанию = screenBackground)
+    // ✅ цвет сетки (по умолчанию = screenBackground)
     gridColor: Color = BaccaratTheme.colors.screenBackground,
-    // ✅ NEW: толщина линий (в px, т.к. всё у тебя в px-координатах)
+    // ✅ толщина линий (px)
     gridStrokePx: Float = 1f
 ) {
     val density = LocalDensity.current
@@ -81,9 +81,8 @@ fun BigRoad(
                 size = Size(width, height)
             )
 
-            // ✅ NEW: сетка
+            // сетка
             if (showGrid) {
-                // вертикальные линии (включая границы)
                 for (c in 0..colCount) {
                     val x = left + c * cellSize
                     drawLine(
@@ -93,7 +92,6 @@ fun BigRoad(
                         strokeWidth = gridStrokePx
                     )
                 }
-                // горизонтальные линии (включая границы)
                 for (r in 0..rows) {
                     val y = top + r * cellSize
                     drawLine(
@@ -113,20 +111,26 @@ fun BigRoad(
             val result = when (c.winner) {
                 Winner.BANKER -> BigRoadResult.BANKER
                 Winner.PLAYER -> BigRoadResult.PLAYER
-                Winner.TIE -> BigRoadResult.TIE // не должно случиться
+                Winner.TIE -> BigRoadResult.TIE
             }
 
             fun sameChainAt(dx: Int, dy: Int): Boolean {
                 val n = cellMap[(c.col + dx) to (c.row + dy)] ?: return false
-                return (n.winner == c.winner) && (n.chainId == c.chainId) // ✅ ключевая правка
+                // ✅ tie-only никогда не линкуем
+                if (c.winner == Winner.TIE || n.winner == Winner.TIE) return false
+                return (n.winner == c.winner) && (n.chainId == c.chainId)
             }
 
-            val links = listOf(
-                sameChainAt(0, -1),
-                sameChainAt(1, 0),
-                sameChainAt(0, 1),
-                sameChainAt(-1, 0)
-            )
+            val links = if (c.winner == Winner.TIE) {
+                listOf(false, false, false, false)
+            } else {
+                listOf(
+                    sameChainAt(0, -1),
+                    sameChainAt(1, 0),
+                    sameChainAt(0, 1),
+                    sameChainAt(-1, 0)
+                )
+            }
 
             // ✅ пары/натуральные показываем от последней ничьи, если tieCount > 0
             val showBankerPair = if (c.tieCount > 0) c.tieBankerPair else c.isBankerPair
@@ -179,12 +183,12 @@ private fun buildBigRoadCells(
 
     var pendingTie = 0
 
-    // ✅ флаги от последней ничьи (для pending и для записи в клетку)
+    // флаги от последней ничьи (для pending и для записи в клетку)
     var pendingTieBankerPair = false
     var pendingTiePlayerPair = false
     var pendingTieNatural = false
 
-    var chainId = 0 // ✅ серия/цепочка: растёт при смене победителя (не tie)
+    var chainId = 0
 
     fun ensureFits() {
         while (curCol >= colCount) {
@@ -209,7 +213,6 @@ private fun buildBigRoadCells(
             tieCount = pendingTie,
             chainId = chainId,
 
-            // ✅ если перед этой клеткой были ничьи — берём флаги последней ничьи
             tieBankerPair = if (pendingTie > 0) pendingTieBankerPair else false,
             tiePlayerPair = if (pendingTie > 0) pendingTiePlayerPair else false,
             tieNatural = if (pendingTie > 0) pendingTieNatural else false
@@ -220,13 +223,34 @@ private fun buildBigRoadCells(
     }
 
     fun incTieOnCurrent(src: GameResult) {
-        // ✅ обновляем "последнюю ничью"
+        // обновляем "последнюю ничью"
         pendingTieBankerPair = src.pair.banker
         pendingTiePlayerPair = src.pair.player
         pendingTieNatural = src.natural
 
+        // ✅ FIX: если это первые события (ещё нет BANKER/PLAYER),
+        // рисуем tie-only ячейку в (0,0) без основного кольца
         if (lastNonTieWinner == null) {
             pendingTie += 1
+            // держим позицию в (0,0), чтобы первый не-tie потом спокойно перезаписал эту клетку
+            curCol = 0
+            curRow = 0
+            headCol = 0
+            inTail = false
+
+            grid[0 to 0] = BigCell(
+                col = 0,
+                row = 0,
+                winner = Winner.TIE,
+                isBankerPair = false,
+                isPlayerPair = false,
+                isNatural = false,
+                tieCount = pendingTie,
+                chainId = -1,
+                tieBankerPair = src.pair.banker,
+                tiePlayerPair = src.pair.player,
+                tieNatural = src.natural
+            )
             return
         }
 
@@ -234,7 +258,6 @@ private fun buildBigRoadCells(
         if (existing != null) {
             grid[curCol to curRow] = existing.copy(
                 tieCount = existing.tieCount + 1,
-                // ✅ оверлей от последней ничьи
                 tieBankerPair = src.pair.banker,
                 tiePlayerPair = src.pair.player,
                 tieNatural = src.natural
@@ -244,24 +267,15 @@ private fun buildBigRoadCells(
         }
     }
 
-    /**
-     * ✅ Tail:
-     * 1) если можно упасть ВНИЗ (и не "слипнется" с таким же цветом слева в целевой клетке) — падаем вниз.
-     * 2) иначе — обычное движение вправо с коллизиями.
-     */
     fun nextTailPos(currentCol: Int, currentRow: Int, winner: Winner): Pair<Int, Int> {
         val down = currentRow + 1
 
-        // ✅ 1) приоритетный drop вниз
         if (down < rows && !occupied(currentCol, down)) {
             val downLeft = get(currentCol - 1, down)
             val wouldStickSameColorOnLeft = (downLeft?.winner == winner)
-            if (!wouldStickSameColorOnLeft) {
-                return currentCol to down
-            }
+            if (!wouldStickSameColorOnLeft) return currentCol to down
         }
 
-        // ✅ 2) вправо с коллизиями (твоя логика)
         var c = currentCol + 1
         val r = currentRow
 
@@ -291,6 +305,7 @@ private fun buildBigRoadCells(
         val w = gr.winner
 
         if (lastNonTieWinner == null) {
+            // ✅ первый не-tie: просто пишем в (0,0), он перезапишет tie-only ячейку
             curCol = 0
             curRow = 0
             headCol = 0
@@ -339,9 +354,7 @@ private fun buildBigRoadCells(
                 curRow = nr
                 placeCell(w, gr)
             }
-
         } else {
-            // ✅ смена серии => новая chainId
             chainId += 1
 
             curCol = headCol + 1
