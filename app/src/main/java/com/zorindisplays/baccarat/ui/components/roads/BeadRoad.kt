@@ -47,7 +47,9 @@ fun BeadRoad(
     // ✅ NEW: сетка
     showGrid: Boolean = false,
     gridColor: Color = BaccaratTheme.colors.screenBackground,
-    gridStrokePx: Float = 1f
+    gridStrokePx: Float = 1f,
+
+    useChineseSymbols: Boolean = false
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float) = with(density) { px.toDp() }
@@ -145,7 +147,8 @@ fun BeadRoad(
                 isPlayerPair = r.pair.player,
                 isNatural = r.natural,
                 resultScore = score,
-                cellBackgroundColor = cellBackgroundColor
+                cellBackgroundColor = cellBackgroundColor,
+                useChineseSymbols = useChineseSymbols,
             )
         }
     }

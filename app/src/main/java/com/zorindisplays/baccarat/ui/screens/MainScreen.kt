@@ -704,7 +704,8 @@ fun MainScreen() {
                 results = shoeHistory.results,
                 showGrid = true,
                 // ✅ FIX: прячем только после shoeHistory.addResult(commit)
-                hideLastVisible = beadHideLastVisible
+                hideLastVisible = beadHideLastVisible,
+                useChineseSymbols = true
             )
 
             BigEyeBoyRoad(
@@ -743,7 +744,8 @@ fun MainScreen() {
             ResultSection(
                 bankerScore = wins.first,
                 tieScore = wins.second,
-                playerScore = wins.third
+                playerScore = wins.third,
+                useChineseSymbols = true
             )
 
             PairSection(
@@ -752,7 +754,10 @@ fun MainScreen() {
                 playerPairCount = pairs.third
             )
 
-            PredictionSection(results = shoeHistory.results)
+            PredictionSection(
+                results = shoeHistory.results,
+                useChineseSymbols = true
+            )
 
             DisclaimerSection()
             DifferentialSection(amountText = "100000€")
@@ -776,6 +781,7 @@ fun MainScreen() {
                     isBankerPair = lastPreview.pair.banker,
                     isPlayerPair = lastPreview.pair.player,
                     isNatural = lastPreview.natural,
+                    useChineseSymbols = true,
                     resultScore = when (lastPreview.winner!!) {
                         Winner.BANKER -> lastPreview.bankerScore
                         Winner.PLAYER -> lastPreview.playerScore
@@ -814,6 +820,7 @@ fun MainScreen() {
                     isBankerPair = flyPreview!!.pair.banker,
                     isPlayerPair = flyPreview!!.pair.player,
                     isNatural = flyPreview!!.natural,
+                    useChineseSymbols = true,
                     resultScore = when (flyPreview!!.winner!!) {
                         Winner.BANKER -> flyPreview!!.bankerScore
                         Winner.PLAYER -> flyPreview!!.playerScore

@@ -64,7 +64,10 @@ fun PredictionSection(
     roadBackground: Color = BaccaratTheme.colors.roadBackground,
 
     centerTextStyle: TextStyle = BaccaratTheme.typography.beadRoadItem.copy(textAlign = TextAlign.Center),
-    centerTextYOffset: Float = 2f
+    centerTextYOffset: Float = 2f,
+
+    // ✅ NEW: китайские символы для Baccarat (庄/闲/和)
+    useChineseSymbols: Boolean = false
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float): Dp = with(density) { px.toDp() }
@@ -215,17 +218,20 @@ fun PredictionSection(
             drawDerivedSymbol(center = c, boxSize = box, shape = shape, symbolColor = symbolColor)
         }
 
-        // верхние квадраты
+        // ✅ верхние квадраты (B/P или 庄/闲)
+        val bankerLetter = if (useChineseSymbols) "庄" else "B"
+        val playerLetter = if (useChineseSymbols) "闲" else "P"
+
         drawSquareWithCircleAndLetter(
             topLeft = leftSquareTopLeft,
             squareColor = bankerColor,
-            letter = "B",
+            letter = bankerLetter,
             letterColor = bankerColor
         )
         drawSquareWithCircleAndLetter(
             topLeft = rightSquareTopLeft,
             squareColor = playerColor,
-            letter = "P",
+            letter = playerLetter,
             letterColor = playerColor
         )
 

@@ -27,7 +27,7 @@ fun BeadRoadItem(
     pairRadius: Float = 10f,
     pairStrokeWidth: Float = 5f,
 
-    centerTextYOffset: Float = 2f,   // ← ВОТ ОН
+    centerTextYOffset: Float = 2f,
 
     result: BeadResult,
     isBankerPair: Boolean,
@@ -36,6 +36,9 @@ fun BeadRoadItem(
     resultScore: Int?,
     showPairs: Boolean = true,
     showNatural: Boolean = true,
+
+    // ✅ NEW: китайские символы для Baccarat (庄/闲/和)
+    useChineseSymbols: Boolean = false,
 
     bankerColor: Color = BaccaratTheme.colors.bankerColor,
     playerColor: Color = BaccaratTheme.colors.playerColor,
@@ -54,13 +57,13 @@ fun BeadRoadItem(
         val s = min(cellSize, min(size.width, size.height))
         val cellCenter = Offset(s / 2f, s / 2f)
 
-/*
+        /*
         drawRect(
             color = cellBackgroundColor,
             topLeft = Offset.Zero,
             size = Size(s, s)
         )
-*/
+        */
 
         val fill = when (result) {
             BeadResult.BANKER -> bankerColor
@@ -100,9 +103,9 @@ fun BeadRoadItem(
         }
 
         val symbol = when (result) {
-            BeadResult.BANKER -> "B"
-            BeadResult.PLAYER -> "P"
-            BeadResult.TIE -> "T"
+            BeadResult.BANKER -> if (useChineseSymbols) "庄" else "B"
+            BeadResult.PLAYER -> if (useChineseSymbols) "闲" else "P"
+            BeadResult.TIE -> if (useChineseSymbols) "和" else "T"
         }
 
         val centerText = resultScore?.coerceIn(0, 9)?.toString() ?: symbol

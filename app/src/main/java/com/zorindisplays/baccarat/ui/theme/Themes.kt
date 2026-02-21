@@ -7,10 +7,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
 import com.zorindisplays.baccarat.R
 
+val AppFontFamily = FontFamily(
+    Font(R.font.montserrat_bold),
+    // fallback для CJK:
+    Font(R.font.noto_sans_sc_bold)
+)
+
 val BaseTextStyle = TextStyle(
-    fontFamily = FontFamily(
-        Font(R.font.montserrat_bold)
-    )
+    fontFamily = AppFontFamily
 )
 
 fun baseTheme(): BaccaratThemeTokens = BaccaratThemeTokens(

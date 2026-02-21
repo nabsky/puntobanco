@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.IntOffset
 import com.zorindisplays.baccarat.ui.components.roads.BeadResult
 import com.zorindisplays.baccarat.ui.components.roads.BeadRoadItem
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
+import kotlin.Boolean
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -37,7 +38,9 @@ fun ResultSection(
 
     // ✅ цвета
     titleColor: Color = BaccaratTheme.colors.textSecondaryColor,
-    valueColor: Color = BaccaratTheme.colors.textPrimaryColor
+    valueColor: Color = BaccaratTheme.colors.textPrimaryColor,
+
+    useChineseSymbols: Boolean = false
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float): Dp = with(density) { px.toDp() }
@@ -60,7 +63,8 @@ fun ResultSection(
                 titleYOffsetPx = titleYOffsetPx,
                 valueYOffsetPx = valueYOffsetPx,
                 titleColor = titleColor,
-                valueColor = valueColor
+                valueColor = valueColor,
+                useChineseSymbols = useChineseSymbols,
             )
 
             ResultSlot(
@@ -72,7 +76,8 @@ fun ResultSection(
                 titleYOffsetPx = titleYOffsetPx,
                 valueYOffsetPx = valueYOffsetPx,
                 titleColor = titleColor,
-                valueColor = valueColor
+                valueColor = valueColor,
+                useChineseSymbols = useChineseSymbols,
             )
 
             ResultSlot(
@@ -84,7 +89,8 @@ fun ResultSection(
                 titleYOffsetPx = titleYOffsetPx,
                 valueYOffsetPx = valueYOffsetPx,
                 titleColor = titleColor,
-                valueColor = valueColor
+                valueColor = valueColor,
+                useChineseSymbols = useChineseSymbols,
             )
         }
     }
@@ -100,7 +106,8 @@ private fun RowScope.ResultSlot(
     titleYOffsetPx: Float,
     valueYOffsetPx: Float,
     titleColor: Color,
-    valueColor: Color
+    valueColor: Color,
+    useChineseSymbols: Boolean
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float) = with(density) { px.toDp() }
@@ -124,6 +131,7 @@ private fun RowScope.ResultSlot(
                 resultScore = null,
                 showPairs = false,
                 showNatural = false,
+                useChineseSymbols = useChineseSymbols,
                 cellBackgroundColor = BaccaratTheme.colors.screenBackground
             )
 

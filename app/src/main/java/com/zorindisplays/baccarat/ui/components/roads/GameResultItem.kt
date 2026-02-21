@@ -38,6 +38,9 @@ fun GameResultItem(
     showPairs: Boolean = true,
     showNatural: Boolean = true,
 
+    // ✅ NEW: китайские символы для Baccarat (庄/闲/和)
+    useChineseSymbols: Boolean = false,
+
     bankerColor: Color = BaccaratTheme.colors.bankerColor,
     playerColor: Color = BaccaratTheme.colors.playerColor,
     tieColor: Color = BaccaratTheme.colors.tieColor,
@@ -116,10 +119,11 @@ fun GameResultItem(
 
         // текст
         val symbol = when (result) {
-            GameResult.BANKER -> "B"
-            GameResult.PLAYER -> "P"
-            GameResult.TIE -> "T"
+            GameResult.BANKER -> if (useChineseSymbols) "庄" else "B"
+            GameResult.PLAYER -> if (useChineseSymbols) "闲" else "P"
+            GameResult.TIE -> if (useChineseSymbols) "和" else "T"
         }
+
         val centerText = resultScore?.coerceIn(0, 9)?.toString() ?: symbol
         val textColor = if (showNatural && isNatural) naturalColor else Color.White
 
