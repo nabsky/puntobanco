@@ -77,6 +77,7 @@ data class Settings(
     val inputType: InputType.KEYPAD, InputType.KEYPAD_SCORE, InputType.SMARTSHOE, InputType.ISHOE, InputType.VOICE, InputType.API
     val showGrid: Boolean = true, // показывать ли сетку на табло
     var layout: LayoutType = LayoutType.CLASSIC, // CLASSIC, MODERN
+    var useChineseSymbols: Boolean = false, // показывать ли китайские символы для результатов (天, 地, 和)
  */
 
 ) {
