@@ -53,6 +53,30 @@ data class ShoeHistory(
 @Serializable
 data class Settings(
     val tableNumber: Int = 1
+/*
+    val tableLimitsType: TableLimitsType = TableLimitsType.SIMPLE,  //SIMPLE or FULL
+    val minBankerPlayerBet: Int = 10,
+    val maxBankerPlayerBet: Int = 1000,
+    val minTieBet: Int = 10,                                        //only for TableLimitsType.FULL
+    val maxTieBet: Int = 1000,
+    val minPairBet: Int = 10,                                       //only for TableLimitsType.FULL
+    val maxPairBet: Int = 1000,                                     //only for TableLimitsType.FULL
+    val language: String = "en",  // "es", "pt", etc.
+    val currency: String = "USD", // "EUR", "CNY", etc.
+    val currencyPosition: CurrencyPosition = CurrencyPosition.BEFORE, // BEFORE, AFTER or TITLE
+    val thousandSeparator: String = " ", // e.g. "," or " " or "."
+    val decimalSeparator: String = ".", // e.g. "." or ","
+    val showNatural: Boolean = true, // показывать ли натуральные победы
+    val showDisclaimer: Boolean = true, // показывать лидисклеймер при запуске
+    val showTableDifferential: Boolean = true, // показывать ли дифференциал на табло
+    val maxTableDifferential: Int = 100000, // максимальный дифференциал
+    val colorScheme: ColorScheme = ColorScheme.CLASSIC, // CLASSIC, DARK, LIGHT, etc.
+    val allowDemoMode: Boolean = true, // разрешить ли демонстрационный режим (без ставок)
+    val shoeFromZero: Boolean = false,
+    val handFromZero: Boolean = false,
+    val inputType: InputType.KEYPAD, InputType.KEYPAD_SCORE, InputType.SMARTSHOE, InputType.ISHOE, InputType.VOICE, InputType.API
+ */
+
 ) {
     fun toJson(): String = Json.encodeToString(this)
     companion object {
