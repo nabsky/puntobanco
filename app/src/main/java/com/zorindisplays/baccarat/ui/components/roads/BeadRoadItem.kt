@@ -54,11 +54,13 @@ fun BeadRoadItem(
         val s = min(cellSize, min(size.width, size.height))
         val cellCenter = Offset(s / 2f, s / 2f)
 
+/*
         drawRect(
             color = cellBackgroundColor,
             topLeft = Offset.Zero,
             size = Size(s, s)
         )
+*/
 
         val fill = when (result) {
             BeadResult.BANKER -> bankerColor

@@ -702,6 +702,7 @@ fun MainScreen() {
                 rows = beadRows,
                 overflowShift = beadOverflow,
                 results = shoeHistory.results,
+                showGrid = true,
                 // ✅ FIX: прячем только после shoeHistory.addResult(commit)
                 hideLastVisible = beadHideLastVisible
             )

@@ -42,7 +42,12 @@ fun BeadRoad(
 
     // ✅ NEW: пока летит оверлей-результат, скрываем последнюю видимую ячейку,
     // чтобы не было "дубликата" (т.к. результат уже добавлен в results)
-    hideLastVisible: Boolean = false
+    hideLastVisible: Boolean = false,
+
+    // ✅ NEW: сетка
+    showGrid: Boolean = false,
+    gridColor: Color = BaccaratTheme.colors.screenBackground,
+    gridStrokePx: Float = 1f
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float) = with(density) { px.toDp() }
@@ -75,15 +80,40 @@ fun BeadRoad(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Canvas(modifier = Modifier.fillMaxSize()) {
+            // фон
             drawRect(
                 color = backgroundColor,
                 topLeft = Offset(left, top),
                 size = Size(width, height)
             )
+
+            // ✅ сетка
+            if (showGrid) {
+                // вертикальные линии (включая границы)
+                for (c in 0..colCount) {
+                    val x = left + c * cellSize
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(x, top),
+                        end = Offset(x, top + height),
+                        strokeWidth = gridStrokePx
+                    )
+                }
+                // горизонтальные линии (включая границы)
+                for (r in 0..rows) {
+                    val y = top + r * cellSize
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(left, y),
+                        end = Offset(left + width, y),
+                        strokeWidth = gridStrokePx
+                    )
+                }
+            }
         }
 
         visibleResults.forEachIndexed { index, r ->
-            // ✅ NEW: скрываем последнюю "занятую" клетку, пока летит оверлей
+            // ✅ скрываем последнюю "занятую" клетку, пока летит оверлей
             if (hideLastVisible && index == visibleResults.lastIndex) return@forEachIndexed
 
             val col = index / rows
