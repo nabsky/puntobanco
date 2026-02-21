@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -28,6 +29,8 @@ fun BeadRoadItem(
     pairStrokeWidth: Float = 5f,
 
     centerTextYOffset: Float = 2f,
+
+    inset: Float = 1f,
 
     result: BeadResult,
     isBankerPair: Boolean,
@@ -54,10 +57,17 @@ fun BeadRoadItem(
 
     Canvas(modifier = modifier) {
 
-        val s = min(cellSize, min(size.width, size.height))
-        val cellCenter = Offset(s / 2f, s / 2f)
+        clipRect(
+            left = inset,
+            top = inset,
+            right = size.width - inset,
+            bottom = size.height - inset
+        ) {
 
-        /*
+            val s = min(cellSize, min(size.width, size.height))
+            val cellCenter = Offset(s / 2f, s / 2f)
+
+            /*
         drawRect(
             color = cellBackgroundColor,
             topLeft = Offset.Zero,
@@ -65,65 +75,66 @@ fun BeadRoadItem(
         )
         */
 
-        val fill = when (result) {
-            BeadResult.BANKER -> bankerColor
-            BeadResult.PLAYER -> playerColor
-            BeadResult.TIE -> tieColor
-        }
+            val fill = when (result) {
+                BeadResult.BANKER -> bankerColor
+                BeadResult.PLAYER -> playerColor
+                BeadResult.TIE -> tieColor
+            }
 
-        drawCircle(
-            color = fill,
-            radius = resultRadius,
-            center = cellCenter
-        )
-
-        val inset = pairStrokeWidth / 2f
-        val cornerCenter = pairRadius + inset
-
-        if (showPairs && isBankerPair) {
-            val p = Offset(cornerCenter, cornerCenter)
-            drawCircle(color = bankerColor, radius = pairRadius, center = p)
             drawCircle(
-                color = pairStrokeColor,
-                radius = pairRadius,
-                center = p,
-                style = Stroke(width = pairStrokeWidth)
+                color = fill,
+                radius = resultRadius,
+                center = cellCenter
             )
-        }
 
-        if (showPairs && isPlayerPair) {
-            val p = Offset(s - cornerCenter, s - cornerCenter)
-            drawCircle(color = playerColor, radius = pairRadius, center = p)
-            drawCircle(
-                color = pairStrokeColor,
-                radius = pairRadius,
-                center = p,
-                style = Stroke(width = pairStrokeWidth)
+            val inset = pairStrokeWidth / 2f
+            val cornerCenter = pairRadius + inset
+
+            if (showPairs && isBankerPair) {
+                val p = Offset(cornerCenter, cornerCenter)
+                drawCircle(color = bankerColor, radius = pairRadius, center = p)
+                drawCircle(
+                    color = pairStrokeColor,
+                    radius = pairRadius,
+                    center = p,
+                    style = Stroke(width = pairStrokeWidth)
+                )
+            }
+
+            if (showPairs && isPlayerPair) {
+                val p = Offset(s - cornerCenter, s - cornerCenter)
+                drawCircle(color = playerColor, radius = pairRadius, center = p)
+                drawCircle(
+                    color = pairStrokeColor,
+                    radius = pairRadius,
+                    center = p,
+                    style = Stroke(width = pairStrokeWidth)
+                )
+            }
+
+            val symbol = when (result) {
+                BeadResult.BANKER -> if (useChineseSymbols) "庄" else "B"
+                BeadResult.PLAYER -> if (useChineseSymbols) "闲" else "P"
+                BeadResult.TIE -> if (useChineseSymbols) "和" else "T"
+            }
+
+            val centerText = resultScore?.coerceIn(0, 9)?.toString() ?: symbol
+            val textColor = if (showNatural && isNatural) naturalColor else Color.White
+
+            val layout = tm.measure(
+                text = centerText,
+                style = centerTextStyle.copy(color = textColor)
             )
+
+            val x = cellCenter.x - layout.size.width / 2f
+
+            val ascent = layout.firstBaseline
+            val descent = layout.size.height - layout.firstBaseline
+            val baselineY = cellCenter.y + (ascent - descent) / 2f
+
+            val y = baselineY - layout.firstBaseline + centerTextYOffset
+
+            drawText(layout, topLeft = Offset(x, y))
         }
-
-        val symbol = when (result) {
-            BeadResult.BANKER -> if (useChineseSymbols) "庄" else "B"
-            BeadResult.PLAYER -> if (useChineseSymbols) "闲" else "P"
-            BeadResult.TIE -> if (useChineseSymbols) "和" else "T"
-        }
-
-        val centerText = resultScore?.coerceIn(0, 9)?.toString() ?: symbol
-        val textColor = if (showNatural && isNatural) naturalColor else Color.White
-
-        val layout = tm.measure(
-            text = centerText,
-            style = centerTextStyle.copy(color = textColor)
-        )
-
-        val x = cellCenter.x - layout.size.width / 2f
-
-        val ascent = layout.firstBaseline
-        val descent = layout.size.height - layout.firstBaseline
-        val baselineY = cellCenter.y + (ascent - descent) / 2f
-
-        val y = baselineY - layout.firstBaseline + centerTextYOffset
-
-        drawText(layout, topLeft = Offset(x, y))
     }
 }

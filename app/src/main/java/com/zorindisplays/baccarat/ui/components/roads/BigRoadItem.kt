@@ -59,6 +59,8 @@ fun BigRoadItem(
     tieShift2Dx: Float = 2f,
     tieShift2Dy: Float = 9f,
 
+    inset: Float = 1f,
+
     // tie badge text style
     tieBadgeTextStyle: TextStyle = BaccaratTheme.typography.beadRoadItem.copy(
         fontSize = 8.sp,
@@ -83,54 +85,18 @@ fun BigRoadItem(
     val tm = rememberTextMeasurer()
 
     Canvas(modifier = modifier) {
-        clipRect {
+        clipRect(
+            left = inset,
+            top = inset,
+            right = size.width - inset,
+            bottom = size.height - inset
+        ) {
             // 1) клетка
             //drawRect(_cellColor, Offset.Zero, size)
 
             val center = Offset(size.width / 2f, size.height / 2f)
 
-            // 2) связи (под всем, чтобы не перекрывать пары/тай)
-            val linkStroke = ringStrokeWidth
-            val top = links.getOrNull(0) == true
-            val right = links.getOrNull(1) == true
-            val bottom = links.getOrNull(2) == true
-            val left = links.getOrNull(3) == true
-
             if(result != BigRoadResult.TIE) {
-
-                if (top) {
-                    drawLine(
-                        color = ringColor,
-                        start = Offset(center.x, center.y - ringRadius),
-                        end = Offset(center.x, 0f),
-                        strokeWidth = linkStroke
-                    )
-                }
-                if (right) {
-                    drawLine(
-                        color = ringColor,
-                        start = Offset(center.x + ringRadius, center.y),
-                        end = Offset(size.width, center.y),
-                        strokeWidth = linkStroke
-                    )
-                }
-                if (bottom) {
-                    drawLine(
-                        color = ringColor,
-                        start = Offset(center.x, center.y + ringRadius),
-                        end = Offset(center.x, size.height),
-                        strokeWidth = linkStroke
-                    )
-                }
-                if (left) {
-                    drawLine(
-                        color = ringColor,
-                        start = Offset(center.x - ringRadius, center.y),
-                        end = Offset(0f, center.y),
-                        strokeWidth = linkStroke
-                    )
-                }
-
                 // 3) кольцо (над связями)
                 drawCircle(
                     color = ringColor,
@@ -246,6 +212,48 @@ fun BigRoadItem(
                 drawChip(
                     Offset(center.x + pairOffset, center.y + pairOffset),
                     _playerColor
+                )
+            }
+        }
+
+        // 2) связи (под всем, чтобы не перекрывать пары/тай)
+        val linkStroke = ringStrokeWidth
+        val top = links.getOrNull(0) == true
+        val right = links.getOrNull(1) == true
+        val bottom = links.getOrNull(2) == true
+        val left = links.getOrNull(3) == true
+        if(result != BigRoadResult.TIE) {
+
+            if (top) {
+                drawLine(
+                    color = ringColor,
+                    start = Offset(center.x, center.y - ringRadius),
+                    end = Offset(center.x, 0f),
+                    strokeWidth = linkStroke
+                )
+            }
+            if (right) {
+                drawLine(
+                    color = ringColor,
+                    start = Offset(center.x + ringRadius, center.y),
+                    end = Offset(size.width, center.y),
+                    strokeWidth = linkStroke
+                )
+            }
+            if (bottom) {
+                drawLine(
+                    color = ringColor,
+                    start = Offset(center.x, center.y + ringRadius - 3f),
+                    end = Offset(center.x, size.height),
+                    strokeWidth = linkStroke
+                )
+            }
+            if (left) {
+                drawLine(
+                    color = ringColor,
+                    start = Offset(center.x - ringRadius, center.y),
+                    end = Offset(0f, center.y),
+                    strokeWidth = linkStroke
                 )
             }
         }
