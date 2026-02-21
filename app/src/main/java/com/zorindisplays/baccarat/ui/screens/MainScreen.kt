@@ -28,10 +28,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import com.zorindisplays.baccarat.KeyBus
 import com.zorindisplays.baccarat.R
+import com.zorindisplays.baccarat.emulator.DemoEvent
+import com.zorindisplays.baccarat.emulator.Emulator
 import com.zorindisplays.baccarat.model.GameResult
 import com.zorindisplays.baccarat.model.HistoryStorageImpl
 import com.zorindisplays.baccarat.model.ShoeHistory
@@ -56,7 +57,11 @@ import com.zorindisplays.baccarat.ui.components.sections.TableShoeHandSection
 import com.zorindisplays.baccarat.ui.components.roads.GameResult as UiGameResult
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -115,10 +120,16 @@ fun MainScreen() {
     var shoeHistory by remember { mutableStateOf(ShoeHistory(1, 1)) }
     var overlayMode by remember { mutableStateOf(OverlayMode.NONE) }
 
+    var uiShoeNumber by remember { mutableIntStateOf(1) }
+    var uiHandNumber by remember { mutableIntStateOf(0) } // последняя сыгранная (0 если нет)
+
     val context = LocalContext.current
     val storage = remember { HistoryStorageImpl(context) }
 
-    // --- BeadRoad params (чтобы target совпадал 1:1) ---
+    val emulator = remember { Emulator() }
+    var demoMode by remember { mutableStateOf(false) }
+
+    // --- BeadRoad params ---
     val beadCenterX = 477f
     val beadTopY = 562f
     val beadCell = 73f
@@ -126,41 +137,59 @@ fun MainScreen() {
     val beadRows = 6
     val beadOverflow = OverflowShift.COLUMN
 
-    // --- Big preview geometry (как у GameResultItem defaults) ---
+    // --- Big geometry ---
     val bigOrigin = Offset(695f, 200f)
     val bigSize = Size(716f, 724f)
 
-    // --- Fly animation state ---
+    // --- Fly state ---
     var flyActive by remember { mutableStateOf(false) }
     var flyPreview by remember { mutableStateOf<InputGameResult?>(null) }
     var flyCommitResult by remember { mutableStateOf<GameResult?>(null) }
-    var flyStart by remember { mutableStateOf(Offset.Zero) }
-    var flyEnd by remember { mutableStateOf(Offset.Zero) }
 
     val flyX = remember { Animatable(0f) }
     val flyY = remember { Animatable(0f) }
     val flyScale = remember { Animatable(1f) }
     val flyAlpha = remember { Animatable(0f) }
 
-    // --- Small “pop-in” for preview before confirm (optional but nice) ---
+    // --- Manual preview pop-in ---
     val previewY = remember { Animatable(140f) }
     val previewA = remember { Animatable(0f) }
     var lastPreview by remember { mutableStateOf(InputGameResult()) }
     val showPreview = inputResult.winner != null && !flyActive
 
+    val scope = rememberCoroutineScope()
+    val demoQueue = remember { Channel<DemoEvent>(capacity = Channel.UNLIMITED) }
+
+    fun snapFrom(gr: GameResult): InputGameResult =
+        InputGameResult(
+            winner = gr.winner,
+            natural = gr.natural,
+            pair = gr.pair,
+            playerScore = gr.playerScore,
+            bankerScore = gr.bankerScore
+        )
+
     // load once
     LaunchedEffect(Unit) {
-        storage.loadShoeHistory()?.let { loaded -> shoeHistory = loaded }
+        storage.loadShoeHistory()?.let { loaded ->
+            shoeHistory = loaded
+            uiShoeNumber = loaded.shoeNumber
+            uiHandNumber = loaded.results.size
+        }
     }
 
-    // autosave
+    // autosave + sync numbers
     LaunchedEffect(shoeHistory) {
         storage.saveShoeHistory(shoeHistory)
+        uiShoeNumber = shoeHistory.shoeNumber
+        uiHandNumber = shoeHistory.results.size
     }
 
     fun clearForNewHistory(newShoeNumber: Int) {
         shoeHistory = shoeHistory.copy(shoeNumber = newShoeNumber, results = emptyList())
         inputResult = InputGameResult()
+        uiShoeNumber = newShoeNumber
+        uiHandNumber = 0
     }
 
     fun hasActiveInput(): Boolean {
@@ -197,7 +226,7 @@ fun MainScreen() {
         }
     }
 
-    // preview “pop from below”
+    // manual preview “pop from below”
     LaunchedEffect(showPreview) {
         if (showPreview) {
             previewY.snapTo(420f)
@@ -207,10 +236,7 @@ fun MainScreen() {
                     async {
                         previewY.animateTo(
                             0f,
-                            animationSpec = spring(
-                                stiffness = StiffnessMediumLow,
-                                dampingRatio = 0.82f
-                            )
+                            animationSpec = spring(stiffness = StiffnessMediumLow, dampingRatio = 0.82f)
                         )
                     },
                     async { previewA.animateTo(1f, animationSpec = tween(90)) }
@@ -221,7 +247,11 @@ fun MainScreen() {
         }
     }
 
-    suspend fun startFly(commit: GameResult, snap: InputGameResult) {
+    /**
+     * ✅ demo: появление снизу -> hold -> fly
+     * ✅ manual: можно без hold, но появление/hold не нужно (ручной preview уже есть)
+     */
+    suspend fun showHoldThenFly(commit: GameResult, snap: InputGameResult, holdMs: Long, animateAppear: Boolean) {
         val newAllCount = shoeHistory.results.size + 1
         val targetTopLeft = beadTargetForNewResult(
             centerX = beadCenterX,
@@ -239,27 +269,45 @@ fun MainScreen() {
         flyCommitResult = commit
         flyActive = true
 
-        // ✅ абсолютные координаты top-left
-        flyX.snapTo(bigOrigin.x)
-        flyY.snapTo(bigOrigin.y)
-        flyScale.snapTo(1f)
-        flyAlpha.snapTo(1f)
+        // обновляем счетчики сразу “после каждой раздачи”
+        uiHandNumber = commit.handNumber
+        uiShoeNumber = shoeHistory.shoeNumber
 
+        // стартовая поза
+        flyX.snapTo(bigOrigin.x)
+        flyScale.snapTo(1f)
+
+        if (animateAppear) {
+            // ✅ вылет снизу как у ручного
+            flyY.snapTo(bigOrigin.y + 420f)
+            flyAlpha.snapTo(0f)
+
+            coroutineScope {
+                awaitAll(
+                    async {
+                        flyY.animateTo(
+                            bigOrigin.y,
+                            animationSpec = spring(stiffness = StiffnessMediumLow, dampingRatio = 0.82f)
+                        )
+                    },
+                    async { flyAlpha.animateTo(1f, animationSpec = tween(90)) }
+                )
+            }
+        } else {
+            flyY.snapTo(bigOrigin.y)
+            flyAlpha.snapTo(1f)
+        }
+
+        if (holdMs > 0) delay(holdMs)
+
+        // полёт
         coroutineScope {
             awaitAll(
-                async {
-                    flyX.animateTo(
-                        targetTopLeft.x,
-                        animationSpec = tween(220) // X без рыскания
-                    )
-                },
+                async { flyX.animateTo(targetTopLeft.x, animationSpec = tween(220)) },
                 async {
                     flyY.animateTo(
                         targetTopLeft.y,
-                        animationSpec = spring(
-                            stiffness = Spring.StiffnessMediumLow,
-                            dampingRatio = 0.82f
-                        )
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = 0.82f)
                     )
                 },
                 async {
@@ -272,9 +320,7 @@ fun MainScreen() {
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = 0.95f)
                     )
                 },
-                async {
-                    flyAlpha.animateTo(1.98f, animationSpec = tween(140))
-                }
+                async { flyAlpha.animateTo(1.98f, animationSpec = tween(140)) }
             )
         }
 
@@ -287,8 +333,56 @@ fun MainScreen() {
         flyActive = false
     }
 
+    // очередь событий (Hand/NewShoe)
+    LaunchedEffect(Unit) {
+        demoQueue.consumeEach { ev ->
+            when (ev) {
+                is DemoEvent.Hand -> {
+                    while (flyActive) delay(10)
+
+                    val committed = ev.result.copy(handNumber = shoeHistory.results.size + 1)
+
+                    val hold = if (demoMode) 1000L else 0L
+                    val appear = demoMode // ✅ только в demo анимируем появление (ручной preview уже есть)
+
+                    showHoldThenFly(
+                        commit = committed,
+                        snap = snapFrom(committed),
+                        holdMs = hold,
+                        animateAppear = appear
+                    )
+                }
+
+                is DemoEvent.NewShoe -> {
+                    while (flyActive) delay(10)
+                    shoeHistory = shoeHistory.copy(shoeNumber = ev.shoeNumber, results = emptyList())
+                    uiShoeNumber = ev.shoeNumber
+                    uiHandNumber = 0
+                }
+            }
+        }
+    }
+
+    // ✅ demo start/stop + init от текущей раздачи
+    LaunchedEffect(demoMode) {
+        emulator.stop()
+        if (demoMode) {
+            val startShoe = shoeHistory.shoeNumber
+            val startHand = (shoeHistory.results.size + 1).coerceAtLeast(1)
+
+            emulator.start(
+                scope = this,
+                startShoeNumber = startShoe,
+                startHandNumber = startHand
+            )
+
+            emulator.events.collect { ev ->
+                demoQueue.send(ev)
+            }
+        }
+    }
+
     fun applyGameKey(keyCode: Int) {
-        // не принимаем confirm пока летит (чтобы не наслаивать)
         if (flyActive) return
 
         when (keyCode) {
@@ -316,10 +410,9 @@ fun MainScreen() {
             AndroidKeyEvent.KEYCODE_ENTER,
             AndroidKeyEvent.KEYCODE_NUMPAD_ENTER -> {
                 val w = inputResult.winner ?: return
-                val handNumber = shoeHistory.currentHandNumber()
 
                 val committed = GameResult(
-                    handNumber = handNumber,
+                    handNumber = shoeHistory.results.size + 1,
                     winner = w,
                     playerScore = inputResult.playerScore,
                     bankerScore = inputResult.bankerScore,
@@ -327,43 +420,13 @@ fun MainScreen() {
                     natural = inputResult.natural
                 )
 
-                // snapshot для полёта (чтобы UI не зависел от будущего сброса)
-                val snap = inputResult
-
-                // очищаем сразу, чтобы большой превью исчез
                 inputResult = InputGameResult()
-
-                // старт полёта
-                // (LaunchedEffect нельзя отсюда напрямую, поэтому через корутину)
-                // используем rememberCoroutineScope
-                // ниже: scope.launch { startFly(...) }
-                flyCommitResult = committed
-                flyPreview = snap
-                flyActive = true
-            }
-        }
-    }
-
-    val scope = rememberCoroutineScope()
-
-    // если flyActive подняли из applyGameKey — реально стартуем анимацию тут, один раз
-    LaunchedEffect(flyActive) {
-        if (flyActive) {
-            val commit = flyCommitResult
-            val snap = flyPreview
-            if (commit != null && snap != null) {
-                startFly(commit, snap)
-            } else {
-                // safety
-                flyCommitResult = null
-                flyPreview = null
-                flyActive = false
+                scope.launch { demoQueue.send(DemoEvent.Hand(committed)) }
             }
         }
     }
 
     fun handleKey(keyCode: Int) {
-        // overlay confirm/cancel
         if (overlayMode != OverlayMode.NONE) {
             if (keyCode == AndroidKeyEvent.KEYCODE_ENTER || keyCode == AndroidKeyEvent.KEYCODE_NUMPAD_ENTER) {
                 confirmOverlay()
@@ -373,10 +436,14 @@ fun MainScreen() {
             return
         }
 
-        // если летит — блокируем глобальные команды тоже
         if (flyActive) return
 
-        // global commands
+        // ✅ D toggle demo
+        if (keyCode == AndroidKeyEvent.KEYCODE_D) {
+            demoMode = !demoMode
+            return
+        }
+
         when (keyCode) {
             AndroidKeyEvent.KEYCODE_R -> { overlayMode = OverlayMode.RESET; return }
             AndroidKeyEvent.KEYCODE_N -> { overlayMode = OverlayMode.NEW_SHOE; return }
@@ -387,7 +454,6 @@ fun MainScreen() {
             }
         }
 
-        // game input
         applyGameKey(keyCode)
     }
 
@@ -421,7 +487,6 @@ fun MainScreen() {
 
     Box(Modifier.fillMaxSize()) {
 
-        // ✅ background content (desaturate when overlay active)
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -456,8 +521,8 @@ fun MainScreen() {
 
             TableShoeHandSection(
                 tableValue = shoeHistory.tableNumber.toString(),
-                shoeValue = shoeHistory.shoeNumber.toString(),
-                handValue = shoeHistory.currentHandNumber().toString()
+                shoeValue = uiShoeNumber.toString(),
+                handValue = uiHandNumber.toString()
             )
 
             ResultSection(
@@ -477,7 +542,7 @@ fun MainScreen() {
             DisclaimerSection()
             DifferentialSection(amountText = "100000€")
 
-            // --- Big preview while typing (animated from below) ---
+            // manual preview while typing
             if (lastPreview.winner != null && previewA.value > 0.01f && !flyActive) {
                 GameResultItem(
                     modifier = Modifier
@@ -505,7 +570,7 @@ fun MainScreen() {
             }
         }
 
-        // --- Flying overlay (big -> bead) ---
+        // fly overlay (используется и для demo “появился/повис”, и для полёта)
         if (flyActive && flyPreview?.winner != null) {
             val density = LocalDensity.current
             fun pxToDp(px: Float) = with(density) { px.toDp() }
@@ -516,12 +581,9 @@ fun MainScreen() {
                     .graphicsLayer {
                         translationX = flyX.value
                         translationY = flyY.value
-
                         scaleX = flyScale.value
                         scaleY = flyScale.value
                         alpha = flyAlpha.value
-
-                        // ✅ фиксируем top-left, чтобы ничего не “плавало”
                         transformOrigin = TransformOrigin(0f, 0f)
                     }
             ) {
@@ -546,7 +608,6 @@ fun MainScreen() {
             }
         }
 
-        // ✅ dim layer to mimic "blurred/disabled" background on Android 11
         if (overlayActive) {
             Box(
                 modifier = Modifier
@@ -555,7 +616,6 @@ fun MainScreen() {
             )
         }
 
-        // ✅ overlay on top
         if (overlayActive) {
             val title = when (overlayMode) {
                 OverlayMode.RESET -> "RESET"

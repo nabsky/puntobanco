@@ -56,6 +56,7 @@ class MainActivity : ComponentActivity() {
         KeyEvent.KEYCODE_R,
         KeyEvent.KEYCODE_N,
         KeyEvent.KEYCODE_U,
+        KeyEvent.KEYCODE_D,              // ✅ demo toggle
         KeyEvent.KEYCODE_ENTER,
         KeyEvent.KEYCODE_NUMPAD_ENTER -> true
         else -> false
