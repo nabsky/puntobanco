@@ -127,7 +127,7 @@ data class Settings(
     val language: Language = Language.EN,
     val useChineseSymbols: Boolean = false, // показывать ли китайские символы для результатов (天, 地, 和)
     val colorScheme: ColorScheme = ColorScheme.CLASSIC, // CLASSIC, IVORY, etc.
-    val layout: LayoutType = LayoutType.CLASSIC, // CLASSIC, MODERN
+    val layout: LayoutType = LayoutType.MODERN, // CLASSIC, MODERN
     val showGrid: Boolean = true, // показывать ли сетку на табло
 
     val showNatural: Boolean = true, // показывать ли натуральные победы
