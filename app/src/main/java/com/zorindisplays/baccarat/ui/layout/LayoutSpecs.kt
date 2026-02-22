@@ -127,10 +127,10 @@ private fun classicSpec(): ScreenLayoutSpec {
                 overflowShift = OverflowShift.COLUMN
             ),
             bigEyeBoy = DerivedRoadSpec(
-                centerX = bigEyeRect.left + (bigEyeRect.width - 25) / 2f, // 497.5
+                centerX = bigEyeRect.left + (bigEyeRect.width + 25) / 2f, // 497.5
                 topY = bigEyeRect.top,                              // 900
                 cellSize = 25f,
-                colCount = 36
+                colCount = 38
             ),
             smallRoad = DerivedRoadSpec(
                 centerX = smallRoadRect.left + smallRoadRect.width / 2f, // 960
