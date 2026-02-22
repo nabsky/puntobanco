@@ -227,7 +227,7 @@ fun BigRoadItem(
             if (top) {
                 drawLine(
                     color = ringColor,
-                    start = Offset(center.x, center.y - ringRadius),
+                    start = Offset(center.x, center.y - ringRadius + 3f),
                     end = Offset(center.x, 0f),
                     strokeWidth = linkStroke
                 )
