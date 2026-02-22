@@ -44,6 +44,8 @@ fun BeadRoad(
     // чтобы не было "дубликата" (т.к. результат уже добавлен в results)
     hideLastVisible: Boolean = false,
 
+    showNatural: Boolean = true,
+
     // ✅ NEW: сетка
     showGrid: Boolean = false,
     gridColor: Color = BaccaratTheme.colors.screenBackground,
@@ -146,6 +148,7 @@ fun BeadRoad(
                 isBankerPair = r.pair.banker,
                 isPlayerPair = r.pair.player,
                 isNatural = r.natural,
+                showNatural = showNatural,
                 resultScore = score,
                 cellBackgroundColor = cellBackgroundColor,
                 useChineseSymbols = useChineseSymbols,

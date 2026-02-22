@@ -30,6 +30,9 @@ fun PairSection(
     naturalCount: Int = 0,
     playerPairCount: Int = 0,
 
+    // ✅ NEW
+    showNatural: Boolean = true,
+
     // “виртуальная высота иконки” для совпадения уровней с ResultSection
     anchorHeightPx: Float = 73f,
 
@@ -60,7 +63,7 @@ fun PairSection(
     playerColor: Color = BaccaratTheme.colors.playerColor,
     naturalColor: Color = BaccaratTheme.colors.naturalColor,
 
-    // ✅ stroke кружка = фон экрана
+    // stroke кружка = фон экрана
     badgeStrokeColor: Color = BaccaratTheme.colors.screenBackground
 ) {
     val density = LocalDensity.current
@@ -99,33 +102,37 @@ fun PairSection(
                 badgeStrokeColor = badgeStrokeColor
             )
 
-            PairSlot(
-                title = "NATURAL",
-                value = naturalCount.toString(),
-                alignment = Alignment.Center,
-                horizontalPaddingPx = columnInnerPaddingPx,
-                anchorHeightPx = anchorHeightPx,
-                titleYOffsetPx = titleYOffsetPx,
-                valueYOffsetPx = valueYOffsetPx,
-                titleColor = titleColor,
-                valueColor = valueColor,
-                ringRadiusPx = ringRadiusPx,
-                ringStrokeWidthPx = ringStrokeWidthPx,
-                ringGapPx = ringGapPx,
-                ringCenterYOffsetPx = ringCenterYOffsetPx,
-                badgeType = PairBadgeType.NATURAL,
-                badgeRadiusPx = badgeRadiusPx,
-                badgeStrokeWidthPx = badgeStrokeWidthPx,
-                bankerColor = bankerColor,
-                playerColor = playerColor,
-                naturalColor = naturalColor,
-                badgeStrokeColor = badgeStrokeColor
-            )
+            // ✅ NATURAL — только если включено
+            if (showNatural) {
+                PairSlot(
+                    title = "NATURAL",
+                    value = naturalCount.toString(),
+                    alignment = Alignment.Center,
+                    horizontalPaddingPx = columnInnerPaddingPx,
+                    anchorHeightPx = anchorHeightPx,
+                    titleYOffsetPx = titleYOffsetPx,
+                    valueYOffsetPx = valueYOffsetPx,
+                    titleColor = titleColor,
+                    valueColor = valueColor,
+                    ringRadiusPx = ringRadiusPx,
+                    ringStrokeWidthPx = ringStrokeWidthPx,
+                    ringGapPx = ringGapPx,
+                    ringCenterYOffsetPx = ringCenterYOffsetPx,
+                    badgeType = PairBadgeType.NATURAL,
+                    badgeRadiusPx = badgeRadiusPx,
+                    badgeStrokeWidthPx = badgeStrokeWidthPx,
+                    bankerColor = bankerColor,
+                    playerColor = playerColor,
+                    naturalColor = naturalColor,
+                    badgeStrokeColor = badgeStrokeColor
+                )
+            }
 
             PairSlot(
                 title = "PLAYER PAIR",
                 value = playerPairCount.toString(),
                 alignment = Alignment.CenterEnd,
+                // ✅ если NATURAL скрыт — паддинг справа оставляем, как было (можно и 0f, если хочешь плотнее)
                 horizontalPaddingPx = columnInnerPaddingPx,
                 anchorHeightPx = anchorHeightPx,
                 titleYOffsetPx = titleYOffsetPx,

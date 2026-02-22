@@ -39,6 +39,7 @@ fun BigRoadItem(
     isBankerPair: Boolean = false,
     isNatural: Boolean = false,
     isPlayerPair: Boolean = false,
+    showNatural: Boolean = true,
 
     // связи [top, right, bottom, left]
     links: List<Boolean> = listOf(false, false, false, false),
@@ -194,7 +195,7 @@ fun BigRoadItem(
 
             // 5) кружки (важен порядок слоёв!)
             // центральный natural — только если isNatural
-            if (isNatural) {
+            if (showNatural && isNatural) {
                 drawChip(center, _naturalColor)
             }
 

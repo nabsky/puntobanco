@@ -45,6 +45,8 @@ fun BigRoad(
 
     backgroundColor: Color = BaccaratTheme.colors.roadBackground,
 
+    showNatural: Boolean = true,
+
     // ✅ показывать ли сетку
     showGrid: Boolean = false,
     // ✅ цвет сетки (по умолчанию = screenBackground)
@@ -133,18 +135,19 @@ fun BigRoad(
             }
 
             // ✅ пары/натуральные показываем от последней ничьи, если tieCount > 0
-            val showBankerPair = if (c.tieCount > 0) c.tieBankerPair else c.isBankerPair
-            val showPlayerPair = if (c.tieCount > 0) c.tiePlayerPair else c.isPlayerPair
-            val showNatural = if (c.tieCount > 0) c.tieNatural else c.isNatural
+            val showBankerPairBadge = if (c.tieCount > 0) c.tieBankerPair else c.isBankerPair
+            val showPlayerPairBadge = if (c.tieCount > 0) c.tiePlayerPair else c.isPlayerPair
+            val showNaturalBadge = if (c.tieCount > 0) c.tieNatural else c.isNatural
 
             BigRoadItem(
                 modifier = Modifier
                     .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
                     .size(pxToDp(cellSize)),
                 result = result,
-                isBankerPair = showBankerPair,
-                isPlayerPair = showPlayerPair,
-                isNatural = showNatural,
+                isBankerPair = showBankerPairBadge,
+                isPlayerPair = showPlayerPairBadge,
+                isNatural = showNaturalBadge,
+                showNatural = showNatural,
                 tieCount = c.tieCount,
                 links = links
             )
