@@ -6,38 +6,32 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import com.zorindisplays.baccarat.ui.components.roads.BeadResult
 import com.zorindisplays.baccarat.ui.components.roads.BeadRoadItem
 import com.zorindisplays.baccarat.ui.i18n.LocalStrings
+import com.zorindisplays.baccarat.ui.layout.UiLayout
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
-import kotlin.Boolean
-import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 @Composable
 fun ResultSection(
-    startX: Float = 40f,
-    startY: Float = 461f,
-    width: Float = 876f,
-    height: Float = 101f,
+    modifier: Modifier = Modifier,
+    layout: UiLayout,
 
     bankerScore: Int = 0,
     tieScore: Int = 0,
     playerScore: Int = 0,
 
-    columnInnerPaddingPx: Float = 8f,
     iconTextGapPx: Float = 10f,
     beadCellSizePx: Float = 73f,
 
-    // offsets
-    titleYOffsetPx: Float = -12f,
-    valueYOffsetPx: Float = 8f,
-
-    // ✅ цвета
+    // colors
     titleColor: Color = BaccaratTheme.colors.textSecondaryColor,
     valueColor: Color = BaccaratTheme.colors.textPrimaryColor,
 
@@ -45,73 +39,171 @@ fun ResultSection(
     playerTitle: String = LocalStrings.current.player,
     tieTitle: String = LocalStrings.current.tie,
 
-    useChineseSymbols: Boolean = false
+    useChineseSymbols: Boolean = false,
+
+    // classic: min scale for value auto-fit
+    classicValueMinScale: Float = 0.65f
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float): Dp = with(density) { px.toDp() }
 
-    Box(
-        modifier = Modifier
-            .offset { IntOffset(startX.roundToInt(), startY.roundToInt()) }
-            .requiredSize(pxToDp(width), pxToDp(height))
-    ) {
+    val titleStyle = BaccaratTheme.typography.resultTitle.copy(color = titleColor)
+    val valueStyle = BaccaratTheme.typography.resultValue.copy(color = valueColor)
+
+    if (layout == UiLayout.MODERN) {
+        // --- MODERN: 3 columns, like before ---
         Row(
-            modifier = Modifier.fillMaxSize(),
+            modifier = modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ResultSlot(
+            ModernResultSlot(
                 title = bankerTitle,
                 score = bankerScore,
                 result = BeadResult.BANKER,
                 beadSizePx = beadCellSizePx,
                 gapPx = iconTextGapPx,
-                titleYOffsetPx = titleYOffsetPx,
-                valueYOffsetPx = valueYOffsetPx,
-                titleColor = titleColor,
-                valueColor = valueColor,
+                titleStyle = titleStyle,
+                valueStyle = valueStyle,
                 useChineseSymbols = useChineseSymbols,
             )
 
-            ResultSlot(
+            ModernResultSlot(
                 title = tieTitle,
                 score = tieScore,
                 result = BeadResult.TIE,
                 beadSizePx = beadCellSizePx,
                 gapPx = iconTextGapPx,
-                titleYOffsetPx = titleYOffsetPx,
-                valueYOffsetPx = valueYOffsetPx,
-                titleColor = titleColor,
-                valueColor = valueColor,
+                titleStyle = titleStyle,
+                valueStyle = valueStyle,
                 useChineseSymbols = useChineseSymbols,
             )
 
-            ResultSlot(
+            ModernResultSlot(
                 title = playerTitle,
                 score = playerScore,
                 result = BeadResult.PLAYER,
                 beadSizePx = beadCellSizePx,
                 gapPx = iconTextGapPx,
-                titleYOffsetPx = titleYOffsetPx,
-                valueYOffsetPx = valueYOffsetPx,
-                titleColor = titleColor,
-                valueColor = valueColor,
+                titleStyle = titleStyle,
+                valueStyle = valueStyle,
                 useChineseSymbols = useChineseSymbols,
+            )
+        }
+        return
+    }
+
+    // --- CLASSIC: 3 rows (BANKER, PLAYER, TIE). Must fit in height. ---
+    val measurer = rememberTextMeasurer()
+
+    fun fitScale(
+        text: String,
+        maxWidthPx: Float,
+        maxHeightPx: Float,
+        baseStyle: TextStyle,
+        minScale: Float
+    ): Float {
+        if (text.isEmpty()) return 1f
+        val baseSize = baseStyle.fontSize
+        if (!baseSize.isSp) return 1f
+
+        fun measure(scale: Float) =
+            measurer.measure(text = text, style = baseStyle.copy(fontSize = baseSize * scale))
+
+        val base = measure(1f)
+        if (base.size.width <= maxWidthPx && base.size.height <= maxHeightPx) return 1f
+
+        var lo = minScale.coerceIn(0.1f, 1f)
+        var hi = 1f
+        var best = lo
+        repeat(12) {
+            val mid = (lo + hi) / 2f
+            val l = measure(mid)
+            val ok = l.size.width <= maxWidthPx && l.size.height <= maxHeightPx
+            if (ok) {
+                best = mid
+                lo = mid
+            } else {
+                hi = mid
+            }
+        }
+        return best
+    }
+
+    // чтобы гарантированно влезли 3 строки — считаем row height от constraints
+    BoxWithConstraints(modifier = modifier) {
+        val maxHeightPx = with(density) { maxHeight.toPx() }
+        val rowHPx = maxHeightPx / 3f
+
+        // bead не должен быть выше строки
+        val classicBeadPx = min(beadCellSizePx, rowHPx).coerceAtLeast(1f)
+
+        // gap можно чуть уменьшить пропорционально (чтобы не съедал место)
+        val classicGapPx = min(iconTextGapPx, classicBeadPx * 0.18f)
+
+        val rowH = with(density) { rowHPx.toDp() }
+
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Top
+        ) {
+            // порядок: BANKER, PLAYER, TIE
+            ClassicResultRow(
+                modifier = Modifier.height(rowH),
+                title = bankerTitle,
+                scoreText = bankerScore.toString(),
+                result = BeadResult.BANKER,
+                beadSizePx = classicBeadPx,
+                gapPx = classicGapPx,
+                titleStyle = titleStyle,
+                valueStyle = valueStyle,
+                useChineseSymbols = useChineseSymbols,
+                fitScale = { text, wPx, hPx ->
+                    fitScale(text, wPx, hPx, valueStyle, classicValueMinScale)
+                },
+            )
+
+            ClassicResultRow(
+                modifier = Modifier.height(rowH),
+                title = playerTitle,
+                scoreText = playerScore.toString(),
+                result = BeadResult.PLAYER,
+                beadSizePx = classicBeadPx,
+                gapPx = classicGapPx,
+                titleStyle = titleStyle,
+                valueStyle = valueStyle,
+                useChineseSymbols = useChineseSymbols,
+                fitScale = { text, wPx, hPx ->
+                    fitScale(text, wPx, hPx, valueStyle, classicValueMinScale)
+                },
+            )
+
+            ClassicResultRow(
+                modifier = Modifier.height(rowH),
+                title = tieTitle,
+                scoreText = tieScore.toString(),
+                result = BeadResult.TIE,
+                beadSizePx = classicBeadPx,
+                gapPx = classicGapPx,
+                titleStyle = titleStyle,
+                valueStyle = valueStyle,
+                useChineseSymbols = useChineseSymbols,
+                fitScale = { text, wPx, hPx ->
+                    fitScale(text, wPx, hPx, valueStyle, classicValueMinScale)
+                },
             )
         }
     }
 }
 
 @Composable
-private fun RowScope.ResultSlot(
+private fun RowScope.ModernResultSlot(
     title: String,
     score: Int,
     result: BeadResult,
     beadSizePx: Float,
     gapPx: Float,
-    titleYOffsetPx: Float,
-    valueYOffsetPx: Float,
-    titleColor: Color,
-    valueColor: Color,
+    titleStyle: TextStyle,
+    valueStyle: TextStyle,
     useChineseSymbols: Boolean
 ) {
     val density = LocalDensity.current
@@ -142,14 +234,80 @@ private fun RowScope.ResultSlot(
 
             Spacer(Modifier.width(pxToDp(gapPx)))
 
+            // title top, value bottom
             PinnedTopBottomText(
                 modifier = Modifier.height(pxToDp(beadSizePx)),
                 topText = title,
                 bottomText = score.toString(),
-                titleYOffsetPx = titleYOffsetPx,
-                valueYOffsetPx = valueYOffsetPx,
-                titleColor = titleColor,
-                valueColor = valueColor
+                titleStyle = titleStyle,
+                valueStyle = valueStyle,
+                titleYOffsetPx = -12f,
+                valueYOffsetPx = 8f,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ClassicResultRow(
+    modifier: Modifier,
+    title: String,
+    scoreText: String,
+    result: BeadResult,
+    beadSizePx: Float,
+    gapPx: Float,
+    titleStyle: TextStyle,
+    valueStyle: TextStyle,
+    useChineseSymbols: Boolean,
+    fitScale: (String, Float, Float) -> Float,
+) {
+    val density = LocalDensity.current
+    fun pxToDp(px: Float) = with(density) { px.toDp() }
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        BeadRoadItem(
+            modifier = Modifier.size(pxToDp(beadSizePx)),
+            result = result,
+            isBankerPair = false,
+            isPlayerPair = false,
+            isNatural = false,
+            resultScore = null,
+            showPairs = false,
+            showNatural = false,
+            useChineseSymbols = useChineseSymbols,
+            cellBackgroundColor = BaccaratTheme.colors.screenBackground
+        )
+
+        Spacer(Modifier.width(pxToDp(gapPx)))
+
+        BasicText(
+            text = title,
+            style = titleStyle,
+            maxLines = 1,
+            overflow = TextOverflow.Clip
+        )
+
+        // ✅ right area takes remaining width, so constraints are non-zero
+        BoxWithConstraints(
+            modifier = Modifier.weight(1f),
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            val maxW = with(density) { maxWidth.toPx() }
+            val maxH = with(density) { maxHeight.toPx() }
+
+            val scale = fitScale(scoreText, maxW, maxH)
+            val scaledStyle =
+                if (valueStyle.fontSize.isSp) valueStyle.copy(fontSize = valueStyle.fontSize * scale)
+                else valueStyle
+
+            BasicText(
+                text = scoreText,
+                style = scaledStyle,
+                maxLines = 1,
+                overflow = TextOverflow.Clip
             )
         }
     }
@@ -160,15 +318,12 @@ private fun PinnedTopBottomText(
     modifier: Modifier,
     topText: String,
     bottomText: String,
+    titleStyle: TextStyle,
+    valueStyle: TextStyle,
     titleYOffsetPx: Float,
     valueYOffsetPx: Float,
-    titleColor: Color,
-    valueColor: Color
 ) {
-    val titleStyle = BaccaratTheme.typography.resultTitle.copy(color = titleColor)
-    val valueStyle = BaccaratTheme.typography.resultValue.copy(color = valueColor)
-
-    Layout(
+    androidx.compose.ui.layout.Layout(
         modifier = modifier,
         content = {
             BasicText(text = topText, style = titleStyle)
@@ -179,7 +334,7 @@ private fun PinnedTopBottomText(
         val title = measurables[0].measure(constraints.copy(minHeight = 0))
         val value = measurables[1].measure(constraints.copy(minHeight = 0))
 
-        val w = max(title.width, value.width)
+        val w = maxOf(title.width, value.width)
         val h = constraints.maxHeight
 
         layout(w, h) {

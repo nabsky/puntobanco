@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -146,14 +147,22 @@ fun DifferentialSection(
             if (baseValueStyle.fontSize.isSp) baseValueStyle.copy(fontSize = baseValueStyle.fontSize * scale)
             else baseValueStyle
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             BasicText(
                 text = label,
                 style = labelStyleScaled,
                 maxLines = 1,
                 overflow = TextOverflow.Clip
             )
+
             Spacer(Modifier.width(with(density) { gapPx.toDp() }))
+
+            // ✅ толкаем amount вправо
+            Spacer(Modifier.weight(1f))
+
             BasicText(
                 text = amountText,
                 style = valueStyleScaled,

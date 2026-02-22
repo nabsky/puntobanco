@@ -702,10 +702,24 @@ fun MainScreen(settings: Settings) {
                 .fillMaxSize()
                 .desaturate(overlayActive)
         ) {
+            val density = LocalDensity.current
+            fun pxToDp(px: Float) = with(density) { px.toDp() }
 
             // Пока секции остаются как есть (внутренние координаты),
             // но дороги и fly уже полностью из spec.
-            LogoSection(logoResId = R.drawable.logo_princess)
+            val rLogo = spec.slots.logo
+            if (rLogo.width > 1f && rLogo.height > 1f) {
+                LogoSection(
+                    modifier = Modifier
+                        .requiredSize(pxToDp(rLogo.width), pxToDp(rLogo.height))
+                        .graphicsLayer {
+                            translationX = rLogo.left
+                            translationY = rLogo.top
+                        },
+                    layout = spec.layout,
+                    logoResId = R.drawable.logo_princess
+                )
+            }
 
             BigRoad(
                 centerX = roads.bigRoad.centerX,
@@ -757,9 +771,6 @@ fun MainScreen(settings: Settings) {
                 results = shoeHistory.results
             )
 
-            val density = LocalDensity.current
-            fun pxToDp(px: Float) = with(density) { px.toDp() }
-
             val rMinMax = spec.slots.minMax
 
             MinMaxSection(
@@ -790,17 +801,27 @@ fun MainScreen(settings: Settings) {
                 handValue = uiHandNumber.toString()
             )
 
+            val r = spec.slots.result
             ResultSection(
+                modifier = Modifier
+                    .requiredSize(pxToDp(r.width), pxToDp(r.height))
+                    .graphicsLayer { translationX = r.left; translationY = r.top },
+                layout = spec.layout,
                 bankerScore = wins.first,
                 tieScore = wins.second,
                 playerScore = wins.third,
-                useChineseSymbols = settings.useChineseSymbols,
                 bankerTitle = s.banker,
                 playerTitle = s.player,
-                tieTitle = s.tie
+                tieTitle = s.tie,
+                useChineseSymbols = settings.useChineseSymbols
             )
 
+            val rPair = spec.slots.pair
             PairSection(
+                modifier = Modifier
+                    .requiredSize(pxToDp(rPair.width), pxToDp(rPair.height))
+                    .graphicsLayer { translationX = rPair.left; translationY = rPair.top },
+                layout = spec.layout,
                 bankerPairCount = pairs.first,
                 naturalCount = pairs.second,
                 playerPairCount = pairs.third,
