@@ -134,8 +134,8 @@ data class Settings(
     val showScore: Boolean = false, // показывать ли очки на табло
 
     val allowDemoMode: Boolean = true, // разрешить ли демонстрационный режим (без ставок)
-    val shoeFromZero: Boolean = false,
-    val handFromZero: Boolean = false,
+    val shoeFromZero: Boolean = true,
+    val handFromZero: Boolean = true,
     val inputType: InputType = InputType.KEYPAD
 ) {
     fun toJson(): String = Json.encodeToString(this)

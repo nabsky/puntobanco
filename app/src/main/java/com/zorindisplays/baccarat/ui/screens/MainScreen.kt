@@ -184,6 +184,12 @@ fun MainScreen(settings: Settings) {
     // единая очередь демо событий
     val demoQueue = remember { Channel<DemoEvent>(capacity = Channel.UNLIMITED) }
 
+    fun uiShoeNumberValue(raw: Int): Int =
+        if (settings.shoeFromZero) (raw - 1).coerceAtLeast(0) else raw
+
+    fun uiHandNumberValue(resultsCount: Int): Int =
+        resultsCount + if (settings.handFromZero) 0 else 1
+
     fun snapFrom(gr: GameResult): InputGameResult =
         InputGameResult(
             winner = gr.winner,
@@ -262,16 +268,21 @@ fun MainScreen(settings: Settings) {
     LaunchedEffect(Unit) {
         storage.loadShoeHistory()?.let { loaded ->
             shoeHistory = loaded
-            uiShoeNumber = loaded.shoeNumber
-            uiHandNumber = loaded.results.size
+            uiShoeNumber = uiShoeNumberValue(loaded.shoeNumber)
+            uiHandNumber = uiHandNumberValue(loaded.results.size)
         }
     }
 
     // autosave + sync numbers
     LaunchedEffect(shoeHistory) {
         storage.saveShoeHistory(shoeHistory)
-        uiShoeNumber = shoeHistory.shoeNumber
-        uiHandNumber = shoeHistory.results.size
+        uiShoeNumber = uiShoeNumberValue(shoeHistory.shoeNumber)
+        uiHandNumber = uiHandNumberValue(shoeHistory.results.size)
+    }
+
+    LaunchedEffect(settings.shoeFromZero, settings.handFromZero) {
+        uiShoeNumber = uiShoeNumberValue(shoeHistory.shoeNumber)
+        uiHandNumber = uiHandNumberValue(shoeHistory.results.size)
     }
 
     LaunchedEffect(settings.tableNumber) {
@@ -288,8 +299,8 @@ fun MainScreen(settings: Settings) {
         )
         inputResult = InputGameResult()
         lastPreview = InputGameResult()
-        uiShoeNumber = newShoeNumber
-        uiHandNumber = 0
+        uiShoeNumber = uiShoeNumberValue(newShoeNumber)
+        uiHandNumber = uiHandNumberValue(0) // будет 0 в любом режиме
 
         // ✅ NEW
         beadHideLastVisible = false
@@ -387,8 +398,8 @@ fun MainScreen(settings: Settings) {
         currentCoroutineContext().ensureActive()
 
         // обновляем счетчики сразу после фиксации раздачи
-        uiHandNumber = commit.handNumber
-        uiShoeNumber = shoeHistory.shoeNumber
+        uiHandNumber = uiHandNumberValue(shoeHistory.results.size + 1) // т.к. commit еще не добавлен
+        uiShoeNumber = uiShoeNumberValue(shoeHistory.shoeNumber)
 
         flyX.snapTo(bigOrigin.x)
         flyScale.snapTo(1f)
@@ -511,8 +522,8 @@ fun MainScreen(settings: Settings) {
                             shoeNumber = ev.shoeNumber,
                             results = emptyList()
                         )
-                        uiShoeNumber = ev.shoeNumber
-                        uiHandNumber = 0
+                        uiShoeNumber = uiShoeNumberValue(ev.shoeNumber)
+                        uiHandNumber = uiHandNumberValue(0)
 
                         // ✅ NEW
                         beadHideLastVisible = false
