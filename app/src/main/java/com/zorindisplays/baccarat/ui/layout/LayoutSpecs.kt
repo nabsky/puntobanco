@@ -76,13 +76,13 @@ private fun modernSpec(): ScreenLayoutSpec {
         // Если у тебя есть реальные координаты секций в modern — впишем.
         slots = SlotsSpec(
             logo = Rect(Offset.Zero, Size.Zero),
-            tableShoeHand = Rect(Offset.Zero, Size.Zero),
-            minMax = Rect(Offset.Zero, Size.Zero),
+            tableShoeHand = Rect(Offset(1262f, 12f), Size(618f, 161f)),
+            minMax = Rect(Offset(40f, 12f), Size(804f, 161f)),
             result = Rect(Offset.Zero, Size.Zero),
             pair = Rect(Offset.Zero, Size.Zero),
             prediction = Rect(Offset.Zero, Size.Zero),
-            disclaimer = Rect(Offset.Zero, Size.Zero),
-            differential = Rect(Offset.Zero, Size.Zero),
+            disclaimer = Rect(Offset(40f, 1000f), Size(876f, 68f)),
+            differential = Rect(Offset(1190f, 1000f), Size(690f, 68f)),
         ),
         styles = StylesSpec(
             minMaxColumns = 2

@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -758,7 +757,16 @@ fun MainScreen(settings: Settings) {
                 results = shoeHistory.results
             )
 
+            val density = LocalDensity.current
+            fun pxToDp(px: Float) = with(density) { px.toDp() }
+
+            val rMinMax = spec.slots.minMax
+
             MinMaxSection(
+                modifier = Modifier
+                    .requiredSize(pxToDp(rMinMax.width), pxToDp(rMinMax.height))
+                    .graphicsLayer { translationX = rMinMax.left; translationY = rMinMax.top },
+                layout = spec.layout,
                 minRowValues = listOf(
                     formatMoneyInt(settings.minBankerPlayerBet, settings.currency, settings.currencyPosition, settings.thousandSeparator),
                     formatMoneyInt(settings.minTieBet,          settings.currency, settings.currencyPosition, settings.thousandSeparator),
@@ -771,10 +779,12 @@ fun MainScreen(settings: Settings) {
                 )
             )
 
+            val rTSH = spec.slots.tableShoeHand
             TableShoeHandSection(
-                tableLabel = s.table,
-                shoeLabel = s.shoe,
-                handLabel = s.hand,
+                modifier = Modifier
+                    .requiredSize(pxToDp(rTSH.width), pxToDp(rTSH.height))
+                    .graphicsLayer { translationX = rTSH.left; translationY = rTSH.top },
+                layout = spec.layout,
                 tableValue = settings.tableNumber.toString(),
                 shoeValue = uiShoeNumber.toString(),
                 handValue = uiHandNumber.toString()
@@ -803,11 +813,23 @@ fun MainScreen(settings: Settings) {
             )
 
             if (settings.showDisclaimer) {
-                DisclaimerSection(text = s.disclaimerMalfunctionsVoidAllResults)
+                val rDisc = spec.slots.disclaimer
+                DisclaimerSection(
+                    modifier = Modifier
+                        .requiredSize(pxToDp(rDisc.width), pxToDp(rDisc.height))
+                        .graphicsLayer { translationX = rDisc.left; translationY = rDisc.top },
+                    layout = spec.layout,
+                    text = s.disclaimerMalfunctionsVoidAllResults
+                )
             }
 
             if (settings.showTableDifferential) {
+                val rDiff = spec.slots.differential
                 DifferentialSection(
+                    modifier = Modifier
+                        .requiredSize(pxToDp(rDiff.width), pxToDp(rDiff.height))
+                        .graphicsLayer { translationX = rDiff.left; translationY = rDiff.top },
+                    layout = spec.layout,
                     amountText = formatMoneyInt(
                         settings.maxTableDifferential,
                         settings.currency,
