@@ -37,6 +37,7 @@ fun GameResultItem(
     resultScore: Int? = null,
     showPairs: Boolean = true,
     showNatural: Boolean = true,
+    showScore: Boolean = false,
 
     // ✅ NEW: китайские символы для Baccarat (庄/闲/和)
     useChineseSymbols: Boolean = false,
@@ -124,7 +125,12 @@ fun GameResultItem(
             GameResult.TIE -> if (useChineseSymbols) "和" else "T"
         }
 
-        val centerText = resultScore?.coerceIn(0, 9)?.toString() ?: symbol
+        val centerText = if (showScore) {
+            resultScore?.coerceIn(0, 9)?.toString() ?: symbol
+        } else {
+            symbol
+        }
+
         val textColor = if (showNatural && isNatural) naturalColor else Color.White
 
         val layout = tm.measure(

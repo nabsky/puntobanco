@@ -132,6 +132,8 @@ data class Settings(
     val showGrid: Boolean = true, // показывать ли сетку на табло
 
     val showNatural: Boolean = true, // показывать ли натуральные победы
+    val showScore: Boolean = false, // показывать ли очки на табло
+
     val allowDemoMode: Boolean = true, // разрешить ли демонстрационный режим (без ставок)
     val shoeFromZero: Boolean = false,
     val handFromZero: Boolean = false,

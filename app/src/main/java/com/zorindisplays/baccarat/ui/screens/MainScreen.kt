@@ -717,6 +717,7 @@ fun MainScreen(settings: Settings) {
                 results = shoeHistory.results,
                 showGrid = settings.showGrid,
                 showNatural = settings.showNatural,
+                showScore = settings.showScore,
                 // ✅ FIX: прячем только после shoeHistory.addResult(commit)
                 hideLastVisible = beadHideLastVisible,
                 useChineseSymbols = settings.useChineseSymbols,
@@ -820,6 +821,7 @@ fun MainScreen(settings: Settings) {
                     isPlayerPair = lastPreview.pair.player,
                     isNatural = lastPreview.natural,
                     showNatural = settings.showNatural,
+                    showScore = settings.showScore,
                     useChineseSymbols = settings.useChineseSymbols,
                     resultScore = when (lastPreview.winner!!) {
                         Winner.BANKER -> lastPreview.bankerScore
@@ -860,6 +862,7 @@ fun MainScreen(settings: Settings) {
                     isPlayerPair = flyPreview!!.pair.player,
                     isNatural = flyPreview!!.natural,
                     showNatural = settings.showNatural,
+                    showScore = settings.showScore,
                     useChineseSymbols = settings.useChineseSymbols,
                     resultScore = when (flyPreview!!.winner!!) {
                         Winner.BANKER -> flyPreview!!.bankerScore

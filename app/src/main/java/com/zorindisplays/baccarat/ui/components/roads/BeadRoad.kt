@@ -45,6 +45,7 @@ fun BeadRoad(
     hideLastVisible: Boolean = false,
 
     showNatural: Boolean = true,
+    showScore: Boolean = false,
 
     // ✅ NEW: сетка
     showGrid: Boolean = false,
@@ -149,6 +150,7 @@ fun BeadRoad(
                 isPlayerPair = r.pair.player,
                 isNatural = r.natural,
                 showNatural = showNatural,
+                showScore = showScore,
                 resultScore = score,
                 cellBackgroundColor = cellBackgroundColor,
                 useChineseSymbols = useChineseSymbols,
