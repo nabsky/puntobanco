@@ -24,6 +24,9 @@ import com.zorindisplays.baccarat.model.Winner
 import com.zorindisplays.baccarat.ui.components.roads.DerivedColor
 import com.zorindisplays.baccarat.ui.components.roads.DerivedRoadShape
 import com.zorindisplays.baccarat.ui.components.roads.predictAllLogical
+import com.zorindisplays.baccarat.ui.i18n.LocalStrings
+import com.zorindisplays.baccarat.ui.i18n.bankerGlyph
+import com.zorindisplays.baccarat.ui.i18n.playerGlyph
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import kotlin.math.roundToInt
 
@@ -69,6 +72,7 @@ fun PredictionSection(
     // ✅ NEW: китайские символы для Baccarat (庄/闲/和)
     useChineseSymbols: Boolean = false
 ) {
+    val s = LocalStrings.current
     val density = LocalDensity.current
     fun pxToDp(px: Float): Dp = with(density) { px.toDp() }
 
@@ -218,9 +222,9 @@ fun PredictionSection(
             drawDerivedSymbol(center = c, boxSize = box, shape = shape, symbolColor = symbolColor)
         }
 
-        // ✅ верхние квадраты (B/P или 庄/闲)
-        val bankerLetter = if (useChineseSymbols) "庄" else "B"
-        val playerLetter = if (useChineseSymbols) "闲" else "P"
+        // ✅ верхние квадраты: первый символ лейбла (или 庄/闲)
+        val bankerLetter = s.bankerGlyph(useChineseSymbols)
+        val playerLetter = s.playerGlyph(useChineseSymbols)
 
         drawSquareWithCircleAndLetter(
             topLeft = leftSquareTopLeft,

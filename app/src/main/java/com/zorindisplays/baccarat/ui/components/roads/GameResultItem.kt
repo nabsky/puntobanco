@@ -14,6 +14,8 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
+import com.zorindisplays.baccarat.ui.i18n.LocalStrings
+import com.zorindisplays.baccarat.ui.i18n.symbolFor
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import kotlin.math.sqrt
 
@@ -56,6 +58,7 @@ fun GameResultItem(
     )
 ) {
     val tm = rememberTextMeasurer()
+    val s = LocalStrings.current
 
     // геометрия пар — считаем один раз на набор параметров
     val pairGeom = remember(itemSize, bigCircleDiameter, bigCircleStrokeWidth) {
@@ -118,12 +121,7 @@ fun GameResultItem(
             )
         }
 
-        // текст
-        val symbol = when (result) {
-            GameResult.BANKER -> if (useChineseSymbols) "庄" else "B"
-            GameResult.PLAYER -> if (useChineseSymbols) "闲" else "P"
-            GameResult.TIE -> if (useChineseSymbols) "和" else "T"
-        }
+        val symbol = s.symbolFor(result, useChineseSymbols)
 
         val centerText = if (showScore) {
             resultScore?.coerceIn(0, 9)?.toString() ?: symbol

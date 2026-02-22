@@ -13,6 +13,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import com.zorindisplays.baccarat.ui.i18n.LocalStrings
+import com.zorindisplays.baccarat.ui.i18n.symbolFor
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import kotlin.math.min
 
@@ -55,6 +57,7 @@ fun BeadRoadItem(
     centerTextStyle: TextStyle = BaccaratTheme.typography.beadRoadItem.copy(textAlign = TextAlign.Center)
 ) {
     val tm = rememberTextMeasurer()
+    val str = LocalStrings.current
 
     Canvas(modifier = modifier) {
 
@@ -113,11 +116,7 @@ fun BeadRoadItem(
                 )
             }
 
-            val symbol = when (result) {
-                BeadResult.BANKER -> if (useChineseSymbols) "庄" else "B"
-                BeadResult.PLAYER -> if (useChineseSymbols) "闲" else "P"
-                BeadResult.TIE -> if (useChineseSymbols) "和" else "T"
-            }
+            val symbol = str.symbolFor(result, useChineseSymbols)
 
             val centerText = if (showScore) {
                 resultScore?.coerceIn(0, 9)?.toString() ?: symbol
