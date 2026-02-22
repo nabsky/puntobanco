@@ -19,8 +19,6 @@ import kotlin.math.min
 @Composable
 fun TableShoeHandSection(
     modifier: Modifier = Modifier,
-
-    // чтобы иногда рисовать по-разному
     layout: UiLayout,
 
     topBottomRowInset: Float = 6f,
@@ -39,9 +37,7 @@ fun TableShoeHandSection(
     labelColor: Color = BaccaratTheme.colors.textSecondaryColor,
     valueColor: Color = BaccaratTheme.colors.textPrimaryColor,
 
-    // ✅ минимальный масштаб заголовков
     headerMinScale: Float = 0.72f,
-    // ✅ минимальный масштаб значений
     valueMinScale: Float = 0.70f,
 
     debugBackgroundColor: Color? = null
@@ -58,7 +54,6 @@ fun TableShoeHandSection(
 
         val tableRect = Rect(0f, 0f, w, h)
 
-        // пока одинаково для обоих режимов, но "крючок" оставим
         val topH = when (layout) {
             UiLayout.MODERN -> h / 3f
             UiLayout.CLASSIC -> h / 3f
@@ -79,21 +74,11 @@ fun TableShoeHandSection(
         fun insetTopRow(rect: Rect): Rect =
             Rect(rect.left, rect.top + topBottomRowInset, rect.right, rect.bottom - topBottomRowInset)
 
-        fun drawCentered(text: String, area: Rect, style: TextStyle, color: Color) {
-            if (text.isEmpty()) return
-            val layout = tm.measure(text = text, style = style)
-            val x = area.left + (area.width - layout.size.width) / 2f
-            val y = area.top + (area.height - layout.size.height) / 2f
-            drawText(layout, topLeft = Offset(x, y), color = color)
-        }
-
         /**
-         * ✅ Подбираем scale, чтобы text влезал в area (по width/height), бинарным поиском.
-         * Работает только если fontSize в Sp.
+         * scale-to-fit (width & height) if fontSize is Sp
          */
         fun fitScale(text: String, area: Rect, baseStyle: TextStyle, minScale: Float): Float {
             if (text.isEmpty()) return 1f
-
             val baseSize = baseStyle.fontSize
             if (!baseSize.isSp) return 1f
 
@@ -124,40 +109,116 @@ fun TableShoeHandSection(
             return best
         }
 
-        // ---------- HEADERS: unified scale for 3 titles ----------
-        val areaTable = insetTopRow(topCell(0))
-        val areaShoe = insetTopRow(topCell(1))
-        val areaHand = insetTopRow(topCell(2))
+        // ---------- areas ----------
+        val areaTableTop = insetTopRow(topCell(0))
+        val areaShoeTop = insetTopRow(topCell(1))
+        val areaHandTop = insetTopRow(topCell(2))
 
-        val hs1 = fitScale(tableLabel, areaTable, labelStyle, headerMinScale)
-        val hs2 = fitScale(shoeLabel, areaShoe, labelStyle, headerMinScale)
-        val hs3 = fitScale(handLabel, areaHand, labelStyle, headerMinScale)
+        val areaTableBottom = bottomCell(0)
+        val areaShoeBottom = bottomCell(1)
+        val areaHandBottom = bottomCell(2)
+
+        // ---------- unified styles ----------
+        val hs1 = fitScale(tableLabel, areaTableTop, labelStyle, headerMinScale)
+        val hs2 = fitScale(shoeLabel, areaShoeTop, labelStyle, headerMinScale)
+        val hs3 = fitScale(handLabel, areaHandTop, labelStyle, headerMinScale)
 
         val unifiedHeaderScale = min(1f, min(hs1, min(hs2, hs3)))
         val unifiedHeaderStyle =
             if (labelStyle.fontSize.isSp) labelStyle.copy(fontSize = labelStyle.fontSize * unifiedHeaderScale)
             else labelStyle
 
-        drawCentered(tableLabel, areaTable, unifiedHeaderStyle, labelColor)
-        drawCentered(shoeLabel, areaShoe, unifiedHeaderStyle, labelColor)
-        drawCentered(handLabel, areaHand, unifiedHeaderStyle, labelColor)
-
-        // ---------- VALUES: unified scale for 3 values ----------
-        val vAreaTable = bottomCell(0)
-        val vAreaShoe = bottomCell(1)
-        val vAreaHand = bottomCell(2)
-
-        val vs1 = fitScale(tableValue, vAreaTable, valueStyle, valueMinScale)
-        val vs2 = fitScale(shoeValue, vAreaShoe, valueStyle, valueMinScale)
-        val vs3 = fitScale(handValue, vAreaHand, valueStyle, valueMinScale)
+        val vs1 = fitScale(tableValue, areaTableBottom, valueStyle, valueMinScale)
+        val vs2 = fitScale(shoeValue, areaShoeBottom, valueStyle, valueMinScale)
+        val vs3 = fitScale(handValue, areaHandBottom, valueStyle, valueMinScale)
 
         val unifiedValueScale = min(1f, min(vs1, min(vs2, vs3)))
         val unifiedValueStyle =
             if (valueStyle.fontSize.isSp) valueStyle.copy(fontSize = valueStyle.fontSize * unifiedValueScale)
             else valueStyle
 
-        drawCentered(tableValue, vAreaTable, unifiedValueStyle, valueColor)
-        drawCentered(shoeValue, vAreaShoe, unifiedValueStyle, valueColor)
-        drawCentered(handValue, vAreaHand, unifiedValueStyle, valueColor)
+        // ---------- helpers ----------
+        fun yCentered(area: Rect, layout: androidx.compose.ui.text.TextLayoutResult): Float =
+            area.top + (area.height - layout.size.height) / 2f
+
+        fun drawAt(text: String, x: Float, area: Rect, style: TextStyle, color: Color) {
+            if (text.isEmpty()) return
+            val l = tm.measure(text = text, style = style)
+            val y = yCentered(area, l)
+            drawText(l, topLeft = Offset(x, y), color = color)
+        }
+
+        fun drawCentered(text: String, area: Rect, style: TextStyle, color: Color) {
+            if (text.isEmpty()) return
+            val l = tm.measure(text = text, style = style)
+            val x = area.left + (area.width - l.size.width) / 2f
+            val y = yCentered(area, l)
+            drawText(l, topLeft = Offset(x, y), color = color)
+        }
+
+        // anchor-left: left edge fixed, return centerX of the text box
+        fun anchorLeft(text: String, area: Rect, style: TextStyle, color: Color): Float {
+            if (text.isEmpty()) return area.left
+            val l = tm.measure(text = text, style = style)
+            val x = area.left
+            val y = yCentered(area, l)
+            drawText(l, topLeft = Offset(x, y), color = color)
+            return x + l.size.width / 2f
+        }
+
+        // anchor-right: right edge fixed, return centerX of the text box
+        fun anchorRight(text: String, area: Rect, style: TextStyle, color: Color): Float {
+            if (text.isEmpty()) return area.right
+            val l = tm.measure(text = text, style = style)
+            val x = area.right - l.size.width
+            val y = yCentered(area, l)
+            drawText(l, topLeft = Offset(x, y), color = color)
+            return x + l.size.width / 2f
+        }
+
+        fun centerOnX(text: String, centerX: Float, area: Rect, style: TextStyle, color: Color) {
+            if (text.isEmpty()) return
+            val l = tm.measure(text = text, style = style)
+            val x = (centerX - l.size.width / 2f)
+                .coerceIn(area.left, area.right - l.size.width)
+            val y = yCentered(area, l)
+            drawText(l, topLeft = Offset(x, y), color = color)
+        }
+
+        // ---------- TABLE column (left): dynamic anchor rule ----------
+        run {
+            val labelL = tm.measure(tableLabel, style = unifiedHeaderStyle)
+            val valueL = tm.measure(tableValue, style = unifiedValueStyle)
+
+            if (valueL.size.width > labelL.size.width) {
+                // value anchored left; label centered on value
+                val valueCenterX = anchorLeft(tableValue, areaTableBottom, unifiedValueStyle, valueColor)
+                centerOnX(tableLabel, valueCenterX, areaTableTop, unifiedHeaderStyle, labelColor)
+            } else {
+                // label anchored left; value centered on label
+                val labelCenterX = anchorLeft(tableLabel, areaTableTop, unifiedHeaderStyle, labelColor)
+                centerOnX(tableValue, labelCenterX, areaTableBottom, unifiedValueStyle, valueColor)
+            }
+        }
+
+        // ---------- SHOE column (middle): keep centered ----------
+        drawCentered(shoeLabel, areaShoeTop, unifiedHeaderStyle, labelColor)
+        drawCentered(shoeValue, areaShoeBottom, unifiedValueStyle, valueColor)
+
+        // ---------- HAND column (right): dynamic anchor rule ----------
+        run {
+            val labelL = tm.measure(handLabel, style = unifiedHeaderStyle)
+            val valueL = tm.measure(handValue, style = unifiedValueStyle)
+
+            if (valueL.size.width > labelL.size.width) {
+                // value anchored right; label centered on value
+                val valueCenterX = anchorRight(handValue, areaHandBottom, unifiedValueStyle, valueColor)
+                centerOnX(handLabel, valueCenterX, areaHandTop, unifiedHeaderStyle, labelColor)
+            } else {
+                // label anchored right; value centered on label
+                val labelCenterX = anchorRight(handLabel, areaHandTop, unifiedHeaderStyle, labelColor)
+                centerOnX(handValue, labelCenterX, areaHandBottom, unifiedValueStyle, valueColor)
+            }
+        }
     }
 }
