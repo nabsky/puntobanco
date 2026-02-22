@@ -123,7 +123,6 @@ data class Settings(
     val currency: Currency = Currency.EUR,
     val currencyPosition: CurrencyPosition = CurrencyPosition.AFTER, // BEFORE, AFTER or TITLE
     val thousandSeparator: Char = '\u200A', // e.g. "," or " " or "."
-    val decimalSeparator: Char = '.', // e.g. '.'' or '','
 
     val language: Language = Language.EN,
     val useChineseSymbols: Boolean = false, // показывать ли китайские символы для результатов (天, 地, 和)
