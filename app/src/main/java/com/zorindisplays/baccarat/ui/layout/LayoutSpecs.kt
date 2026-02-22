@@ -1,0 +1,173 @@
+package com.zorindisplays.baccarat.ui.layout
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import com.zorindisplays.baccarat.ui.components.roads.OverflowShift
+
+fun layoutSpec(layout: UiLayout): ScreenLayoutSpec = when (layout) {
+    UiLayout.MODERN -> modernSpec()
+    UiLayout.CLASSIC -> classicSpec()
+}
+
+private fun modernSpec(): ScreenLayoutSpec {
+    // Взято из твоего MainScreen (текущие значения)
+    val beadCenterX = 477f
+    val beadTopY = 562f
+    val beadCell = 73f
+    val beadCols = 12
+    val beadRows = 6
+    val beadOverflow = OverflowShift.COLUMN
+
+    val bigOrigin = Offset(695f, 200f)
+    val bigSize = Size(716f, 724f)
+
+    return ScreenLayoutSpec(
+        layout = UiLayout.MODERN,
+        roads = RoadsSpec(
+            bigRoad = BigRoadSpec(
+                centerX = 960f,
+                topY = 185f,
+                cellSize = 46f,
+                colCount = 40
+            ),
+            beadRoad = BeadRoadSpec(
+                centerX = beadCenterX,
+                topY = beadTopY,
+                cellSize = beadCell,
+                colCount = beadCols,
+                rows = beadRows,
+                overflowShift = beadOverflow
+            ),
+            bigEyeBoy = DerivedRoadSpec(
+                centerX = 1534f,
+                topY = 562f,
+                cellSize = 23f,
+                colCount = 30
+            ),
+            smallRoad = DerivedRoadSpec(
+                centerX = 1534f,
+                topY = 712f,
+                cellSize = 23f,
+                colCount = 30
+            ),
+            cockroach = DerivedRoadSpec(
+                centerX = 1534f,
+                topY = 862f,
+                cellSize = 23f,
+                colCount = 30
+            )
+        ),
+        fly = FlySpec(
+            bigOrigin = bigOrigin,
+            bigSize = bigSize,
+            beadTarget = BeadTargetSpec(
+                centerX = beadCenterX,
+                topY = beadTopY,
+                cellSize = beadCell,
+                colCount = beadCols,
+                rows = beadRows,
+                overflowShift = beadOverflow
+            )
+        ),
+
+        // MODERN слоты: пока можно оставить "пустыми" или
+        // постепенно заполнить по мере миграции секций.
+        // Если у тебя есть реальные координаты секций в modern — впишем.
+        slots = SlotsSpec(
+            logo = Rect(Offset.Zero, Size.Zero),
+            tableShoeHand = Rect(Offset.Zero, Size.Zero),
+            minMax = Rect(Offset.Zero, Size.Zero),
+            result = Rect(Offset.Zero, Size.Zero),
+            pair = Rect(Offset.Zero, Size.Zero),
+            prediction = Rect(Offset.Zero, Size.Zero),
+            disclaimer = Rect(Offset.Zero, Size.Zero),
+            differential = Rect(Offset.Zero, Size.Zero),
+        ),
+        styles = StylesSpec(
+            minMaxColumns = 2
+        )
+    )
+}
+
+private fun classicSpec(): ScreenLayoutSpec {
+    // Это из твоего classic.svg + colCount, которые ты дал:
+    // bead=14, bigRoad=37, smallRoad=74, bigEyeBoy=37, cockroach=37.
+    // Посчитанные cellSize:
+    // bead: 910/14=65, rows=390/65=6
+    // bigRoad: 1850/37=50, rows=300/50=6
+    // smallRoad: 1850/74=25, rows=150/25=6
+    // bigEyeBoy: 925/37=25, rows=150/25=6
+    // cockroach: 925/37=25, rows=150/25=6
+
+    val beadRect = Rect(Offset(35f, 20f), Size(910f, 390f))
+    val bigRoadRect = Rect(Offset(35f, 430f), Size(1850f, 300f))
+    val smallRoadRect = Rect(Offset(35f, 740f), Size(1850f, 150f))
+    val bigEyeRect = Rect(Offset(35f, 900f), Size(925f, 150f))
+    val cockroachRect = Rect(Offset(960f, 900f), Size(925f, 150f))
+
+    val bigItemRect = Rect(Offset(640f, 220f), Size(640f, 640f))
+
+    return ScreenLayoutSpec(
+        layout = UiLayout.CLASSIC,
+        roads = RoadsSpec(
+            bigRoad = BigRoadSpec(
+                centerX = bigRoadRect.left + bigRoadRect.width / 2f, // 960
+                topY = bigRoadRect.top,                              // 430
+                cellSize = 50f,
+                colCount = 37
+            ),
+            beadRoad = BeadRoadSpec(
+                centerX = beadRect.left + beadRect.width / 2f, // 490
+                topY = beadRect.top,                           // 20
+                cellSize = 65f,
+                colCount = 14,
+                rows = 6,
+                overflowShift = OverflowShift.COLUMN
+            ),
+            bigEyeBoy = DerivedRoadSpec(
+                centerX = bigEyeRect.left + bigEyeRect.width / 2f, // 497.5
+                topY = bigEyeRect.top,                              // 900
+                cellSize = 25f,
+                colCount = 37
+            ),
+            smallRoad = DerivedRoadSpec(
+                centerX = smallRoadRect.left + smallRoadRect.width / 2f, // 960
+                topY = smallRoadRect.top,                                  // 740
+                cellSize = 25f,
+                colCount = 74
+            ),
+            cockroach = DerivedRoadSpec(
+                centerX = cockroachRect.left + cockroachRect.width / 2f, // 1422.5
+                topY = cockroachRect.top,                                 // 900
+                cellSize = 25f,
+                colCount = 37
+            )
+        ),
+        fly = FlySpec(
+            bigOrigin = bigItemRect.topLeft,
+            bigSize = bigItemRect.size,
+            beadTarget = BeadTargetSpec(
+                centerX = beadRect.left + beadRect.width / 2f,
+                topY = beadRect.top,
+                cellSize = 65f,
+                colCount = 14,
+                rows = 6,
+                overflowShift = OverflowShift.COLUMN
+            )
+        ),
+        slots = SlotsSpec(
+            result = Rect(Offset(975f, 20f), Size(380f, 190f)),
+            pair = Rect(Offset(975f, 210f), Size(380f, 190f)),
+            logo = Rect(Offset(1355f, 20f), Size(150f, 100f)),
+            prediction = Rect(Offset(1355f, 120f), Size(150f, 290f)),
+            minMax = Rect(Offset(1505f, 120f), Size(380f, 260f)),
+            tableShoeHand = Rect(Offset(1505f, 20f), Size(380f, 100f)),
+            differential = Rect(Offset(1505f, 380f), Size(380f, 30f)),
+            disclaimer = Rect(Offset(35f, 1050f), Size(1850f, 30f)),
+        ),
+        styles = StylesSpec(
+            minMaxColumns = 1
+        )
+    )
+}

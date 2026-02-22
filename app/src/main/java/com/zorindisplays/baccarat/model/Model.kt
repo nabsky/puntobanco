@@ -1,5 +1,6 @@
 package com.zorindisplays.baccarat.model
 
+import com.zorindisplays.baccarat.ui.layout.UiLayout
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -86,12 +87,6 @@ enum class ColorScheme {
     CLASSIC, IVORY
 }
 
-/** Тип лейаута */
-@Serializable
-enum class LayoutType {
-    CLASSIC, MODERN
-}
-
 /** Тип ввода */
 @Serializable
 enum class InputType {
@@ -127,7 +122,7 @@ data class Settings(
     val language: Language = Language.EN,
     val useChineseSymbols: Boolean = false, // показывать ли китайские символы для результатов (天, 地, 和)
     val colorScheme: ColorScheme = ColorScheme.CLASSIC, // CLASSIC, IVORY, etc.
-    val layout: LayoutType = LayoutType.MODERN, // CLASSIC, MODERN
+    val layout: UiLayout = UiLayout.MODERN, // CLASSIC, MODERN
     val showGrid: Boolean = true, // показывать ли сетку на табло
 
     val showNatural: Boolean = true, // показывать ли натуральные победы

@@ -2,6 +2,7 @@
 package com.zorindisplays.baccarat.ui.screens
 
 import android.util.Log
+import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.Spring.StiffnessMediumLow
@@ -66,6 +67,7 @@ import com.zorindisplays.baccarat.ui.components.sections.ResultSection
 import com.zorindisplays.baccarat.ui.components.sections.TableShoeHandSection
 import com.zorindisplays.baccarat.ui.format.formatMoneyInt
 import com.zorindisplays.baccarat.ui.i18n.LocalStrings
+import com.zorindisplays.baccarat.ui.layout.layoutSpec
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
@@ -77,7 +79,6 @@ import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.ceil
 import kotlin.math.roundToInt
-import android.view.KeyEvent as AndroidKeyEvent
 import com.zorindisplays.baccarat.ui.components.roads.GameResult as UiGameResult
 
 private enum class OverlayMode { NONE, RESET, NEW_SHOE, UNDO, DEMO }
@@ -133,6 +134,11 @@ private fun beadTargetForNewResult(
 fun MainScreen(settings: Settings) {
     val s = LocalStrings.current
 
+    // ✅ LayoutSpec (MODERN / CLASSIC)
+    val spec = remember(settings.layout) { layoutSpec(settings.layout) }
+    val roads = spec.roads
+    val flySpec = spec.fly
+
     var inputResult by remember { mutableStateOf(InputGameResult()) }
     var shoeHistory by remember { mutableStateOf(ShoeHistory(shoeNumber = 1, tableNumber = settings.tableNumber)) }
     var overlayMode by remember { mutableStateOf(OverlayMode.NONE) }
@@ -150,24 +156,16 @@ fun MainScreen(settings: Settings) {
     var demoAnimJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var demoRunId by remember { mutableIntStateOf(0) } // токен “поколения” демо
 
-    // --- BeadRoad params ---
-    val beadCenterX = 477f
-    val beadTopY = 562f
-    val beadCell = 73f
-    val beadCols = 12
-    val beadRows = 6
-    val beadOverflow = OverflowShift.COLUMN
-
-    // --- Big geometry ---
-    val bigOrigin = Offset(695f, 200f)
-    val bigSize = Size(716f, 724f)
+    // --- Fly geometry comes from spec ---
+    val bigOrigin = flySpec.bigOrigin
+    val bigSize = flySpec.bigSize
 
     // --- Fly state ---
     var flyActive by remember { mutableStateOf(false) }
     var flyPreview by remember { mutableStateOf<InputGameResult?>(null) }
     var flyCommitResult by remember { mutableStateOf<GameResult?>(null) }
 
-    // ✅ NEW: скрываем последнюю клетку bead road ТОЛЬКО после того,
+    // скрываем последнюю клетку bead road ТОЛЬКО после того,
     // как добавили результат в shoeHistory (то есть после сдвига табло)
     var beadHideLastVisible by remember { mutableStateOf(false) }
 
@@ -210,8 +208,8 @@ fun MainScreen(settings: Settings) {
     }
 
     fun stopDemoImmediately() {
-        demoRunId++              // ✅ инвалидируем все текущие демо-операции
-        demoAnimJob?.cancel()    // ✅ отменяем showHoldThenFly, если он сейчас крутится
+        demoRunId++              // инвалидируем все текущие демо-операции
+        demoAnimJob?.cancel()    // отменяем showHoldThenFly, если он сейчас крутится
         demoAnimJob = null
 
         demoMode = false
@@ -229,7 +227,6 @@ fun MainScreen(settings: Settings) {
         flyPreview = null
         flyActive = false
 
-        // ✅ NEW
         beadHideLastVisible = false
 
         scope.launch {
@@ -244,7 +241,7 @@ fun MainScreen(settings: Settings) {
         demoJob?.cancel()
         demoJob = null
 
-        // ✅ каждый старт = новый Emulator
+        // каждый старт = новый Emulator
         emulator.stop()
         emulator = Emulator()
 
@@ -303,9 +300,8 @@ fun MainScreen(settings: Settings) {
         inputResult = InputGameResult()
         lastPreview = InputGameResult()
         uiShoeNumber = uiShoeNumberValue(newShoeNumber)
-        uiHandNumber = uiHandNumberValue(0) // будет 0 в любом режиме
+        uiHandNumber = uiHandNumberValue(0)
 
-        // ✅ NEW
         beadHideLastVisible = false
     }
 
@@ -378,22 +374,24 @@ fun MainScreen(settings: Settings) {
         holdMs: Long,
         animateAppear: Boolean
     ) {
-        // ✅ ВАЖНО: до момента добавления commit в shoeHistory ничего не прячем
+        // до момента добавления commit в shoeHistory ничего не прячем
         beadHideLastVisible = false
+
+        val beadTarget = flySpec.beadTarget
 
         val newAllCount = shoeHistory.results.size + 1
         val targetTopLeft = beadTargetForNewResult(
-            centerX = beadCenterX,
-            topY = beadTopY,
-            cellSize = beadCell,
-            colCount = beadCols,
-            rows = beadRows,
-            overflowShift = beadOverflow,
+            centerX = beadTarget.centerX,
+            topY = beadTarget.topY,
+            cellSize = beadTarget.cellSize,
+            colCount = beadTarget.colCount,
+            rows = beadTarget.rows,
+            overflowShift = beadTarget.overflowShift,
             allResultsCount = newAllCount
         ).let { Offset(it.x.roundToInt().toFloat(), it.y.roundToInt().toFloat()) }
 
-        // ✅ FIX: чтобы точно влезало в квадрат beadCell
-        val targetScale = beadCell / minOf(bigSize.width, bigSize.height)
+        // чтобы точно влезало в квадрат beadCell
+        val targetScale = beadTarget.cellSize / minOf(bigSize.width, bigSize.height)
 
         flyPreview = snap
         flyCommitResult = commit
@@ -401,7 +399,7 @@ fun MainScreen(settings: Settings) {
         currentCoroutineContext().ensureActive()
 
         // обновляем счетчики сразу после фиксации раздачи
-        uiHandNumber = uiHandNumberValue(shoeHistory.results.size + 1) // т.к. commit еще не добавлен
+        uiHandNumber = uiHandNumberValue(shoeHistory.results.size + 1) // commit еще не добавлен
         uiShoeNumber = uiShoeNumberValue(shoeHistory.shoeNumber)
 
         flyX.snapTo(bigOrigin.x)
@@ -433,10 +431,10 @@ fun MainScreen(settings: Settings) {
         if (holdMs > 0) delay(holdMs)
         currentCoroutineContext().ensureActive()
 
-        // ✅ Сдвиг/overflow табло делаем ДО полёта
+        // сдвиг/overflow табло делаем ДО полёта
         shoeHistory = shoeHistory.addResult(commit)
 
-        // ✅ И только после этого скрываем последнюю видимую клетку (чтобы не было дубля)
+        // и только после этого скрываем последнюю видимую клетку (чтобы не было дубля)
         beadHideLastVisible = true
 
         coroutineScope {
@@ -467,14 +465,13 @@ fun MainScreen(settings: Settings) {
                         )
                     )
                 },
-                // ✅ alpha в пределах 0..1
                 async { flyAlpha.animateTo(1f, animationSpec = tween(140)) }
             )
         }
 
         flyAlpha.animateTo(0f, animationSpec = tween(90))
 
-        // ✅ После "прилёта" показываем клетку
+        // После "прилёта" показываем клетку
         beadHideLastVisible = false
 
         flyCommitResult = null
@@ -486,17 +483,16 @@ fun MainScreen(settings: Settings) {
     LaunchedEffect(Unit) {
         while (true) {
             try {
-                val ev = demoQueue.receive() // ждём событие
+                val ev = demoQueue.receive()
                 when (ev) {
                     is DemoEvent.Hand -> {
                         val myRun = demoRunId
 
                         while (flyActive) delay(10)
-                        if (myRun != demoRunId) continue // ✅ если демо уже остановили/перезапустили — пропускаем
+                        if (myRun != demoRunId) continue
 
                         val committed = ev.result.copy(handNumber = shoeHistory.results.size + 1)
 
-                        // ✅ выполняем анимацию отдельным job, чтобы можно было отменить при stop
                         demoAnimJob?.cancel()
                         demoAnimJob = launch {
                             showHoldThenFly(
@@ -528,12 +524,11 @@ fun MainScreen(settings: Settings) {
                         uiShoeNumber = uiShoeNumberValue(ev.shoeNumber)
                         uiHandNumber = uiHandNumberValue(0)
 
-                        // ✅ NEW
                         beadHideLastVisible = false
                     }
                 }
             } catch (ce: CancellationException) {
-                throw ce // Compose отменяет корутины так — это норм
+                throw ce
             } catch (t: Throwable) {
                 Log.e("DEMO", "demoQueue processor error", t)
             }
@@ -627,7 +622,7 @@ fun MainScreen(settings: Settings) {
     }
 
     fun handleKey(keyCode: Int) {
-        // ✅ если демо работает — любая кнопка мгновенно выключает демо и чистит всё, без оверлеев
+        // если демо работает — любая кнопка мгновенно выключает демо и чистит всё, без оверлеев
         if (demoMode && isGameKey(keyCode)) {
             stopDemoImmediately()
             if (keyCode == AndroidKeyEvent.KEYCODE_D) return
@@ -646,7 +641,7 @@ fun MainScreen(settings: Settings) {
         // если летит — блокируем
         if (flyActive) return
 
-        // ✅ D (когда демо выключено) — показываем подтверждение
+        // D (когда демо выключено) — показываем подтверждение
         if (keyCode == AndroidKeyEvent.KEYCODE_D) {
             overlayMode = OverlayMode.DEMO
             return
@@ -709,55 +704,56 @@ fun MainScreen(settings: Settings) {
                 .desaturate(overlayActive)
         ) {
 
+            // Пока секции остаются как есть (внутренние координаты),
+            // но дороги и fly уже полностью из spec.
             LogoSection(logoResId = R.drawable.logo_princess)
 
             BigRoad(
-                centerX = 960f,
-                topY = 185f,
-                cellSize = 46f,
-                colCount = 40,
+                centerX = roads.bigRoad.centerX,
+                topY = roads.bigRoad.topY,
+                cellSize = roads.bigRoad.cellSize,
+                colCount = roads.bigRoad.colCount,
                 showNatural = settings.showNatural,
                 showGrid = settings.showGrid,
                 results = shoeHistory.results
             )
 
             BeadRoad(
-                centerX = beadCenterX,
-                topY = beadTopY,
-                cellSize = beadCell,
-                colCount = beadCols,
-                rows = beadRows,
-                overflowShift = beadOverflow,
+                centerX = roads.beadRoad.centerX,
+                topY = roads.beadRoad.topY,
+                cellSize = roads.beadRoad.cellSize,
+                colCount = roads.beadRoad.colCount,
+                rows = roads.beadRoad.rows,
+                overflowShift = roads.beadRoad.overflowShift,
                 results = shoeHistory.results,
                 showGrid = settings.showGrid,
                 showNatural = settings.showNatural,
                 showScore = settings.showScore,
-                // ✅ FIX: прячем только после shoeHistory.addResult(commit)
                 hideLastVisible = beadHideLastVisible,
                 useChineseSymbols = settings.useChineseSymbols,
             )
 
             BigEyeBoyRoad(
-                centerX = 1534f,
-                topY = 562f,
-                cellSize = 23f,
-                colCount = 30,
+                centerX = roads.bigEyeBoy.centerX,
+                topY = roads.bigEyeBoy.topY,
+                cellSize = roads.bigEyeBoy.cellSize,
+                colCount = roads.bigEyeBoy.colCount,
                 showGrid = settings.showGrid,
                 results = shoeHistory.results
             )
             SmallRoadRoad(
-                centerX = 1534f,
-                topY = 712f,
-                cellSize = 23f,
-                colCount = 30,
+                centerX = roads.smallRoad.centerX,
+                topY = roads.smallRoad.topY,
+                cellSize = roads.smallRoad.cellSize,
+                colCount = roads.smallRoad.colCount,
                 showGrid = settings.showGrid,
                 results = shoeHistory.results
             )
             CockroachRoad(
-                centerX = 1534f,
-                topY = 862f,
-                cellSize = 23f,
-                colCount = 30,
+                centerX = roads.cockroach.centerX,
+                topY = roads.cockroach.topY,
+                cellSize = roads.cockroach.cellSize,
+                colCount = roads.cockroach.colCount,
                 showGrid = settings.showGrid,
                 results = shoeHistory.results
             )
@@ -806,11 +802,11 @@ fun MainScreen(settings: Settings) {
                 useChineseSymbols = settings.useChineseSymbols,
             )
 
-            if(settings.showDisclaimer) {
+            if (settings.showDisclaimer) {
                 DisclaimerSection(text = s.disclaimerMalfunctionsVoidAllResults)
             }
 
-            if(settings.showTableDifferential) {
+            if (settings.showTableDifferential) {
                 DifferentialSection(
                     amountText = formatMoneyInt(
                         settings.maxTableDifferential,
