@@ -17,7 +17,7 @@ val BaseTextStyle = TextStyle(
     fontFamily = AppFontFamily
 )
 
-fun baseTheme(): BaccaratThemeTokens = BaccaratThemeTokens(
+fun classicTheme(): BaccaratThemeTokens = BaccaratThemeTokens(
     colors = BaccaratColors(
         screenBackground    = Color(0xFF0F172A),
         roadBackground      = Color(0xFFFFFFFF),
@@ -43,7 +43,7 @@ fun baseTheme(): BaccaratThemeTokens = BaccaratThemeTokens(
     )
 )
 
-fun themeIvoryPremium(): BaccaratThemeTokens = BaccaratThemeTokens(
+fun themeIvory(): BaccaratThemeTokens = BaccaratThemeTokens(
     colors = BaccaratColors(
         // ✅ совсем другая база: светлая «слоновая кость»
         screenBackground    = Color(0xFFF4F1EA),

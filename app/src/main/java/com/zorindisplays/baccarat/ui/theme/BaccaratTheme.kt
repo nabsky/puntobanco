@@ -24,7 +24,7 @@ object BaccaratTheme {
 
 @Composable
 fun BaccaratThemeProvider(
-    tokens: BaccaratThemeTokens = baseTheme(),
+    tokens: BaccaratThemeTokens = classicTheme(),
     content: @Composable () -> Unit
 ) {
     CompositionLocalProvider(

@@ -1,8 +1,8 @@
 package com.zorindisplays.baccarat.model
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.InternalSerializationApi
 
@@ -49,11 +49,65 @@ data class ShoeHistory(
     }
 }
 
+/** Позиция валюты */
+@Serializable
+enum class CurrencyPosition {
+    BEFORE, AFTER, TITLE
+}
+
+/** Валюта (символ) */
+@Serializable
+enum class Currency {
+    USD, EUR, JPY, GBP, KRW, INR, THB, CRC, PHP, CHF;
+
+    fun symbol(): String = when (this) {
+        USD -> "$"
+        EUR -> "€"
+        JPY -> "¥"
+        GBP -> "£"
+        KRW -> "₩"
+        INR -> "₹"
+        THB -> "฿"
+        CRC -> "₡"
+        PHP -> "₱"
+        CHF -> "₣"
+    }
+}
+
+/** Язык интерфейса */
+@Serializable
+enum class Language {
+    EN, ES, PT, RU, ZH
+}
+
+/** Цветовая схема */
+@Serializable
+enum class ColorScheme {
+    CLASSIC, IVORY
+}
+
+/** Тип лейаута */
+@Serializable
+enum class LayoutType {
+    CLASSIC, MODERN
+}
+
+/** Тип ввода */
+@Serializable
+enum class InputType {
+    KEYPAD,
+    KEYPAD_SCORE,
+    SMARTSHOE,
+    ISHOE,
+    VOICE,
+    API
+}
+
 @OptIn(InternalSerializationApi::class)
 @Serializable
 data class Settings(
-    val tableNumber: Int = 1
-/*
+    val tableNumber: Int = 1,
+
     val minBankerPlayerBet: Int = 10,
     val maxBankerPlayerBet: Int = 1000,
     val minTieBet: Int = 10,
@@ -64,28 +118,27 @@ data class Settings(
     val showTableDifferential: Boolean = true, // показывать ли дифференциал на табло
     val maxTableDifferential: Int = 100000, // максимальный дифференциал
 
-    val showDisclaimer: Boolean = true, // показывать лидисклеймер при запуске
+    val showDisclaimer: Boolean = true, // показывать ли дисклеймер при запуске
 
-    val currency: String = "€", // "$", "€", "¥", "£", "₩", "₹" "฿", "₡", "₱", "₣"
+    val currency: Currency = Currency.EUR,
     val currencyPosition: CurrencyPosition = CurrencyPosition.AFTER, // BEFORE, AFTER or TITLE
     val thousandSeparator: String = " ", // e.g. "," or " " or "."
     val decimalSeparator: String = ".", // e.g. "." or ","
 
-    val language: String = "en",  // "es", "pt", etc.
-    var useChineseSymbols: Boolean = false, // показывать ли китайские символы для результатов (天, 地, 和)
-    val colorScheme: ColorScheme = ColorScheme.CLASSIC, // CLASSIC, DARK, LIGHT, etc.
-    var layout: LayoutType = LayoutType.CLASSIC, // CLASSIC, MODERN
+    val language: Language = Language.EN,
+    val useChineseSymbols: Boolean = false, // показывать ли китайские символы для результатов (天, 地, 和)
+    val colorScheme: ColorScheme = ColorScheme.CLASSIC, // CLASSIC, IVORY, etc.
+    val layout: LayoutType = LayoutType.CLASSIC, // CLASSIC, MODERN
     val showGrid: Boolean = true, // показывать ли сетку на табло
 
     val showNatural: Boolean = true, // показывать ли натуральные победы
     val allowDemoMode: Boolean = true, // разрешить ли демонстрационный режим (без ставок)
     val shoeFromZero: Boolean = false,
     val handFromZero: Boolean = false,
-    val inputType: InputType.KEYPAD, InputType.KEYPAD_SCORE, InputType.SMARTSHOE, InputType.ISHOE, InputType.VOICE, InputType.API
- */
-
+    val inputType: InputType = InputType.KEYPAD
 ) {
     fun toJson(): String = Json.encodeToString(this)
+
     companion object {
         fun fromJson(json: String): Settings = Json.decodeFromString(json)
     }

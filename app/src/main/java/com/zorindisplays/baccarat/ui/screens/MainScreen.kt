@@ -44,6 +44,7 @@ import com.zorindisplays.baccarat.emulator.DemoEvent
 import com.zorindisplays.baccarat.emulator.Emulator
 import com.zorindisplays.baccarat.model.GameResult
 import com.zorindisplays.baccarat.model.HistoryStorageImpl
+import com.zorindisplays.baccarat.model.Settings
 import com.zorindisplays.baccarat.model.ShoeHistory
 import com.zorindisplays.baccarat.model.Winner
 import com.zorindisplays.baccarat.ui.InputGameResult
@@ -127,9 +128,9 @@ private fun beadTargetForNewResult(
 }
 
 @Composable
-fun MainScreen() {
+fun MainScreen(settings: Settings) {
     var inputResult by remember { mutableStateOf(InputGameResult()) }
-    var shoeHistory by remember { mutableStateOf(ShoeHistory(1, 1)) }
+    var shoeHistory by remember { mutableStateOf(ShoeHistory(shoeNumber = 1, tableNumber = settings.tableNumber)) }
     var overlayMode by remember { mutableStateOf(OverlayMode.NONE) }
 
     // рисуемые значения
@@ -272,8 +273,18 @@ fun MainScreen() {
         uiHandNumber = shoeHistory.results.size
     }
 
+    LaunchedEffect(settings.tableNumber) {
+        if (shoeHistory.tableNumber != settings.tableNumber) {
+            shoeHistory = shoeHistory.copy(tableNumber = settings.tableNumber)
+        }
+    }
+
     fun clearForNewHistory(newShoeNumber: Int) {
-        shoeHistory = shoeHistory.copy(shoeNumber = newShoeNumber, results = emptyList())
+        shoeHistory = shoeHistory.copy(
+            shoeNumber = newShoeNumber,
+            tableNumber = settings.tableNumber,
+            results = emptyList()
+        )
         inputResult = InputGameResult()
         lastPreview = InputGameResult()
         uiShoeNumber = newShoeNumber
@@ -690,7 +701,7 @@ fun MainScreen() {
                 topY = 185f,
                 cellSize = 46f,
                 colCount = 40,
-                showGrid = true,
+                showGrid = settings.showGrid,
                 results = shoeHistory.results
             )
 
@@ -702,7 +713,7 @@ fun MainScreen() {
                 rows = beadRows,
                 overflowShift = beadOverflow,
                 results = shoeHistory.results,
-                showGrid = true,
+                showGrid = settings.showGrid,
                 // ✅ FIX: прячем только после shoeHistory.addResult(commit)
                 hideLastVisible = beadHideLastVisible,
                 useChineseSymbols = true
@@ -713,7 +724,7 @@ fun MainScreen() {
                 topY = 562f,
                 cellSize = 23f,
                 colCount = 30,
-                showGrid = true,
+                showGrid = settings.showGrid,
                 results = shoeHistory.results
             )
             SmallRoadRoad(
@@ -721,7 +732,7 @@ fun MainScreen() {
                 topY = 712f,
                 cellSize = 23f,
                 colCount = 30,
-                showGrid = true,
+                showGrid = settings.showGrid,
                 results = shoeHistory.results
             )
             CockroachRoad(
@@ -729,14 +740,14 @@ fun MainScreen() {
                 topY = 862f,
                 cellSize = 23f,
                 colCount = 30,
-                showGrid = true,
+                showGrid = settings.showGrid,
                 results = shoeHistory.results
             )
 
             MinMaxSection()
 
             TableShoeHandSection(
-                tableValue = shoeHistory.tableNumber.toString(),
+                tableValue = settings.tableNumber.toString(),
                 shoeValue = uiShoeNumber.toString(),
                 handValue = uiHandNumber.toString()
             )
