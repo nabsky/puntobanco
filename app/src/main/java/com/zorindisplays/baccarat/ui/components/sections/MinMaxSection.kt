@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -26,7 +25,6 @@ fun MinMaxSection(
     height: Float = 161f,
 
     leftColWidth: Float = 120f,
-    cellInnerHPadding: Float = 12f,
     topBottomRowInset: Float = 6f,
 
     // Заголовки
@@ -42,8 +40,11 @@ fun MinMaxSection(
 
     valueRectWidthFraction: Float = 0.72f,
 
-    // ✅ минимальный масштаб для auto-fit заголовков (строка 0)
+    // ✅ минимальный масштаб для auto-fit заголовков (включая MIN/MAX слева)
     headerMinScale: Float = 0.72f,
+
+    // ✅ минимальный масштаб для auto-fit значений
+    valueMinScale: Float = 0.70f,
 
     // Стили
     labelStyle: TextStyle = BaccaratTheme.typography.minMaxLabel,
@@ -52,21 +53,10 @@ fun MinMaxSection(
     // Цвета
     labelColor: Color = BaccaratTheme.colors.textSecondaryColor,
     valueColor: Color = BaccaratTheme.colors.textPrimaryColor,
-
-    // фон секции (если нужен)
-    backgroundColor: Color = Color.Red
 ) {
     val tm = rememberTextMeasurer()
 
     Canvas(modifier = Modifier.fillMaxSize()) {
-
-        /*
-        drawRect(
-            color = backgroundColor,
-            topLeft = Offset(startX, startY),
-            size = Size(width, height)
-        )
-        */
 
         val table = Rect(startX, startY, startX + width, startY + height)
 
@@ -93,19 +83,22 @@ fun MinMaxSection(
                 else -> rect
             }
 
-        fun drawLeft(text: String, area: Rect, style: TextStyle, color: Color) {
-            if (text.isEmpty()) return
-            val layout = tm.measure(text = text, style = style)
-            val x = area.left
-            val y = area.top + (area.height - layout.size.height) / 2f
-            drawText(layout, topLeft = Offset(x, y), color = color)
-        }
-
-        fun drawCenteredWithStyle(text: String, area: Rect, style: TextStyle, color: Color) {
+        fun drawCentered(text: String, area: Rect, style: TextStyle, color: Color) {
             if (text.isEmpty()) return
             val layout = tm.measure(text = text, style = style)
             val x = area.left + (area.width - layout.size.width) / 2f
             val y = area.top + (area.height - layout.size.height) / 2f
+            drawText(layout, topLeft = Offset(x, y), color = color)
+        }
+
+        fun drawLeft(text: String, area: Rect, style: TextStyle, color: Color) {
+            if (text.isEmpty()) return
+
+            val layout = tm.measure(text = text, style = style)
+
+            val x = area.left               // ← ключевой момент
+            val y = area.top + (area.height - layout.size.height) / 2f
+
             drawText(layout, topLeft = Offset(x, y), color = color)
         }
 
@@ -124,9 +117,8 @@ fun MinMaxSection(
             fun measure(scale: Float) =
                 tm.measure(text = text, style = baseStyle.copy(fontSize = baseSize * scale))
 
-            // уже влезает
-            val baseLayout = measure(1f)
-            if (baseLayout.size.width <= maxW && baseLayout.size.height <= maxH) return 1f
+            val base = measure(1f)
+            if (base.size.width <= maxW && base.size.height <= maxH) return 1f
 
             var lo = minScale.coerceIn(0.1f, 1f)
             var hi = 1f
@@ -147,56 +139,93 @@ fun MinMaxSection(
         }
 
         /**
-         * ✅ value уже готовая строка (например "1 000 €")
-         * Выравниваем по ПРАВОМУ краю большого прямоугольника,
-         * а большой прямоугольник центрируем в ячейке.
+         * ✅ value строка (например "1 000 €")
+         * Выравниваем по ПРАВОМУ краю bigRect, bigRect центрируем в ячейке.
          */
-        fun drawValue(value: String, cell: Rect) {
-            if (value.isEmpty()) return
+        fun drawValue(text: String, cellArea: Rect, style: TextStyle) {
+            if (text.isEmpty()) return
 
-            val area = cell
-            val bigW = area.width * valueRectWidthFraction
-            val bigLeft = area.left + (area.width - bigW) / 2f
-            val bigRect = Rect(bigLeft, area.top, bigLeft + bigW, area.bottom)
+            val bigW = cellArea.width * valueRectWidthFraction
+            val bigLeft = cellArea.left + (cellArea.width - bigW) / 2f
+            val bigRect = Rect(bigLeft, cellArea.top, bigLeft + bigW, cellArea.bottom)
 
-            val layout = tm.measure(text = value, style = valueStyle)
+            val layout = tm.measure(text = text, style = style)
             val x = bigRect.right - layout.size.width
-            val y = area.top + (area.height - layout.size.height) / 2f
+            val y = cellArea.top + (cellArea.height - layout.size.height) / 2f
             drawText(layout, topLeft = Offset(x, y), color = valueColor)
         }
 
-        // ---------- Row 0 (headers) with ONE unified font size ----------
-        val headerAreaBP = rowTextArea(cellRect(0, 1), 0)
-        val headerAreaTie = rowTextArea(cellRect(0, 2), 0)
-        val headerAreaPair = rowTextArea(cellRect(0, 3), 0)
+        // ---------- Unified headers INCLUDING MIN / MAX ----------
+        val areaMin = rowTextArea(cellRect(1, 0), 1)
+        val areaMax = rowTextArea(cellRect(2, 0), 2)
+        val areaBP = rowTextArea(cellRect(0, 1), 0)
+        val areaTie = rowTextArea(cellRect(0, 2), 0)
+        val areaPair = rowTextArea(cellRect(0, 3), 0)
 
-        val s1 = fitScale(bankerPlayerLabel, headerAreaBP, labelStyle, headerMinScale)
-        val s2 = fitScale(tieLabel, headerAreaTie, labelStyle, headerMinScale)
-        val s3 = fitScale(pairLabel, headerAreaPair, labelStyle, headerMinScale)
+        val sMin = fitScale(minLabel, areaMin, labelStyle, headerMinScale)
+        val sMax = fitScale(maxLabel, areaMax, labelStyle, headerMinScale)
+        val sBP = fitScale(bankerPlayerLabel, areaBP, labelStyle, headerMinScale)
+        val sTie = fitScale(tieLabel, areaTie, labelStyle, headerMinScale)
+        val sPair = fitScale(pairLabel, areaPair, labelStyle, headerMinScale)
 
-        val unifiedScale = min(1f, min(s1, min(s2, s3)))
+        val unifiedHeaderScale = min(1f, min(sMin, min(sMax, min(sBP, min(sTie, sPair)))))
         val unifiedHeaderStyle =
-            if (labelStyle.fontSize.isSp) labelStyle.copy(fontSize = labelStyle.fontSize * unifiedScale)
+            if (labelStyle.fontSize.isSp) labelStyle.copy(fontSize = labelStyle.fontSize * unifiedHeaderScale)
             else labelStyle
 
-        drawCenteredWithStyle(bankerPlayerLabel, headerAreaBP, unifiedHeaderStyle, labelColor)
-        drawCenteredWithStyle(tieLabel, headerAreaTie, unifiedHeaderStyle, labelColor)
-        drawCenteredWithStyle(pairLabel, headerAreaPair, unifiedHeaderStyle, labelColor)
+        // Row 0 headers
+        drawCentered(bankerPlayerLabel, areaBP, unifiedHeaderStyle, labelColor)
+        drawCentered(tieLabel, areaTie, unifiedHeaderStyle, labelColor)
+        drawCentered(pairLabel, areaPair, unifiedHeaderStyle, labelColor)
 
-        // ---------- Row 1 (MIN) ----------
-        run {
-            drawLeft(minLabel, rowTextArea(cellRect(1, 0), 1), labelStyle, labelColor)
-            drawValue(minRowValues.getOrNull(0).orEmpty(), rowTextArea(cellRect(1, 1), 1))
-            drawValue(minRowValues.getOrNull(1).orEmpty(), rowTextArea(cellRect(1, 2), 1))
-            drawValue(minRowValues.getOrNull(2).orEmpty(), rowTextArea(cellRect(1, 3), 1))
+        // Left column labels (MIN/MAX) styled like headers
+        drawLeft(minLabel, areaMin, unifiedHeaderStyle, labelColor)
+        drawLeft(maxLabel, areaMax, unifiedHeaderStyle, labelColor)
+
+        // ---------- Unified values across all 6 cells ----------
+        fun valueCellArea(row: Int, col: Int): Rect = rowTextArea(cellRect(row, col), row)
+
+        val v11 = minRowValues.getOrNull(0).orEmpty()
+        val v12 = minRowValues.getOrNull(1).orEmpty()
+        val v13 = minRowValues.getOrNull(2).orEmpty()
+        val v21 = maxRowValues.getOrNull(0).orEmpty()
+        val v22 = maxRowValues.getOrNull(1).orEmpty()
+        val v23 = maxRowValues.getOrNull(2).orEmpty()
+
+        // scale считаем по bigRect внутри ячейки, иначе будет промах
+        fun bigRectForValue(cellArea: Rect): Rect {
+            val bigW = cellArea.width * valueRectWidthFraction
+            val bigLeft = cellArea.left + (cellArea.width - bigW) / 2f
+            return Rect(bigLeft, cellArea.top, bigLeft + bigW, cellArea.bottom)
         }
 
-        // ---------- Row 2 (MAX) ----------
-        run {
-            drawLeft(maxLabel, rowTextArea(cellRect(2, 0), 2), labelStyle, labelColor)
-            drawValue(maxRowValues.getOrNull(0).orEmpty(), rowTextArea(cellRect(2, 1), 2))
-            drawValue(maxRowValues.getOrNull(1).orEmpty(), rowTextArea(cellRect(2, 2), 2))
-            drawValue(maxRowValues.getOrNull(2).orEmpty(), rowTextArea(cellRect(2, 3), 2))
-        }
+        val a11 = bigRectForValue(valueCellArea(1, 1))
+        val a12 = bigRectForValue(valueCellArea(1, 2))
+        val a13 = bigRectForValue(valueCellArea(1, 3))
+        val a21 = bigRectForValue(valueCellArea(2, 1))
+        val a22 = bigRectForValue(valueCellArea(2, 2))
+        val a23 = bigRectForValue(valueCellArea(2, 3))
+
+        val vs1 = fitScale(v11, a11, valueStyle, valueMinScale)
+        val vs2 = fitScale(v12, a12, valueStyle, valueMinScale)
+        val vs3 = fitScale(v13, a13, valueStyle, valueMinScale)
+        val vs4 = fitScale(v21, a21, valueStyle, valueMinScale)
+        val vs5 = fitScale(v22, a22, valueStyle, valueMinScale)
+        val vs6 = fitScale(v23, a23, valueStyle, valueMinScale)
+
+        val unifiedValueScale = min(1f, min(vs1, min(vs2, min(vs3, min(vs4, min(vs5, vs6))))))
+        val unifiedValueStyle =
+            if (valueStyle.fontSize.isSp) valueStyle.copy(fontSize = valueStyle.fontSize * unifiedValueScale)
+            else valueStyle
+
+        // Row 1 values (MIN)
+        drawValue(v11, valueCellArea(1, 1), unifiedValueStyle)
+        drawValue(v12, valueCellArea(1, 2), unifiedValueStyle)
+        drawValue(v13, valueCellArea(1, 3), unifiedValueStyle)
+
+        // Row 2 values (MAX)
+        drawValue(v21, valueCellArea(2, 1), unifiedValueStyle)
+        drawValue(v22, valueCellArea(2, 2), unifiedValueStyle)
+        drawValue(v23, valueCellArea(2, 3), unifiedValueStyle)
     }
 }
