@@ -6,6 +6,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
 import com.zorindisplays.baccarat.R
+import com.zorindisplays.baccarat.model.ColorScheme
 
 val AppFontFamily = FontFamily(
     Font(R.font.montserrat_bold),
@@ -75,3 +76,8 @@ fun themeIvory(): BaccaratThemeTokens = BaccaratThemeTokens(
         beadRoadItem    = BaseTextStyle.copy(fontSize = 30.sp),
     )
 )
+
+fun tokensForScheme(scheme: ColorScheme): BaccaratThemeTokens = when (scheme) {
+    ColorScheme.CLASSIC -> classicTheme()
+    ColorScheme.IVORY -> themeIvory()
+}

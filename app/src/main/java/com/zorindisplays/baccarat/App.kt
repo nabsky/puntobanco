@@ -11,20 +11,21 @@ import com.zorindisplays.baccarat.model.Settings
 import com.zorindisplays.baccarat.ui.screens.MainScreen
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import com.zorindisplays.baccarat.ui.theme.BaccaratThemeProvider
-import com.zorindisplays.baccarat.ui.theme.classicTheme
+import com.zorindisplays.baccarat.ui.theme.tokensForScheme
 
 @Composable
 fun App() {
-    val tokens = classicTheme()
-
     val context = LocalContext.current
     val storage = remember { HistoryStorageImpl(context) }
 
-    // грузим один раз, дефолт если нет сохранённых
     var settings by remember { mutableStateOf(Settings()) }
 
     LaunchedEffect(Unit) {
         settings = storage.loadSettings() ?: Settings()
+    }
+
+    val tokens = remember(settings.colorScheme) {
+        tokensForScheme(settings.colorScheme)
     }
 
     BaccaratThemeProvider(tokens) {
