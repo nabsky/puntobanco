@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -25,13 +24,12 @@ enum class BeadResult { BANKER, PLAYER, TIE }
 fun BeadRoadItem(
     modifier: Modifier = Modifier,
 
+    // “дизайн-значения” (в px под base cellSize)
     cellSize: Float = 73f,
     resultRadius: Float = 34f,
     pairRadius: Float = 10f,
     pairStrokeWidth: Float = 5f,
-
     centerTextYOffset: Float = 2f,
-
     inset: Float = 1f,
 
     result: BeadResult,
@@ -43,7 +41,6 @@ fun BeadRoadItem(
     showNatural: Boolean = true,
     showScore: Boolean = false,
 
-    // ✅ NEW: китайские символы для Baccarat (庄/闲/和)
     useChineseSymbols: Boolean = false,
 
     bankerColor: Color = BaccaratTheme.colors.bankerColor,
@@ -54,30 +51,39 @@ fun BeadRoadItem(
     pairStrokeColor: Color = BaccaratTheme.colors.roadBackground,
     cellBackgroundColor: Color = BaccaratTheme.colors.roadBackground,
 
-    centerTextStyle: TextStyle = BaccaratTheme.typography.beadRoadItem.copy(textAlign = TextAlign.Center)
+    centerTextStyle: TextStyle = BaccaratTheme.typography.beadRoadItem.copy(textAlign = TextAlign.Center),
 ) {
     val tm = rememberTextMeasurer()
     val str = LocalStrings.current
 
     Canvas(modifier = modifier) {
 
+        // фактический квадрат, в который рисуем (по меньшей стороне)
+        val actual = min(size.width, size.height).coerceAtLeast(1f)
+
+        // scale относительно “дизайн” cellSize
+        val scale = (actual / cellSize).coerceAtLeast(0f)
+
+        fun S(px: Float) = px * scale
+
+        val insetPx = S(inset)
+
         clipRect(
-            left = inset,
-            top = inset,
-            right = size.width - inset,
-            bottom = size.height - inset
+            left = insetPx,
+            top = insetPx,
+            right = actual - insetPx,
+            bottom = actual - insetPx
         ) {
+            val cellCenter = Offset(actual / 2f, actual / 2f)
 
-            val s = min(cellSize, min(size.width, size.height))
-            val cellCenter = Offset(s / 2f, s / 2f)
-
+            // фон, если надо дебажить
             /*
-        drawRect(
-            color = cellBackgroundColor,
-            topLeft = Offset.Zero,
-            size = Size(s, s)
-        )
-        */
+            drawRect(
+                color = cellBackgroundColor,
+                topLeft = Offset.Zero,
+                size = Size(actual, actual)
+            )
+            */
 
             val fill = when (result) {
                 BeadResult.BANKER -> bankerColor
@@ -87,32 +93,35 @@ fun BeadRoadItem(
 
             drawCircle(
                 color = fill,
-                radius = resultRadius,
+                radius = S(resultRadius),
                 center = cellCenter
             )
 
-            val inset = pairStrokeWidth / 2f
-            val cornerCenter = pairRadius + inset
+            val pairStroke = S(pairStrokeWidth)
+            val pairR = S(pairRadius)
+
+            val cornerInset = pairStroke / 2f
+            val cornerCenter = pairR + cornerInset
 
             if (showPairs && isBankerPair) {
                 val p = Offset(cornerCenter, cornerCenter)
-                drawCircle(color = bankerColor, radius = pairRadius, center = p)
+                drawCircle(color = bankerColor, radius = pairR, center = p)
                 drawCircle(
                     color = pairStrokeColor,
-                    radius = pairRadius,
+                    radius = pairR,
                     center = p,
-                    style = Stroke(width = pairStrokeWidth)
+                    style = Stroke(width = pairStroke)
                 )
             }
 
             if (showPairs && isPlayerPair) {
-                val p = Offset(s - cornerCenter, s - cornerCenter)
-                drawCircle(color = playerColor, radius = pairRadius, center = p)
+                val p = Offset(actual - cornerCenter, actual - cornerCenter)
+                drawCircle(color = playerColor, radius = pairR, center = p)
                 drawCircle(
                     color = pairStrokeColor,
-                    radius = pairRadius,
+                    radius = pairR,
                     center = p,
-                    style = Stroke(width = pairStrokeWidth)
+                    style = Stroke(width = pairStroke)
                 )
             }
 
@@ -123,11 +132,23 @@ fun BeadRoadItem(
             } else {
                 symbol
             }
+
             val textColor = if (showNatural && isNatural) naturalColor else Color.White
+
+            // ✅ масштабируем и шрифт тоже (если sp)
+            val scaledTextStyle =
+                if (centerTextStyle.fontSize.isSp) {
+                    centerTextStyle.copy(
+                        color = textColor,
+                        fontSize = centerTextStyle.fontSize * scale
+                    )
+                } else {
+                    centerTextStyle.copy(color = textColor)
+                }
 
             val layout = tm.measure(
                 text = centerText,
-                style = centerTextStyle.copy(color = textColor)
+                style = scaledTextStyle
             )
 
             val x = cellCenter.x - layout.size.width / 2f
@@ -136,7 +157,7 @@ fun BeadRoadItem(
             val descent = layout.size.height - layout.firstBaseline
             val baselineY = cellCenter.y + (ascent - descent) / 2f
 
-            val y = baselineY - layout.firstBaseline + centerTextYOffset
+            val y = baselineY - layout.firstBaseline + S(centerTextYOffset)
 
             drawText(layout, topLeft = Offset(x, y))
         }

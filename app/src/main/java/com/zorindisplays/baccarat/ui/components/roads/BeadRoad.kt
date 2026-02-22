@@ -144,7 +144,6 @@ fun BeadRoad(
                 modifier = Modifier
                     .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
                     .size(pxToDp(cellSize)),
-                cellSize = cellSize,
                 result = beadResult,
                 isBankerPair = r.pair.banker,
                 isPlayerPair = r.pair.player,
