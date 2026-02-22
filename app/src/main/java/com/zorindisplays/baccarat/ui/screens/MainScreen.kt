@@ -717,7 +717,7 @@ fun MainScreen(settings: Settings) {
                 showGrid = settings.showGrid,
                 // ✅ FIX: прячем только после shoeHistory.addResult(commit)
                 hideLastVisible = beadHideLastVisible,
-                useChineseSymbols = true
+                useChineseSymbols = settings.useChineseSymbols,
             )
 
             BigEyeBoyRoad(
@@ -768,7 +768,7 @@ fun MainScreen(settings: Settings) {
                 bankerScore = wins.first,
                 tieScore = wins.second,
                 playerScore = wins.third,
-                useChineseSymbols = true
+                useChineseSymbols = settings.useChineseSymbols,
             )
 
             PairSection(
@@ -779,7 +779,7 @@ fun MainScreen(settings: Settings) {
 
             PredictionSection(
                 results = shoeHistory.results,
-                useChineseSymbols = true
+                useChineseSymbols = settings.useChineseSymbols,
             )
 
             if(settings.showDisclaimer) {
@@ -816,7 +816,7 @@ fun MainScreen(settings: Settings) {
                     isBankerPair = lastPreview.pair.banker,
                     isPlayerPair = lastPreview.pair.player,
                     isNatural = lastPreview.natural,
-                    useChineseSymbols = true,
+                    useChineseSymbols = settings.useChineseSymbols,
                     resultScore = when (lastPreview.winner!!) {
                         Winner.BANKER -> lastPreview.bankerScore
                         Winner.PLAYER -> lastPreview.playerScore
@@ -855,7 +855,7 @@ fun MainScreen(settings: Settings) {
                     isBankerPair = flyPreview!!.pair.banker,
                     isPlayerPair = flyPreview!!.pair.player,
                     isNatural = flyPreview!!.natural,
-                    useChineseSymbols = true,
+                    useChineseSymbols = settings.useChineseSymbols,
                     resultScore = when (flyPreview!!.winner!!) {
                         Winner.BANKER -> flyPreview!!.bankerScore
                         Winner.PLAYER -> flyPreview!!.playerScore
