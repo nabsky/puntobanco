@@ -747,14 +747,14 @@ fun MainScreen(settings: Settings) {
 
             MinMaxSection(
                 minRowValues = listOf(
-                    formatMoneyInt(settings.minBankerPlayerBet, settings.currency, settings.currencyPosition, settings.thousandSeparator.first()),
-                    formatMoneyInt(settings.minTieBet,          settings.currency, settings.currencyPosition, settings.thousandSeparator.first()),
-                    formatMoneyInt(settings.minPairBet,         settings.currency, settings.currencyPosition, settings.thousandSeparator.first()),
+                    formatMoneyInt(settings.minBankerPlayerBet, settings.currency, settings.currencyPosition, settings.thousandSeparator),
+                    formatMoneyInt(settings.minTieBet,          settings.currency, settings.currencyPosition, settings.thousandSeparator),
+                    formatMoneyInt(settings.minPairBet,         settings.currency, settings.currencyPosition, settings.thousandSeparator),
                 ),
                 maxRowValues = listOf(
-                    formatMoneyInt(settings.maxBankerPlayerBet, settings.currency, settings.currencyPosition, settings.thousandSeparator.first()),
-                    formatMoneyInt(settings.maxTieBet,          settings.currency, settings.currencyPosition, settings.thousandSeparator.first()),
-                    formatMoneyInt(settings.maxPairBet,         settings.currency, settings.currencyPosition, settings.thousandSeparator.first()),
+                    formatMoneyInt(settings.maxBankerPlayerBet, settings.currency, settings.currencyPosition, settings.thousandSeparator),
+                    formatMoneyInt(settings.maxTieBet,          settings.currency, settings.currencyPosition, settings.thousandSeparator),
+                    formatMoneyInt(settings.maxPairBet,         settings.currency, settings.currencyPosition, settings.thousandSeparator),
                 )
             )
 
