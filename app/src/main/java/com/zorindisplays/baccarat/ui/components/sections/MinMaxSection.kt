@@ -15,6 +15,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import com.zorindisplays.baccarat.ui.i18n.LocalStrings
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import kotlin.math.max
+import kotlin.math.min
 
 @OptIn(ExperimentalTextApi::class)
 @Composable
@@ -35,10 +36,14 @@ fun MinMaxSection(
     tieLabel: String = LocalStrings.current.tie,
     pairLabel: String = LocalStrings.current.pair,
 
+    // Значения (уже отформатированы с валютой и разделителями)
     minRowValues: List<String> = listOf("10€", "10€", "10€"),
     maxRowValues: List<String> = listOf("5000€", "1000€", "500€"),
 
     valueRectWidthFraction: Float = 0.72f,
+
+    // ✅ минимальный масштаб для auto-fit заголовков (строка 0)
+    headerMinScale: Float = 0.72f,
 
     // Стили
     labelStyle: TextStyle = BaccaratTheme.typography.minMaxLabel,
@@ -88,7 +93,15 @@ fun MinMaxSection(
                 else -> rect
             }
 
-        fun drawCentered(text: String, area: Rect, style: TextStyle, color: Color) {
+        fun drawLeft(text: String, area: Rect, style: TextStyle, color: Color) {
+            if (text.isEmpty()) return
+            val layout = tm.measure(text = text, style = style)
+            val x = area.left
+            val y = area.top + (area.height - layout.size.height) / 2f
+            drawText(layout, topLeft = Offset(x, y), color = color)
+        }
+
+        fun drawCenteredWithStyle(text: String, area: Rect, style: TextStyle, color: Color) {
             if (text.isEmpty()) return
             val layout = tm.measure(text = text, style = style)
             val x = area.left + (area.width - layout.size.width) / 2f
@@ -96,12 +109,41 @@ fun MinMaxSection(
             drawText(layout, topLeft = Offset(x, y), color = color)
         }
 
-        fun drawLeft(text: String, area: Rect, style: TextStyle, color: Color) {
-            if (text.isEmpty()) return
-            val layout = tm.measure(text = text, style = style)
-            val x = area.left
-            val y = area.top + (area.height - layout.size.height) / 2f
-            drawText(layout, topLeft = Offset(x, y), color = color)
+        /**
+         * ✅ Подбираем scale, чтобы text влезал в area (по width/height), бинарным поиском.
+         */
+        fun fitScale(text: String, area: Rect, baseStyle: TextStyle, minScale: Float): Float {
+            if (text.isEmpty()) return 1f
+
+            val baseSize = baseStyle.fontSize
+            if (!baseSize.isSp) return 1f
+
+            val maxW = area.width
+            val maxH = area.height
+
+            fun measure(scale: Float) =
+                tm.measure(text = text, style = baseStyle.copy(fontSize = baseSize * scale))
+
+            // уже влезает
+            val baseLayout = measure(1f)
+            if (baseLayout.size.width <= maxW && baseLayout.size.height <= maxH) return 1f
+
+            var lo = minScale.coerceIn(0.1f, 1f)
+            var hi = 1f
+            var best = lo
+
+            repeat(12) {
+                val mid = (lo + hi) / 2f
+                val l = measure(mid)
+                val ok = l.size.width <= maxW && l.size.height <= maxH
+                if (ok) {
+                    best = mid
+                    lo = mid
+                } else {
+                    hi = mid
+                }
+            }
+            return best
         }
 
         /**
@@ -123,14 +165,25 @@ fun MinMaxSection(
             drawText(layout, topLeft = Offset(x, y), color = valueColor)
         }
 
-        // Row 0
-        run {
-            drawCentered(bankerPlayerLabel, rowTextArea(cellRect(0, 1), 0), labelStyle, labelColor)
-            drawCentered(tieLabel,          rowTextArea(cellRect(0, 2), 0), labelStyle, labelColor)
-            drawCentered(pairLabel,         rowTextArea(cellRect(0, 3), 0), labelStyle, labelColor)
-        }
+        // ---------- Row 0 (headers) with ONE unified font size ----------
+        val headerAreaBP = rowTextArea(cellRect(0, 1), 0)
+        val headerAreaTie = rowTextArea(cellRect(0, 2), 0)
+        val headerAreaPair = rowTextArea(cellRect(0, 3), 0)
 
-        // Row 1 (MIN)
+        val s1 = fitScale(bankerPlayerLabel, headerAreaBP, labelStyle, headerMinScale)
+        val s2 = fitScale(tieLabel, headerAreaTie, labelStyle, headerMinScale)
+        val s3 = fitScale(pairLabel, headerAreaPair, labelStyle, headerMinScale)
+
+        val unifiedScale = min(1f, min(s1, min(s2, s3)))
+        val unifiedHeaderStyle =
+            if (labelStyle.fontSize.isSp) labelStyle.copy(fontSize = labelStyle.fontSize * unifiedScale)
+            else labelStyle
+
+        drawCenteredWithStyle(bankerPlayerLabel, headerAreaBP, unifiedHeaderStyle, labelColor)
+        drawCenteredWithStyle(tieLabel, headerAreaTie, unifiedHeaderStyle, labelColor)
+        drawCenteredWithStyle(pairLabel, headerAreaPair, unifiedHeaderStyle, labelColor)
+
+        // ---------- Row 1 (MIN) ----------
         run {
             drawLeft(minLabel, rowTextArea(cellRect(1, 0), 1), labelStyle, labelColor)
             drawValue(minRowValues.getOrNull(0).orEmpty(), rowTextArea(cellRect(1, 1), 1))
@@ -138,7 +191,7 @@ fun MinMaxSection(
             drawValue(minRowValues.getOrNull(2).orEmpty(), rowTextArea(cellRect(1, 3), 1))
         }
 
-        // Row 2 (MAX)
+        // ---------- Row 2 (MAX) ----------
         run {
             drawLeft(maxLabel, rowTextArea(cellRect(2, 0), 2), labelStyle, labelColor)
             drawValue(maxRowValues.getOrNull(0).orEmpty(), rowTextArea(cellRect(2, 1), 2))

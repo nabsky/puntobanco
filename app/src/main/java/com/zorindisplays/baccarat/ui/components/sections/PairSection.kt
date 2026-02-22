@@ -6,20 +6,26 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.geometry.Offset
 import com.zorindisplays.baccarat.ui.i18n.LocalStrings
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 private enum class PairBadgeType { BANKER, NATURAL, PLAYER }
 
+@OptIn(ExperimentalTextApi::class)
 @Composable
 fun PairSection(
     startX: Float = 1190f,
@@ -31,7 +37,7 @@ fun PairSection(
     naturalCount: Int = 0,
     playerPairCount: Int = 0,
 
-    // ✅ NEW
+    // ✅ NATURAL — только если включено
     showNatural: Boolean = true,
 
     // “виртуальная высота иконки” для совпадения уровней с ResultSection
@@ -43,6 +49,9 @@ fun PairSection(
 
     // padding для центра/права (левому сделаем 0)
     columnInnerPaddingPx: Float = 8f,
+
+    // ✅ NEW: минимальный scale заголовков (если не влезают)
+    titleMinScale: Float = 0.72f,
 
     // цвета текста
     titleColor: Color = BaccaratTheme.colors.textSecondaryColor,
@@ -68,8 +77,74 @@ fun PairSection(
     badgeStrokeColor: Color = BaccaratTheme.colors.screenBackground
 ) {
     val s = LocalStrings.current
+    val tm = rememberTextMeasurer()
+
     val density = LocalDensity.current
     fun pxToDp(px: Float): Dp = with(density) { px.toDp() }
+
+    val bankerTitle = s.bankerPair
+    val naturalTitle = s.natural
+    val playerTitle = s.playerPair
+
+    val baseTitleStyle = BaccaratTheme.typography.resultTitle.copy(color = titleColor)
+
+    fun fitScaleForWidth(
+        text: String,
+        maxWidthPx: Float,
+        style: TextStyle,
+        minScale: Float
+    ): Float {
+        if (text.isEmpty()) return 1f
+        val baseSize = style.fontSize
+        if (!baseSize.isSp) return 1f
+
+        fun measure(scale: Float) =
+            tm.measure(text = text, style = style.copy(fontSize = baseSize * scale))
+
+        // уже влезает
+        val base = measure(1f)
+        if (base.size.width <= maxWidthPx) return 1f
+
+        // бинарный поиск
+        var lo = minScale.coerceIn(0.1f, 1f)
+        var hi = 1f
+        var best = lo
+        repeat(12) {
+            val mid = (lo + hi) / 2f
+            val l = measure(mid)
+            val ok = l.size.width <= maxWidthPx
+            if (ok) {
+                best = mid
+                lo = mid
+            } else {
+                hi = mid
+            }
+        }
+        return best
+    }
+
+    // ✅ считаем единый scale для ВСЕХ заголовков (как в MinMax)
+    val columns = if (showNatural) 3 else 2
+    val slotW = width / columns.toFloat()
+
+    fun titleMaxWidthForSlot(horizontalPaddingPx: Float): Float {
+        // RowScope.PairSlot делает padding(horizontal = ...)
+        // значит внутри остаётся ширина slotW - 2*padding
+        return (slotW - 2f * horizontalPaddingPx).coerceAtLeast(0f)
+    }
+
+    val bankerMaxW = titleMaxWidthForSlot(horizontalPaddingPx = 0f)
+    val playerMaxW = titleMaxWidthForSlot(horizontalPaddingPx = columnInnerPaddingPx)
+    val naturalMaxW = titleMaxWidthForSlot(horizontalPaddingPx = columnInnerPaddingPx)
+
+    val s1 = fitScaleForWidth(bankerTitle, bankerMaxW, baseTitleStyle, titleMinScale)
+    val s3 = fitScaleForWidth(playerTitle, playerMaxW, baseTitleStyle, titleMinScale)
+    val s2 = if (showNatural) fitScaleForWidth(naturalTitle, naturalMaxW, baseTitleStyle, titleMinScale) else 1f
+
+    val unifiedScale = min(1f, min(s1, min(s2, s3))).coerceIn(titleMinScale, 1f)
+    val unifiedTitleStyle =
+        if (baseTitleStyle.fontSize.isSp) baseTitleStyle.copy(fontSize = baseTitleStyle.fontSize * unifiedScale)
+        else baseTitleStyle
 
     Box(
         modifier = Modifier
@@ -82,7 +157,8 @@ fun PairSection(
         ) {
 
             PairSlot(
-                title = s.bankerPair,
+                title = bankerTitle,
+                titleStyle = unifiedTitleStyle,
                 value = bankerPairCount.toString(),
                 alignment = Alignment.CenterStart,
                 horizontalPaddingPx = 0f,
@@ -104,10 +180,10 @@ fun PairSection(
                 badgeStrokeColor = badgeStrokeColor
             )
 
-            // ✅ NATURAL — только если включено
             if (showNatural) {
                 PairSlot(
-                    title = s.natural,
+                    title = naturalTitle,
+                    titleStyle = unifiedTitleStyle,
                     value = naturalCount.toString(),
                     alignment = Alignment.Center,
                     horizontalPaddingPx = columnInnerPaddingPx,
@@ -131,10 +207,10 @@ fun PairSection(
             }
 
             PairSlot(
-                title = s.playerPair,
+                title = playerTitle,
+                titleStyle = unifiedTitleStyle,
                 value = playerPairCount.toString(),
                 alignment = Alignment.CenterEnd,
-                // ✅ если NATURAL скрыт — паддинг справа оставляем, как было (можно и 0f, если хочешь плотнее)
                 horizontalPaddingPx = columnInnerPaddingPx,
                 anchorHeightPx = anchorHeightPx,
                 titleYOffsetPx = titleYOffsetPx,
@@ -160,6 +236,7 @@ fun PairSection(
 @Composable
 private fun RowScope.PairSlot(
     title: String,
+    titleStyle: TextStyle,
     value: String,
     alignment: Alignment,
     horizontalPaddingPx: Float,
@@ -194,6 +271,7 @@ private fun RowScope.PairSlot(
             modifier = Modifier.height(pxToDp(anchorHeightPx)),
             topText = title,
             bottomText = value,
+            titleStyle = titleStyle, // ✅ unified
             titleYOffsetPx = titleYOffsetPx,
             valueYOffsetPx = valueYOffsetPx,
             titleColor = titleColor,
@@ -218,6 +296,7 @@ private fun PinnedTopBottomText(
     modifier: Modifier,
     topText: String,
     bottomText: String,
+    titleStyle: TextStyle,
     titleYOffsetPx: Float,
     valueYOffsetPx: Float,
     titleColor: Color,
@@ -234,13 +313,16 @@ private fun PinnedTopBottomText(
     naturalColor: Color,
     badgeStrokeColor: Color
 ) {
-    val titleStyle = BaccaratTheme.typography.resultTitle.copy(color = titleColor)
     val valueStyle = BaccaratTheme.typography.resultValue.copy(color = valueColor)
 
     Layout(
         modifier = modifier,
         content = {
-            BasicText(text = topText, style = titleStyle)
+            BasicText(
+                text = topText,
+                style = titleStyle.copy(lineBreak = LineBreak.Paragraph),
+                softWrap = false
+            )
 
             // bottom (ring + badge + value)
             Layout(
@@ -257,7 +339,11 @@ private fun PinnedTopBottomText(
                         naturalColor = naturalColor,
                         badgeStrokeColor = badgeStrokeColor
                     )
-                    BasicText(text = bottomText, style = valueStyle)
+                    BasicText(
+                        text = bottomText,
+                        style = valueStyle.copy(lineBreak = LineBreak.Paragraph),
+                        softWrap = false
+                    )
                 }
             ) { measurables, constraints ->
                 val icon = measurables[0].measure(constraints)
@@ -318,7 +404,7 @@ private fun RingWithBadgeIcon(
     val d = ringRadiusPx
 
     // чтобы ничего не обрезалось, холст должен учитывать вылет бейджа
-    val extent = max(ringOuter, d + badgeOuter) // максимальная "полурадиусная" граница
+    val extent = max(ringOuter, d + badgeOuter)
     val sizeDp = pxToDp(extent * 2f)
 
     Canvas(modifier = Modifier.size(sizeDp)) {
@@ -332,13 +418,13 @@ private fun RingWithBadgeIcon(
             style = Stroke(width = ringStrokeWidthPx)
         )
 
-        // правильный сдвиг по диагонали: dx=dy=d/√2
+        // dx=dy=d/√2
         val diag = (d / 1.41421356f)
 
         val badgeCenter = when (badgeType) {
-            PairBadgeType.BANKER -> Offset(c.x - diag, c.y - diag)          // верх-лево на окружности
-            PairBadgeType.PLAYER -> Offset(c.x + diag, c.y + diag)          // низ-право на окружности
-            PairBadgeType.NATURAL -> c                                      // центр
+            PairBadgeType.BANKER -> Offset(c.x - diag, c.y - diag)
+            PairBadgeType.PLAYER -> Offset(c.x + diag, c.y + diag)
+            PairBadgeType.NATURAL -> c
         }
 
         val badgeFill = when (badgeType) {
@@ -347,13 +433,7 @@ private fun RingWithBadgeIcon(
             PairBadgeType.NATURAL -> naturalColor
         }
 
-        // заливка
-        drawCircle(
-            color = badgeFill,
-            radius = badgeRadiusPx,
-            center = badgeCenter
-        )
-        // обводка = фон экрана
+        drawCircle(color = badgeFill, radius = badgeRadiusPx, center = badgeCenter)
         drawCircle(
             color = badgeStrokeColor,
             radius = badgeRadiusPx,

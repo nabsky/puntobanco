@@ -124,7 +124,7 @@ data class Settings(
     val currencyPosition: CurrencyPosition = CurrencyPosition.AFTER, // BEFORE, AFTER or TITLE
     val thousandSeparator: Char = '\u200A', // e.g. "," or " " or "."
 
-    val language: Language = Language.ES,
+    val language: Language = Language.EN,
     val useChineseSymbols: Boolean = false, // показывать ли китайские символы для результатов (天, 地, 和)
     val colorScheme: ColorScheme = ColorScheme.CLASSIC, // CLASSIC, IVORY, etc.
     val layout: LayoutType = LayoutType.CLASSIC, // CLASSIC, MODERN
