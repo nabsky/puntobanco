@@ -11,6 +11,7 @@ import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import com.zorindisplays.baccarat.ui.i18n.LocalStrings
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 
 @OptIn(ExperimentalTextApi::class)
@@ -23,9 +24,9 @@ fun TableShoeHandSection(
 
     topBottomRowInset: Float = 6f,
 
-    tableLabel: String = "TABLE",
-    shoeLabel: String = "SHOE",
-    handLabel: String = "HAND",
+    tableLabel: String = LocalStrings.current.table,
+    shoeLabel: String = LocalStrings.current.shoe,
+    handLabel: String = LocalStrings.current.hand,
 
     tableValue: String = "1",
     shoeValue: String = "0",

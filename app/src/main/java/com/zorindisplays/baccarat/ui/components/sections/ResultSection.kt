@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import com.zorindisplays.baccarat.ui.components.roads.BeadResult
 import com.zorindisplays.baccarat.ui.components.roads.BeadRoadItem
+import com.zorindisplays.baccarat.ui.i18n.LocalStrings
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import kotlin.Boolean
 import kotlin.math.max
@@ -40,6 +41,10 @@ fun ResultSection(
     titleColor: Color = BaccaratTheme.colors.textSecondaryColor,
     valueColor: Color = BaccaratTheme.colors.textPrimaryColor,
 
+    bankerTitle: String = LocalStrings.current.banker,
+    playerTitle: String = LocalStrings.current.player,
+    tieTitle: String = LocalStrings.current.tie,
+
     useChineseSymbols: Boolean = false
 ) {
     val density = LocalDensity.current
@@ -55,7 +60,7 @@ fun ResultSection(
             verticalAlignment = Alignment.CenterVertically
         ) {
             ResultSlot(
-                title = "BANKER",
+                title = bankerTitle,
                 score = bankerScore,
                 result = BeadResult.BANKER,
                 beadSizePx = beadCellSizePx,
@@ -68,7 +73,7 @@ fun ResultSection(
             )
 
             ResultSlot(
-                title = "TIE",
+                title = tieTitle,
                 score = tieScore,
                 result = BeadResult.TIE,
                 beadSizePx = beadCellSizePx,
@@ -81,7 +86,7 @@ fun ResultSection(
             )
 
             ResultSlot(
-                title = "PLAYER",
+                title = playerTitle,
                 score = playerScore,
                 result = BeadResult.PLAYER,
                 beadSizePx = beadCellSizePx,

@@ -65,6 +65,7 @@ import com.zorindisplays.baccarat.ui.components.sections.PredictionSection
 import com.zorindisplays.baccarat.ui.components.sections.ResultSection
 import com.zorindisplays.baccarat.ui.components.sections.TableShoeHandSection
 import com.zorindisplays.baccarat.ui.format.formatMoneyInt
+import com.zorindisplays.baccarat.ui.i18n.LocalStrings
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
@@ -130,6 +131,8 @@ private fun beadTargetForNewResult(
 
 @Composable
 fun MainScreen(settings: Settings) {
+    val s = LocalStrings.current
+
     var inputResult by remember { mutableStateOf(InputGameResult()) }
     var shoeHistory by remember { mutableStateOf(ShoeHistory(shoeNumber = 1, tableNumber = settings.tableNumber)) }
     var overlayMode by remember { mutableStateOf(OverlayMode.NONE) }
@@ -773,6 +776,9 @@ fun MainScreen(settings: Settings) {
             )
 
             TableShoeHandSection(
+                tableLabel = s.table,
+                shoeLabel = s.shoe,
+                handLabel = s.hand,
                 tableValue = settings.tableNumber.toString(),
                 shoeValue = uiShoeNumber.toString(),
                 handValue = uiHandNumber.toString()
@@ -783,6 +789,9 @@ fun MainScreen(settings: Settings) {
                 tieScore = wins.second,
                 playerScore = wins.third,
                 useChineseSymbols = settings.useChineseSymbols,
+                bankerTitle = s.banker,
+                playerTitle = s.player,
+                tieTitle = s.tie
             )
 
             PairSection(
@@ -798,7 +807,7 @@ fun MainScreen(settings: Settings) {
             )
 
             if(settings.showDisclaimer) {
-                DisclaimerSection()
+                DisclaimerSection(text = s.disclaimerMalfunctionsVoidAllResults)
             }
 
             if(settings.showTableDifferential) {
@@ -808,7 +817,8 @@ fun MainScreen(settings: Settings) {
                         settings.currency,
                         settings.currencyPosition,
                         settings.thousandSeparator
-                    )
+                    ),
+                    label = s.maximumTableDifferentialLabel
                 )
             }
 
@@ -896,17 +906,17 @@ fun MainScreen(settings: Settings) {
         // overlay
         if (overlayActive) {
             val title = when (overlayMode) {
-                OverlayMode.RESET -> "RESET"
-                OverlayMode.NEW_SHOE -> "NEW SHOE"
-                OverlayMode.UNDO -> "UNDO"
-                OverlayMode.DEMO -> "DEMO MODE"
+                OverlayMode.RESET -> s.reset
+                OverlayMode.NEW_SHOE -> s.newShoe
+                OverlayMode.UNDO -> s.undo
+                OverlayMode.DEMO -> s.demoMode
                 OverlayMode.NONE -> ""
             }
             val subtitle = when (overlayMode) {
-                OverlayMode.RESET -> "PRESS ENTER TO CONFIRM RESET OR ANY OTHER KEY TO CANCEL"
-                OverlayMode.NEW_SHOE -> "PRESS ENTER TO CONFIRM NEW SHOE OR ANY OTHER KEY TO CANCEL"
-                OverlayMode.UNDO -> "PRESS ENTER TO CONFIRM UNDO OR ANY OTHER KEY TO CANCEL"
-                OverlayMode.DEMO -> "PRESS ENTER TO START DEMO OR ANY OTHER KEY TO CANCEL"
+                OverlayMode.RESET -> s.pressEnterConfirmReset
+                OverlayMode.NEW_SHOE -> s.pressEnterConfirmNewShoe
+                OverlayMode.UNDO -> s.pressEnterConfirmUndo
+                OverlayMode.DEMO -> s.pressEnterStartDemo
                 OverlayMode.NONE -> ""
             }
 

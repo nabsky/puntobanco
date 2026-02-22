@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.graphics.Color
+import com.zorindisplays.baccarat.ui.i18n.LocalStrings
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import kotlin.math.roundToInt
 
@@ -20,7 +21,7 @@ fun DisclaimerSection(
     startY: Float = 1000f,
     width: Float = 876f,
     height: Float = 68f,
-    text: String = "MALFUNCTIONS OR OPERATOR ERRORS VOID ALL RESULTS",
+    text: String = LocalStrings.current.disclaimerMalfunctionsVoidAllResults,
     color: Color = BaccaratTheme.colors.textSecondaryColor
 ) {
     val density = LocalDensity.current

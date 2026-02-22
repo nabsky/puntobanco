@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.geometry.Offset
+import com.zorindisplays.baccarat.ui.i18n.LocalStrings
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -66,6 +67,7 @@ fun PairSection(
     // stroke кружка = фон экрана
     badgeStrokeColor: Color = BaccaratTheme.colors.screenBackground
 ) {
+    val s = LocalStrings.current
     val density = LocalDensity.current
     fun pxToDp(px: Float): Dp = with(density) { px.toDp() }
 
@@ -80,7 +82,7 @@ fun PairSection(
         ) {
 
             PairSlot(
-                title = "BANKER PAIR",
+                title = s.bankerPair,
                 value = bankerPairCount.toString(),
                 alignment = Alignment.CenterStart,
                 horizontalPaddingPx = 0f,
@@ -105,7 +107,7 @@ fun PairSection(
             // ✅ NATURAL — только если включено
             if (showNatural) {
                 PairSlot(
-                    title = "NATURAL",
+                    title = s.natural,
                     value = naturalCount.toString(),
                     alignment = Alignment.Center,
                     horizontalPaddingPx = columnInnerPaddingPx,
@@ -129,7 +131,7 @@ fun PairSection(
             }
 
             PairSlot(
-                title = "PLAYER PAIR",
+                title = s.playerPair,
                 value = playerPairCount.toString(),
                 alignment = Alignment.CenterEnd,
                 // ✅ если NATURAL скрыт — паддинг справа оставляем, как было (можно и 0f, если хочешь плотнее)

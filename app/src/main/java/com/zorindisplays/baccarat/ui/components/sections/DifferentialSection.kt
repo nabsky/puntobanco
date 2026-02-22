@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.graphics.Color
+import com.zorindisplays.baccarat.ui.i18n.LocalStrings
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import kotlin.math.roundToInt
 
@@ -25,6 +26,7 @@ fun DifferentialSection(
     height: Float = 68f,
 
     amountText: String = "100000€",
+    label: String = LocalStrings.current.maximumTableDifferentialLabel,
     color: Color = BaccaratTheme.colors.textSecondaryColor
 ) {
     val density = LocalDensity.current
@@ -39,7 +41,7 @@ fun DifferentialSection(
         Row(verticalAlignment = Alignment.CenterVertically) {
 
             BasicText(
-                text = "MAXIMUM TABLE DIFFERENTIAL:",
+                text = label,
                 style = BaccaratTheme.typography.resultTitle.copy(
                     color = color,
                     fontSize = BaccaratTheme.typography.resultTitle.fontSize * 0.8f

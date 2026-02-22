@@ -12,6 +12,7 @@ import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import com.zorindisplays.baccarat.ui.i18n.LocalStrings
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import kotlin.math.max
 
@@ -28,11 +29,11 @@ fun MinMaxSection(
     topBottomRowInset: Float = 6f,
 
     // Заголовки
-    minLabel: String = "MIN",
-    maxLabel: String = "MAX",
-    bankerPlayerLabel: String = "BANKER / PLAYER",
-    tieLabel: String = "TIE",
-    pairLabel: String = "PAIR",
+    minLabel: String = LocalStrings.current.min,
+    maxLabel: String = LocalStrings.current.max,
+    bankerPlayerLabel: String = LocalStrings.current.bankerPlayer,
+    tieLabel: String = LocalStrings.current.tie,
+    pairLabel: String = LocalStrings.current.pair,
 
     minRowValues: List<String> = listOf("10€", "10€", "10€"),
     maxRowValues: List<String> = listOf("5000€", "1000€", "500€"),

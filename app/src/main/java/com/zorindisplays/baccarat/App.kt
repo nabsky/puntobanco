@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.zorindisplays.baccarat.model.HistoryStorageImpl
 import com.zorindisplays.baccarat.model.Settings
+import com.zorindisplays.baccarat.ui.i18n.LocalStrings
+import com.zorindisplays.baccarat.ui.i18n.stringsFor
 import com.zorindisplays.baccarat.ui.screens.MainScreen
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import com.zorindisplays.baccarat.ui.theme.BaccaratThemeProvider
@@ -28,13 +30,19 @@ fun App() {
         tokensForScheme(settings.colorScheme)
     }
 
+    val strings = remember(settings.language) {
+        stringsFor(settings.language)
+    }
+
     BaccaratThemeProvider(tokens) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(BaccaratTheme.colors.screenBackground)
-        ) {
-            MainScreen(settings = settings)
+        CompositionLocalProvider(LocalStrings provides strings) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(BaccaratTheme.colors.screenBackground)
+            ) {
+                MainScreen(settings = settings)
+            }
         }
     }
 }
