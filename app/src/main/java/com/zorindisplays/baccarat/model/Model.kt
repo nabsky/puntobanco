@@ -109,11 +109,11 @@ data class Settings(
     val tableNumber: Int = 1,
 
     val minBankerPlayerBet: Int = 10,
-    val maxBankerPlayerBet: Int = 1000,
+    val maxBankerPlayerBet: Int = 5000,
     val minTieBet: Int = 10,
     val maxTieBet: Int = 1000,
     val minPairBet: Int = 10,
-    val maxPairBet: Int = 1000,
+    val maxPairBet: Int = 500,
 
     val showTableDifferential: Boolean = true, // показывать ли дифференциал на табло
     val maxTableDifferential: Int = 100000, // максимальный дифференциал
@@ -122,7 +122,7 @@ data class Settings(
 
     val currency: Currency = Currency.EUR,
     val currencyPosition: CurrencyPosition = CurrencyPosition.AFTER, // BEFORE, AFTER or TITLE
-    val thousandSeparator: String = " ", // e.g. "," or " " or "."
+    val thousandSeparator: String = "\u200A", // e.g. "," or " " or "."
     val decimalSeparator: String = ".", // e.g. "." or ","
 
     val language: Language = Language.EN,

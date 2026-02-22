@@ -64,6 +64,7 @@ import com.zorindisplays.baccarat.ui.components.sections.PairSection
 import com.zorindisplays.baccarat.ui.components.sections.PredictionSection
 import com.zorindisplays.baccarat.ui.components.sections.ResultSection
 import com.zorindisplays.baccarat.ui.components.sections.TableShoeHandSection
+import com.zorindisplays.baccarat.ui.format.formatMoneyInt
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.Channel
@@ -744,7 +745,18 @@ fun MainScreen(settings: Settings) {
                 results = shoeHistory.results
             )
 
-            MinMaxSection()
+            MinMaxSection(
+                minRowValues = listOf(
+                    formatMoneyInt(settings.minBankerPlayerBet, settings.currency, settings.currencyPosition, settings.thousandSeparator.first()),
+                    formatMoneyInt(settings.minTieBet,          settings.currency, settings.currencyPosition, settings.thousandSeparator.first()),
+                    formatMoneyInt(settings.minPairBet,         settings.currency, settings.currencyPosition, settings.thousandSeparator.first()),
+                ),
+                maxRowValues = listOf(
+                    formatMoneyInt(settings.maxBankerPlayerBet, settings.currency, settings.currencyPosition, settings.thousandSeparator.first()),
+                    formatMoneyInt(settings.maxTieBet,          settings.currency, settings.currencyPosition, settings.thousandSeparator.first()),
+                    formatMoneyInt(settings.maxPairBet,         settings.currency, settings.currencyPosition, settings.thousandSeparator.first()),
+                )
+            )
 
             TableShoeHandSection(
                 tableValue = settings.tableNumber.toString(),

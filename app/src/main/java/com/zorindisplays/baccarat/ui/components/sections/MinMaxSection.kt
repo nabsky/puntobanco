@@ -34,15 +34,8 @@ fun MinMaxSection(
     tieLabel: String = "TIE",
     pairLabel: String = "PAIR",
 
-    // Значения
-    minRowValues: List<String> = listOf("10", "10", "10"),
-    maxRowValues: List<String> = listOf("5000", "1000", "500"),
-
-    // Валюта
-    currency: String = "€",
-    thousandSeparator: Char = ' ',
-    decimalSeparator: Char = ',',
-    isCurrencyPrefix: Boolean = false,
+    minRowValues: List<String> = listOf("10€", "10€", "10€"),
+    maxRowValues: List<String> = listOf("5000€", "1000€", "500€"),
 
     valueRectWidthFraction: Float = 0.72f,
 
@@ -50,7 +43,7 @@ fun MinMaxSection(
     labelStyle: TextStyle = BaccaratTheme.typography.minMaxLabel,
     valueStyle: TextStyle = BaccaratTheme.typography.minMaxValue,
 
-    // ✅ Цвета (как в ResultSection)
+    // Цвета
     labelColor: Color = BaccaratTheme.colors.textSecondaryColor,
     valueColor: Color = BaccaratTheme.colors.textPrimaryColor,
 
@@ -61,7 +54,6 @@ fun MinMaxSection(
 
     Canvas(modifier = Modifier.fillMaxSize()) {
 
-        // фон секции (у тебя он закомментирован — оставляю как опционально)
         /*
         drawRect(
             color = backgroundColor,
@@ -112,21 +104,19 @@ fun MinMaxSection(
         }
 
         /**
-         * Значение — единая строка (number+currency или currency+number),
-         * выравнивается по ПРАВОМУ краю большого прямоугольника,
-         * а большой прямоугольник центрируется в ячейке.
+         * ✅ value уже готовая строка (например "1 000 €")
+         * Выравниваем по ПРАВОМУ краю большого прямоугольника,
+         * а большой прямоугольник центрируем в ячейке.
          */
         fun drawValue(value: String, cell: Rect) {
-            if (value.isEmpty() && currency.isEmpty()) return
+            if (value.isEmpty()) return
 
             val area = cell
             val bigW = area.width * valueRectWidthFraction
             val bigLeft = area.left + (area.width - bigW) / 2f
             val bigRect = Rect(bigLeft, area.top, bigLeft + bigW, area.bottom)
 
-            val text = if (isCurrencyPrefix) "$currency$value" else "$value$currency"
-            val layout = tm.measure(text = text, style = valueStyle)
-
+            val layout = tm.measure(text = value, style = valueStyle)
             val x = bigRect.right - layout.size.width
             val y = area.top + (area.height - layout.size.height) / 2f
             drawText(layout, topLeft = Offset(x, y), color = valueColor)
@@ -139,30 +129,20 @@ fun MinMaxSection(
             drawCentered(pairLabel,         rowTextArea(cellRect(0, 3), 0), labelStyle, labelColor)
         }
 
-        // Row 1
+        // Row 1 (MIN)
         run {
             drawLeft(minLabel, rowTextArea(cellRect(1, 0), 1), labelStyle, labelColor)
-
-            val v1 = minRowValues.getOrNull(0).orEmpty()
-            val v2 = minRowValues.getOrNull(1).orEmpty()
-            val v3 = minRowValues.getOrNull(2).orEmpty()
-
-            drawValue(v1, rowTextArea(cellRect(1, 1), 1))
-            drawValue(v2, rowTextArea(cellRect(1, 2), 1))
-            drawValue(v3, rowTextArea(cellRect(1, 3), 1))
+            drawValue(minRowValues.getOrNull(0).orEmpty(), rowTextArea(cellRect(1, 1), 1))
+            drawValue(minRowValues.getOrNull(1).orEmpty(), rowTextArea(cellRect(1, 2), 1))
+            drawValue(minRowValues.getOrNull(2).orEmpty(), rowTextArea(cellRect(1, 3), 1))
         }
 
-        // Row 2
+        // Row 2 (MAX)
         run {
             drawLeft(maxLabel, rowTextArea(cellRect(2, 0), 2), labelStyle, labelColor)
-
-            val v1 = maxRowValues.getOrNull(0).orEmpty()
-            val v2 = maxRowValues.getOrNull(1).orEmpty()
-            val v3 = maxRowValues.getOrNull(2).orEmpty()
-
-            drawValue(v1, rowTextArea(cellRect(2, 1), 2))
-            drawValue(v2, rowTextArea(cellRect(2, 2), 2))
-            drawValue(v3, rowTextArea(cellRect(2, 3), 2))
+            drawValue(maxRowValues.getOrNull(0).orEmpty(), rowTextArea(cellRect(2, 1), 2))
+            drawValue(maxRowValues.getOrNull(1).orEmpty(), rowTextArea(cellRect(2, 2), 2))
+            drawValue(maxRowValues.getOrNull(2).orEmpty(), rowTextArea(cellRect(2, 3), 2))
         }
     }
 }
