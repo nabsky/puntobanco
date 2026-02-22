@@ -80,10 +80,11 @@ private fun modernSpec(): ScreenLayoutSpec {
             minMax = Rect(Offset(40f, 12f), Size(804f, 161f)),
             result = Rect(Offset(40f, 461f), Size(876f, 101f)),
             pair = Rect(Offset(1190f, 461f), Size(690f, 101f)),
-            prediction = Rect(Offset.Zero, Size.Zero),
+            prediction = Rect(Offset(916f, 461f), Size(274f, 619f)),
             disclaimer = Rect(Offset(40f, 1000f), Size(876f, 68f)),
             differential = Rect(Offset(1190f, 1000f), Size(690f, 68f)),
         ),
+        predictionDerivedTopYsAbs = listOf(562f, 712f, 862f),
         styles = StylesSpec(
             minMaxColumns = 2
         )
@@ -126,10 +127,10 @@ private fun classicSpec(): ScreenLayoutSpec {
                 overflowShift = OverflowShift.COLUMN
             ),
             bigEyeBoy = DerivedRoadSpec(
-                centerX = bigEyeRect.left + bigEyeRect.width / 2f, // 497.5
+                centerX = bigEyeRect.left + (bigEyeRect.width - 25) / 2f, // 497.5
                 topY = bigEyeRect.top,                              // 900
                 cellSize = 25f,
-                colCount = 37
+                colCount = 36
             ),
             smallRoad = DerivedRoadSpec(
                 centerX = smallRoadRect.left + smallRoadRect.width / 2f, // 960
@@ -138,10 +139,10 @@ private fun classicSpec(): ScreenLayoutSpec {
                 colCount = 74
             ),
             cockroach = DerivedRoadSpec(
-                centerX = cockroachRect.left + cockroachRect.width / 2f, // 1422.5
+                centerX = cockroachRect.left + (cockroachRect.width + 25) / 2f, // 1422.5
                 topY = cockroachRect.top,                                 // 900
                 cellSize = 25f,
-                colCount = 37
+                colCount = 36
             )
         ),
         fly = FlySpec(
@@ -168,6 +169,7 @@ private fun classicSpec(): ScreenLayoutSpec {
         ),
         styles = StylesSpec(
             minMaxColumns = 1
-        )
+        ),
+        predictionDerivedTopYsAbs = listOf(240f, 390f, 540f)
     )
 }

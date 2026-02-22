@@ -828,9 +828,16 @@ fun MainScreen(settings: Settings) {
                 showNatural = settings.showNatural
             )
 
+            val rPred = spec.slots.prediction
             PredictionSection(
+                modifier = Modifier
+                    .requiredSize(pxToDp(rPred.width), pxToDp(rPred.height))
+                    .graphicsLayer { translationX = rPred.left; translationY = rPred.top },
+                layout = spec.layout,
                 results = shoeHistory.results,
                 useChineseSymbols = settings.useChineseSymbols,
+                sectionTopAbsPx = rPred.top,
+                derivedTopYsAbs = spec.predictionDerivedTopYsAbs
             )
 
             if (settings.showDisclaimer) {

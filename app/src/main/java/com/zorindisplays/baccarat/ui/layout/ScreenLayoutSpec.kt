@@ -13,6 +13,7 @@ data class ScreenLayoutSpec(
     val fly: FlySpec,
     val slots: SlotsSpec,
     val styles: StylesSpec,
+    val predictionDerivedTopYsAbs: List<Float>,
 )
 
 data class RoadsSpec(

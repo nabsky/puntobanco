@@ -36,7 +36,7 @@ fun PairSection(
     naturalCount: Int = 0,
     playerPairCount: Int = 0,
 
-    // NATURAL — only if enabled
+    // NATURAL — only if enabled (MODERN hides column, CLASSIC keeps row but value becomes empty)
     showNatural: Boolean = true,
 
     // “virtual icon height” for MODERN (same baseline as ResultSection)
@@ -89,7 +89,7 @@ fun PairSection(
     val baseTitleStyle = BaccaratTheme.typography.resultTitle.copy(color = titleColor)
     val baseValueStyle = BaccaratTheme.typography.resultValue.copy(color = valueColor)
 
-    // --- MODERN: keep existing behaviour (3 columns) ---
+    // ---------------- MODERN ----------------
     if (layout == UiLayout.MODERN) {
 
         fun fitScaleForWidth(
@@ -125,9 +125,8 @@ fun PairSection(
             return best
         }
 
-        // unified title scale across all visible columns
         val columns = if (showNatural) 3 else 2
-        // NOTE: width is unknown here (because now modifier controls size), so we need constraints
+
         BoxWithConstraints(modifier = modifier) {
             val slotW = with(density) { maxWidth.toPx() } / columns.toFloat()
 
@@ -230,7 +229,7 @@ fun PairSection(
         return
     }
 
-    // --- CLASSIC: rows (Banker Pair, Player Pair, Natural), value right-aligned ---
+    // ---------------- CLASSIC ----------------
     val measurer = rememberTextMeasurer()
 
     fun fitScale(
@@ -268,16 +267,15 @@ fun PairSection(
     }
 
     BoxWithConstraints(modifier = modifier) {
-        val rowCount = if (showNatural) 3 else 2
+        // ✅ CLASSIC always 3 rows
+        val rowCount = 3
         val maxHPx = with(density) { maxHeight.toPx() }
         val rowHPx = (maxHPx / rowCount.toFloat()).coerceAtLeast(1f)
         val rowH = with(density) { rowHPx.toDp() }
 
-        // Scale icon geometry so it always fits the row.
-        // We want icon height roughly <= row height.
+        // scale icon geometry so it fits row height
         val baseIconExtentPx = (ringRadiusPx + ringStrokeWidthPx / 2f) * 2f
         val iconScale = (rowHPx / baseIconExtentPx).coerceIn(0.55f, 1f)
-
         fun sc(x: Float) = x * iconScale
 
         val crRingRadius = sc(ringRadiusPx)
@@ -285,11 +283,12 @@ fun PairSection(
         val crBadgeRadius = sc(badgeRadiusPx)
         val crBadgeStroke = sc(badgeStrokeWidthPx)
         val crRingGap = sc(ringGapPx)
-        val crIconTitleGap = min(classicIconTitleGapPx, crRingRadius) // reasonable
         val crCenterYOffset = sc(ringCenterYOffsetPx)
 
+        val crIconTitleGap = min(classicIconTitleGapPx, crRingRadius)
+
         Column(modifier = Modifier.fillMaxSize()) {
-            // order: Banker, Player, Natural (if enabled)
+            // order: Banker, Player, Natural (Natural value empty if disabled)
             PairRowClassic(
                 modifier = Modifier.height(rowH),
                 title = bankerTitle,
@@ -336,6 +335,7 @@ fun PairSection(
                 fitValueScale = { text, w, h -> fitScale(text, w, h, baseValueStyle, classicValueMinScale) },
             )
 
+            // ✅ always draw NATURAL row; value is empty when showNatural=false
             if (showNatural) {
                 PairRowClassic(
                     modifier = Modifier.height(rowH),
@@ -357,7 +357,15 @@ fun PairSection(
                     naturalColor = naturalColor,
                     badgeStrokeColor = badgeStrokeColor,
                     iconTitleGapPx = crIconTitleGap,
-                    fitValueScale = { text, w, h -> fitScale(text, w, h, baseValueStyle, classicValueMinScale) },
+                    fitValueScale = { text, w, h ->
+                        fitScale(
+                            text,
+                            w,
+                            h,
+                            baseValueStyle,
+                            classicValueMinScale
+                        )
+                    },
                 )
             }
         }
@@ -478,20 +486,23 @@ private fun PairRowClassic(
             modifier = Modifier.weight(1f),
             contentAlignment = Alignment.CenterEnd
         ) {
-            val maxW = with(density) { maxWidth.toPx() }
-            val maxH = with(density) { maxHeight.toPx() }
+            // if value is empty => draw nothing (but keep row)
+            if (valueText.isNotEmpty()) {
+                val maxW = with(density) { maxWidth.toPx() }
+                val maxH = with(density) { maxHeight.toPx() }
 
-            val scale = fitValueScale(valueText, maxW, maxH)
-            val scaledStyle =
-                if (valueStyle.fontSize.isSp) valueStyle.copy(fontSize = valueStyle.fontSize * scale)
-                else valueStyle
+                val scale = fitValueScale(valueText, maxW, maxH)
+                val scaledStyle =
+                    if (valueStyle.fontSize.isSp) valueStyle.copy(fontSize = valueStyle.fontSize * scale)
+                    else valueStyle
 
-            BasicText(
-                text = valueText,
-                style = scaledStyle,
-                maxLines = 1,
-                overflow = TextOverflow.Clip
-            )
+                BasicText(
+                    text = valueText,
+                    style = scaledStyle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip
+                )
+            }
         }
     }
 }
