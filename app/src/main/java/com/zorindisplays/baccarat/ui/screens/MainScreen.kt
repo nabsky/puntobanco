@@ -782,8 +782,20 @@ fun MainScreen(settings: Settings) {
                 useChineseSymbols = true
             )
 
-            DisclaimerSection()
-            DifferentialSection(amountText = "100000€")
+            if(settings.showDisclaimer) {
+                DisclaimerSection()
+            }
+
+            if(settings.showTableDifferential) {
+                DifferentialSection(
+                    amountText = formatMoneyInt(
+                        settings.maxTableDifferential,
+                        settings.currency,
+                        settings.currencyPosition,
+                        settings.thousandSeparator
+                    )
+                )
+            }
 
             // manual preview while typing
             if (lastPreview.winner != null && previewA.value > 0.01f && !flyActive) {
