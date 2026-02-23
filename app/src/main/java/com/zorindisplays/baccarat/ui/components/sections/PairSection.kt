@@ -6,6 +6,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -74,7 +75,7 @@ fun PairSection(
     // classic value auto-fit
     classicValueMinScale: Float = 0.65f,
 
-    // classic spacing between icon and title
+    // classic spacing between icon and title (CLASSIC uses horizontal gap)
     classicIconTitleGapPx: Float = 10f
 ) {
     val s = LocalStrings.current
@@ -273,9 +274,19 @@ fun PairSection(
         val rowHPx = (maxHPx / rowCount.toFloat()).coerceAtLeast(1f)
         val rowH = with(density) { rowHPx.toDp() }
 
-        // scale icon geometry so it fits row height
-        val baseIconExtentPx = (ringRadiusPx + ringStrokeWidthPx / 2f) * 2f
-        val iconScale = (rowHPx / baseIconExtentPx).coerceIn(0.55f, 1f)
+        val maxWPx = with(density) { maxWidth.toPx() }
+
+        // --- icon scale: keep icon big, but guaranteed to fit row height ---
+        // base icon size using SAME math as RingWithBadgeIcon (unscaled)
+        val baseRingOuter = ringRadiusPx + ringStrokeWidthPx / 2f
+        val baseBadgeOuter = badgeRadiusPx + badgeStrokeWidthPx / 2f
+        val baseD = ringRadiusPx
+        val baseExtent = max(baseRingOuter, baseD + baseBadgeOuter)
+        val baseIconSizePx = baseExtent * 2f
+
+        // in classic icon is on the same line => can be up to ~80% of row height safely
+        val targetIconSizePx = rowHPx * 0.80f
+        val iconScale = (targetIconSizePx / baseIconSizePx).coerceIn(0.55f, 1f)
         fun sc(x: Float) = x * iconScale
 
         val crRingRadius = sc(ringRadiusPx)
@@ -287,14 +298,61 @@ fun PairSection(
 
         val crIconTitleGap = min(classicIconTitleGapPx, crRingRadius)
 
+        // actual icon size at scale (same math as RingWithBadgeIcon internal sizing)
+        val ringOuter = crRingRadius + crRingStroke / 2f
+        val badgeOuter = crBadgeRadius + crBadgeStroke / 2f
+        val d = crRingRadius
+        val extent = max(ringOuter, d + badgeOuter)
+        val iconSizePx = extent * 2f
+
+        // --- reserve width for values so they are ALWAYS visible ---
+        fun measureValueAtMinScale(text: String): Int {
+            if (text.isEmpty()) return 0
+            val fs = baseValueStyle.fontSize
+            if (!fs.isSp) return 0
+            val l = measurer.measure(
+                text = text,
+                style = baseValueStyle.copy(fontSize = fs * classicValueMinScale)
+            )
+            return l.size.width
+        }
+
+        val values = listOf(
+            bankerPairCount.toString(),
+            playerPairCount.toString(),
+            if (showNatural) naturalCount.toString() else ""
+        )
+
+        val reservedValueWidthPx =
+            values.maxOf { measureValueAtMinScale(it) }
+                .toFloat()
+                .coerceAtLeast(1f) + 2f
+
+        val reservedValueWidthDp = pxToDp(reservedValueWidthPx)
+
+        // --- unified title scale (classic: icon + gap + title on same row) ---
+        val titleMaxWPx =
+            (maxWPx - reservedValueWidthPx - iconSizePx - crIconTitleGap)
+                .coerceAtLeast(0f)
+
+        val titleMaxHPx = rowHPx // same row; height constraint = row height
+
+        val t1 = fitScale(bankerTitle, titleMaxWPx, titleMaxHPx, baseTitleStyle, titleMinScale)
+        val t2 = fitScale(playerTitle, titleMaxWPx, titleMaxHPx, baseTitleStyle, titleMinScale)
+        val t3 = fitScale(naturalTitle, titleMaxWPx, titleMaxHPx, baseTitleStyle, titleMinScale)
+
+        val unifiedTitleScale = min(1f, min(t1, min(t2, t3))).coerceIn(titleMinScale, 1f)
+        val unifiedTitleStyle =
+            if (baseTitleStyle.fontSize.isSp) baseTitleStyle.copy(fontSize = baseTitleStyle.fontSize * unifiedTitleScale)
+            else baseTitleStyle
+
         Column(modifier = Modifier.fillMaxSize()) {
-            // order: Banker, Player, Natural (Natural value empty if disabled)
             PairRowClassic(
                 modifier = Modifier.height(rowH),
                 title = bankerTitle,
                 valueText = bankerPairCount.toString(),
                 badgeType = PairBadgeType.BANKER,
-                titleStyle = baseTitleStyle,
+                titleStyle = unifiedTitleStyle,
                 valueStyle = baseValueStyle,
                 titleColor = titleColor,
                 valueColor = valueColor,
@@ -309,6 +367,7 @@ fun PairSection(
                 naturalColor = naturalColor,
                 badgeStrokeColor = badgeStrokeColor,
                 iconTitleGapPx = crIconTitleGap,
+                reservedValueWidth = reservedValueWidthDp,
                 fitValueScale = { text, w, h -> fitScale(text, w, h, baseValueStyle, classicValueMinScale) },
             )
 
@@ -317,7 +376,7 @@ fun PairSection(
                 title = playerTitle,
                 valueText = playerPairCount.toString(),
                 badgeType = PairBadgeType.PLAYER,
-                titleStyle = baseTitleStyle,
+                titleStyle = unifiedTitleStyle,
                 valueStyle = baseValueStyle,
                 titleColor = titleColor,
                 valueColor = valueColor,
@@ -332,42 +391,34 @@ fun PairSection(
                 naturalColor = naturalColor,
                 badgeStrokeColor = badgeStrokeColor,
                 iconTitleGapPx = crIconTitleGap,
+                reservedValueWidth = reservedValueWidthDp,
                 fitValueScale = { text, w, h -> fitScale(text, w, h, baseValueStyle, classicValueMinScale) },
             )
 
             // ✅ always draw NATURAL row; value is empty when showNatural=false
-            if (showNatural) {
-                PairRowClassic(
-                    modifier = Modifier.height(rowH),
-                    title = naturalTitle,
-                    valueText = naturalCount.toString(),
-                    badgeType = PairBadgeType.NATURAL,
-                    titleStyle = baseTitleStyle,
-                    valueStyle = baseValueStyle,
-                    titleColor = titleColor,
-                    valueColor = valueColor,
-                    ringRadiusPx = crRingRadius,
-                    ringStrokeWidthPx = crRingStroke,
-                    ringGapPx = crRingGap,
-                    ringCenterYOffsetPx = crCenterYOffset,
-                    badgeRadiusPx = crBadgeRadius,
-                    badgeStrokeWidthPx = crBadgeStroke,
-                    bankerColor = bankerColor,
-                    playerColor = playerColor,
-                    naturalColor = naturalColor,
-                    badgeStrokeColor = badgeStrokeColor,
-                    iconTitleGapPx = crIconTitleGap,
-                    fitValueScale = { text, w, h ->
-                        fitScale(
-                            text,
-                            w,
-                            h,
-                            baseValueStyle,
-                            classicValueMinScale
-                        )
-                    },
-                )
-            }
+            PairRowClassic(
+                modifier = Modifier.height(rowH),
+                title = naturalTitle,
+                valueText = if (showNatural) naturalCount.toString() else "",
+                badgeType = PairBadgeType.NATURAL,
+                titleStyle = unifiedTitleStyle,
+                valueStyle = baseValueStyle,
+                titleColor = titleColor,
+                valueColor = valueColor,
+                ringRadiusPx = crRingRadius,
+                ringStrokeWidthPx = crRingStroke,
+                ringGapPx = crRingGap,
+                ringCenterYOffsetPx = crCenterYOffset,
+                badgeRadiusPx = crBadgeRadius,
+                badgeStrokeWidthPx = crBadgeStroke,
+                bankerColor = bankerColor,
+                playerColor = playerColor,
+                naturalColor = naturalColor,
+                badgeStrokeColor = badgeStrokeColor,
+                iconTitleGapPx = crIconTitleGap,
+                reservedValueWidth = reservedValueWidthDp,
+                fitValueScale = { text, w, h -> fitScale(text, w, h, baseValueStyle, classicValueMinScale) },
+            )
         }
     }
 }
@@ -442,8 +493,8 @@ private fun PairRowClassic(
     valueColor: Color,
     ringRadiusPx: Float,
     ringStrokeWidthPx: Float,
-    ringGapPx: Float,
-    ringCenterYOffsetPx: Float,
+    ringGapPx: Float,            // kept for signature compatibility (unused)
+    ringCenterYOffsetPx: Float,  // kept for signature compatibility (unused)
     badgeRadiusPx: Float,
     badgeStrokeWidthPx: Float,
     bankerColor: Color,
@@ -451,14 +502,19 @@ private fun PairRowClassic(
     naturalColor: Color,
     badgeStrokeColor: Color,
     iconTitleGapPx: Float,
+    reservedValueWidth: Dp,
     fitValueScale: (String, Float, Float) -> Float,
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float) = with(density) { px.toDp() }
+    fun dpToPx(dp: Dp): Float = with(density) { dp.toPx() }
 
     Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = modifier
+            .fillMaxWidth()
+            .clipToBounds(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Start
     ) {
         RingWithBadgeIcon(
             ringRadiusPx = ringRadiusPx,
@@ -475,20 +531,27 @@ private fun PairRowClassic(
 
         Spacer(Modifier.width(pxToDp(iconTitleGapPx)))
 
-        BasicText(
-            text = title,
-            style = titleStyle,
-            maxLines = 1,
-            overflow = TextOverflow.Clip
-        )
+        // title takes remaining left space, but cannot push value away
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            BasicText(
+                text = title,
+                style = titleStyle,
+                maxLines = 1,
+                overflow = TextOverflow.Clip
+            )
+        }
 
         BoxWithConstraints(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.width(reservedValueWidth),
             contentAlignment = Alignment.CenterEnd
         ) {
-            // if value is empty => draw nothing (but keep row)
             if (valueText.isNotEmpty()) {
-                val maxW = with(density) { maxWidth.toPx() }
+                val maxW = dpToPx(reservedValueWidth)
                 val maxH = with(density) { maxHeight.toPx() }
 
                 val scale = fitValueScale(valueText, maxW, maxH)
