@@ -68,35 +68,41 @@ fun classicTheme(): BaccaratThemeTokens = BaccaratThemeTokens(
 
 fun themeIvory(): BaccaratThemeTokens = BaccaratThemeTokens(
     colors = BaccaratColors(
-        // ✅ совсем другая база: светлая «слоновая кость»
-        screenBackground    = Color(0xFFF4F1EA),
-        roadBackground      = Color(0xFFFFFFFF),
+        screenBackground    = Color(0xFFF6F0E6),
+        roadBackground      = Color(0xFFFFFDF8),
 
-        // ✅ более мягкие, «премиальные» оттенки
-        bankerColor         = Color(0xFFB23A48), // винный / кармин
-        playerColor         = Color(0xFF2F5D8C), // стальной синий
-        tieColor            = Color(0xFF2F6F5E), // петроль / зелёный-teal
-        naturalColor        = Color(0xFFD4AF37), // матовое золото
+        // ✅ меньше “пластик”, больше “эмаль/чернила”
+        bankerColor         = Color(0xFF9E2F3E), // глубже, благороднее
+        playerColor         = Color(0xFF244F76), // ink blue
+        tieColor            = Color(0xFF275F53),
 
-        // ✅ текст под светлый фон
-        textPrimaryColor    = Color(0xFF1F2937), // графит
-        textSecondaryColor  = Color(0xFF6B7280), // серый
+        // ✅ шампань/латунь (на бумаге лучше, чем яркое золото)
+        naturalColor = Color(0xFFB8923A),
 
-        // ✅ логотип под светлую тему
-        logoPrimaryColor    = Color(0xFF1F2937), // графит
-        logoSecondaryColor  = Color(0xFFD4AF37),  // тёплое золото
+        // ✅ типографика “ink”
+        textPrimaryColor    = Color(0xFF111827),
+        textSecondaryColor  = Color(0xFF374151), // темнее, чем было → выглядит как печать
 
+        logoPrimaryColor    = Color(0xFF111827),
+        logoSecondaryColor  = Color(0xFFC4A04A),
+
+        // ✅ бумажный градиент (микро)
         screenBackgroundBrush = Brush.linearGradient(
             colors = listOf(
-                Color(0xFFFFFBF5),
-                Color(0xFFF4F1EA),
-                Color(0xFFEDE6DA)
+                Color(0xFFFFFCF6),
+                Color(0xFFF6F0E6),
+                Color(0xFFEDE4D6)
             ),
             start = Offset.Zero,
             end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
         ),
-        backgroundEffect = BackgroundEffect.IVORY_PAPER
 
+        // ✅ сетка “печать на бумаге”
+        gridLineColor = Color(0xFFE4DBCD),
+        gridStrokePx = 1f,
+
+        backgroundEffect = BackgroundEffect.IVORY_PAPER,
+        labelColor = Color(0xFF2F3A46)
     ),
     typography = BaccaratTypography(
         minMaxLabel     = BaseTextStyle.copy(fontSize = 20.sp),
@@ -140,7 +146,9 @@ fun themeRuby(): BaccaratThemeTokens = BaccaratThemeTokens(
             start = Offset.Zero,
             end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
         ),
-        backgroundEffect = BackgroundEffect.RUBY_VELVET
+        backgroundEffect = BackgroundEffect.RUBY_VELVET,
+        gridLineColor = Color(0xFF1E293B),
+        gridStrokePx = 1f
     ),
     typography = BaccaratTypography(
         minMaxLabel     = BaseTextStyle.copy(fontSize = 20.sp),
@@ -180,7 +188,9 @@ fun themeEmerald(): BaccaratThemeTokens = BaccaratThemeTokens(
             start = Offset.Zero,
             end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
         ),
-        backgroundEffect = BackgroundEffect.EMERALD_FELT
+        backgroundEffect = BackgroundEffect.EMERALD_FELT,
+        gridLineColor = Color(0xFF1E293B),
+        gridStrokePx = 1f
     ),
     typography = BaccaratTypography(
         minMaxLabel  = BaseTextStyle.copy(fontSize = 20.sp),
@@ -224,7 +234,9 @@ fun themeGold(): BaccaratThemeTokens = BaccaratThemeTokens(
             end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
         ),
 
-        backgroundEffect = BackgroundEffect.GOLD_LUXURY
+        backgroundEffect = BackgroundEffect.GOLD_LUXURY,
+        gridLineColor = Color(0xFF1F2937), // или близко к screenBackground но не в ноль
+        gridStrokePx = 1f
     ),
     typography = BaccaratTypography(
         minMaxLabel  = BaseTextStyle.copy(fontSize = 20.sp),
@@ -386,8 +398,8 @@ fun Modifier.classicLuxuryOverlay(
 
 fun Modifier.ivoryPaperOverlay(
     anchorPx: Offset,
-    vignetteAlpha: Float = 0.10f,
-    grainAlpha: Float = 0.055f,
+    vignetteAlpha: Float = 0.06f,
+    grainAlpha: Float = 0.022f,
     seed: Int = 2024
 ): Modifier = this.drawWithCache {
     val vignette = Brush.radialGradient(
@@ -396,7 +408,7 @@ fun Modifier.ivoryPaperOverlay(
             Color(0xFF6B4E2E).copy(alpha = vignetteAlpha)
         ),
         center = anchorPx,
-        radius = size.maxDimension * 0.75f
+        radius = size.maxDimension * 0.9f
     )
 
     val grainBmp = generateNoiseBitmap(
@@ -409,11 +421,11 @@ fun Modifier.ivoryPaperOverlay(
 
     onDrawWithContent {
         drawContent()
-        drawRect(brush = vignette)
+        drawRect(vignette)
         drawImage(
             image = grainBmp,
             dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
-            blendMode = BlendMode.Multiply,
+            blendMode = BlendMode.Softlight,
             alpha = 1f
         )
     }

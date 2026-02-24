@@ -64,7 +64,12 @@ data class BaccaratColors(
     val screenBackgroundBrush: Brush?,
     val backgroundEffect: BackgroundEffect = BackgroundEffect.NONE,
     val effectAnchorDesignPx: Offset = Offset(1053f, 93f),
-    val effectDesignSize: IntSize = IntSize(1920, 1080)
+    val effectDesignSize: IntSize = IntSize(1920, 1080),
+
+    val gridLineColor: Color = Color.Unspecified,
+    val gridStrokePx: Float = 1f,
+
+    val labelColor: Color = Color.Unspecified
 )
 
 @Immutable

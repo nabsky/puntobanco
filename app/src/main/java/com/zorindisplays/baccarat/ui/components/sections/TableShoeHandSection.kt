@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -34,7 +35,7 @@ fun TableShoeHandSection(
     labelStyle: TextStyle = BaccaratTheme.typography.tableLabel,
     valueStyle: TextStyle = BaccaratTheme.typography.tableValue,
 
-    labelColor: Color = BaccaratTheme.colors.textSecondaryColor,
+    labelColor: Color = BaccaratTheme.colors.labelColor.takeOrElse { BaccaratTheme.colors.textSecondaryColor },
     valueColor: Color = BaccaratTheme.colors.textPrimaryColor,
 
     headerMinScale: Float = 0.72f,

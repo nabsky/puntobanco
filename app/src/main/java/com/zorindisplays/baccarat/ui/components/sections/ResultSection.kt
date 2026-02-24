@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -32,7 +33,7 @@ fun ResultSection(
     beadCellSizePx: Float = 73f,
 
     // colors
-    titleColor: Color = BaccaratTheme.colors.textSecondaryColor,
+    labelColor: Color = BaccaratTheme.colors.labelColor.takeOrElse { BaccaratTheme.colors.textSecondaryColor },
     valueColor: Color = BaccaratTheme.colors.textPrimaryColor,
 
     bankerTitle: String = LocalStrings.current.banker,
@@ -47,7 +48,7 @@ fun ResultSection(
     val density = LocalDensity.current
     fun pxToDp(px: Float): Dp = with(density) { px.toDp() }
 
-    val titleStyle = BaccaratTheme.typography.resultTitle.copy(color = titleColor)
+    val titleStyle = BaccaratTheme.typography.resultTitle.copy(color = labelColor)
     val valueStyle = BaccaratTheme.typography.resultValue.copy(color = valueColor)
 
     if (layout == UiLayout.MODERN) {

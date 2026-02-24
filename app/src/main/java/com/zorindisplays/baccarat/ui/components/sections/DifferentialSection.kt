@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -29,7 +30,7 @@ fun DifferentialSection(
 
     amountText: String = "100000€",
     label: String = LocalStrings.current.maximumTableDifferentialLabel,
-    color: Color = BaccaratTheme.colors.textSecondaryColor,
+    color: Color = BaccaratTheme.colors.labelColor.takeOrElse { BaccaratTheme.colors.textSecondaryColor },
 
     // для classic: насколько можно ужаться
     classicMinScale: Float = 0.65f

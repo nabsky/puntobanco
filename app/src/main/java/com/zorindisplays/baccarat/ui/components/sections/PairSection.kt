@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -54,7 +55,7 @@ fun PairSection(
     titleMinScale: Float = 0.72f,
 
     // text colors
-    titleColor: Color = BaccaratTheme.colors.textSecondaryColor,
+    titleColor: Color = BaccaratTheme.colors.labelColor.takeOrElse { BaccaratTheme.colors.textSecondaryColor },
     valueColor: Color = BaccaratTheme.colors.textPrimaryColor,
 
     // ring

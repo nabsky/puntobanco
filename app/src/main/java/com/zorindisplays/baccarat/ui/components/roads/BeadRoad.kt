@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import com.zorindisplays.baccarat.model.GameResult
@@ -49,8 +51,9 @@ fun BeadRoad(
 
     // ✅ NEW: сетка
     showGrid: Boolean = false,
-    gridColor: Color = BaccaratTheme.colors.screenBackground,
-    gridStrokePx: Float = 1f,
+    gridColor: Color = BaccaratTheme.colors.gridLineColor
+        .takeOrElse { BaccaratTheme.colors.screenBackground },
+    gridStrokePx: Float = BaccaratTheme.colors.gridStrokePx,
 
     useChineseSymbols: Boolean = false
 ) {
@@ -90,6 +93,29 @@ fun BeadRoad(
                 color = backgroundColor,
                 topLeft = Offset(left, top),
                 size = Size(width, height)
+            )
+
+            drawRect(
+                color = Color.Black.copy(alpha = 0.035f),
+                topLeft = Offset(left, top),
+                size = Size(width, height),
+                style = Stroke(width = 1f)
+            )
+
+            // верхний хайлайт 1px
+            drawLine(
+                color = Color.White.copy(alpha = 0.35f),
+                start = Offset(left, top + 0.5f),
+                end = Offset(left + width, top + 0.5f),
+                strokeWidth = 1f
+            )
+
+            // нижняя тень 1px
+            drawLine(
+                color = Color.Black.copy(alpha = 0.08f),
+                start = Offset(left, top + height - 0.5f),
+                end = Offset(left + width, top + height - 0.5f),
+                strokeWidth = 1f
             )
 
             // ✅ сетка
