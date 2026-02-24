@@ -15,6 +15,7 @@ import com.zorindisplays.baccarat.ui.screens.MainScreen
 import com.zorindisplays.baccarat.ui.screens.MenuItem
 import com.zorindisplays.baccarat.ui.screens.MenuScreen
 import com.zorindisplays.baccarat.ui.screens.StubScreen
+import com.zorindisplays.baccarat.ui.screens.UpgradeScreen
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import com.zorindisplays.baccarat.ui.theme.BaccaratThemeProvider
 import com.zorindisplays.baccarat.ui.theme.tokensForScheme
@@ -23,6 +24,7 @@ private sealed class Screen {
     data object Main : Screen()
     data object Menu : Screen()
     data object CloseTable : Screen()
+    data object Upgrade : Screen()
     data class Stub(val title: String) : Screen()
 }
 
@@ -64,7 +66,7 @@ fun App() {
                                     MenuItem.Demo      -> Screen.Stub("DEMO")
                                     MenuItem.History   -> Screen.Stub("HISTORY")
                                     MenuItem.Settings  -> Screen.Stub("SETTINGS")
-                                    MenuItem.Upgrade   -> Screen.Stub("UPGRADE")
+                                    MenuItem.Upgrade   -> Screen.Upgrade
                                     MenuItem.Exit      -> Screen.Main
                                 }
                             }
@@ -72,6 +74,9 @@ fun App() {
                     }
                     Screen.CloseTable -> {
                         CloseTableScreen(onExitToGame = { screen = Screen.Main })
+                    }
+                    Screen.Upgrade -> {
+                        UpgradeScreen(onExit = { screen = Screen.Menu })
                     }
                     is Screen.Stub -> {
                         StubScreen(
