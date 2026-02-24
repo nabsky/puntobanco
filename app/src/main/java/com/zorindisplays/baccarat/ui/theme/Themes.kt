@@ -33,25 +33,23 @@ val BaseTextStyle = TextStyle(
 fun classicTheme(): BaccaratThemeTokens = BaccaratThemeTokens(
     colors = BaccaratColors(
         screenBackground    = Color(0xFF0F172A),
-        roadBackground      = Color(0xFFFFFFFF),
+        roadBackground      = Color(0xFFFDFDFD),
         bankerColor         = Color(0xFFC1121F),
         playerColor         = Color(0xFF005aa7),
         tieColor            = Color(0xFF2E7D32),
         naturalColor        = Color(0xFFFFD54F),
         textPrimaryColor    = Color(0xFFFFFFFF),
-        textSecondaryColor  = Color(0xFFCCCCCC),
+        textSecondaryColor = Color(0xFF9FA8B5),
         logoPrimaryColor    = Color(0xFFFFD54F),
         logoSecondaryColor  = Color(0xFFFFFFFF),
-        screenBackgroundBrush = Brush.linearGradient(
+        screenBackgroundBrush = Brush.verticalGradient(
             colors = listOf(
-                Color(0xFF050A14),
-                Color(0xFF0B1326),
-                Color(0xFF0F172A)
-            ),
-            start = Offset.Zero,
-            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+                Color(0xFF0F172A),  // верх
+                Color(0xFF0B1220),  // низ чуть темнее
+            )
         ),
-        backgroundEffect = BackgroundEffect.CLASSIC_LUXURY
+        backgroundEffect = BackgroundEffect.CLASSIC_LUXURY,
+        gridLineColor = Color(0xFF1B2433)
     ),
     typography = BaccaratTypography(
         minMaxLabel     = BaseTextStyle.copy(fontSize = 20.sp),
