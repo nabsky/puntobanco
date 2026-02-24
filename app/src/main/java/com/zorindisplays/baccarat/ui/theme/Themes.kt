@@ -161,7 +161,7 @@ fun themeRuby(): BaccaratThemeTokens = BaccaratThemeTokens(
 fun themeEmerald(): BaccaratThemeTokens = BaccaratThemeTokens(
     colors = BaccaratColors(
         screenBackground    = Color(0xFF0B3D2E), // глубокий изумруд
-        roadBackground      = Color(0xFFFFFFFF),
+        roadBackground      = Color(0xFFF3F6F3),
 
         bankerColor         = Color(0xFFC1121F),
         playerColor         = Color(0xFF0A4FA3),
@@ -169,22 +169,20 @@ fun themeEmerald(): BaccaratThemeTokens = BaccaratThemeTokens(
         naturalColor        = Color(0xFFFFD54F),
 
         textPrimaryColor    = Color(0xFFFFFFFF),
-        textSecondaryColor  = Color(0xFFD1D5DB),
+        textSecondaryColor = Color(0xFFB7C2BE),
 
         logoPrimaryColor    = Color(0xFFFFD54F),
         logoSecondaryColor  = Color(0xFFFFFFFF),
 
-        screenBackgroundBrush = Brush.linearGradient(
+        screenBackgroundBrush = Brush.radialGradient(
             colors = listOf(
-                Color(0xFF041B14),
+                Color(0xFF145C46),
                 Color(0xFF0B3D2E),
-                Color(0xFF05251C)
-            ),
-            start = Offset.Zero,
-            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+                Color(0xFF072A20)
+            )
         ),
         backgroundEffect = BackgroundEffect.EMERALD_FELT,
-        gridLineColor = Color(0xFF1E293B),
+        gridLineColor = Color(0xFFE6F4EA).copy(alpha = 0.05f),
         gridStrokePx = 1f
     ),
     typography = BaccaratTypography(
@@ -475,13 +473,13 @@ fun Modifier.rubyVelvetOverlay(
 
 fun Modifier.emeraldFeltOverlay(
     anchorPx: Offset,
-    feltAlpha: Float = 0.10f,
+    feltAlpha: Float = 0.12f,
     weaveAlpha: Float = 0.055f,
     seed: Int = 31415
 ): Modifier = this.drawWithCache {
     val feltGlow = Brush.radialGradient(
         colors = listOf(
-            Color(0xFF6EE7B7).copy(alpha = feltAlpha),
+            Color(0xFF7FE0B8).copy(alpha = feltAlpha),
             Color.Transparent
         ),
         center = anchorPx,
