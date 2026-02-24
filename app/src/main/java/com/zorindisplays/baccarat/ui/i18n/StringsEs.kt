@@ -29,4 +29,7 @@ object StringsEs : Strings {
 
     override val disclaimerMalfunctionsVoidAllResults = "LAS AVERÍAS O ERRORES DEL OPERADOR INVALIDAN TODOS LOS RESULTADOS"
     override val maximumTableDifferentialLabel = "DIFERENCIAL MÁXIMO DE MESA:"
+
+    override val tableClosedTitle = "MESA CERRADA"
+    override val tableClosedSubtitle = "POR FAVOR ESPERE A LA PRÓXIMA SESIÓN"
 }

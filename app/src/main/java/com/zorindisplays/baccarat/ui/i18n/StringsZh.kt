@@ -29,4 +29,7 @@ object StringsZh : Strings {
 
     override val disclaimerMalfunctionsVoidAllResults = "设备故障或操作员错误将使所有结果无效"
     override val maximumTableDifferentialLabel = "最大台差："
+
+    override val tableClosedTitle = "赌桌已关闭"
+    override val tableClosedSubtitle = "请等待下一场次"
 }

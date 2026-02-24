@@ -30,4 +30,7 @@ interface Strings {
 
     val disclaimerMalfunctionsVoidAllResults: String
     val maximumTableDifferentialLabel: String
+
+    val tableClosedTitle: String
+    val tableClosedSubtitle: String
 }

@@ -10,6 +10,7 @@ import com.zorindisplays.baccarat.model.HistoryStorageImpl
 import com.zorindisplays.baccarat.model.Settings
 import com.zorindisplays.baccarat.ui.i18n.LocalStrings
 import com.zorindisplays.baccarat.ui.i18n.stringsFor
+import com.zorindisplays.baccarat.ui.screens.CloseTableScreen
 import com.zorindisplays.baccarat.ui.screens.MainScreen
 import com.zorindisplays.baccarat.ui.screens.MenuItem
 import com.zorindisplays.baccarat.ui.screens.MenuScreen
@@ -21,6 +22,7 @@ import com.zorindisplays.baccarat.ui.theme.tokensForScheme
 private sealed class Screen {
     data object Main : Screen()
     data object Menu : Screen()
+    data object CloseTable : Screen()
     data class Stub(val title: String) : Screen()
 }
 
@@ -58,7 +60,7 @@ fun App() {
                             onExit = { screen = Screen.Main },
                             onOpen = { item ->
                                 screen = when (item) {
-                                    MenuItem.CloseTable -> Screen.Stub("CLOSE TABLE")
+                                    MenuItem.CloseTable -> Screen.CloseTable
                                     MenuItem.Demo      -> Screen.Stub("DEMO")
                                     MenuItem.History   -> Screen.Stub("HISTORY")
                                     MenuItem.Settings  -> Screen.Stub("SETTINGS")
@@ -67,6 +69,9 @@ fun App() {
                                 }
                             }
                         )
+                    }
+                    Screen.CloseTable -> {
+                        CloseTableScreen(onExitToGame = { screen = Screen.Main })
                     }
                     is Screen.Stub -> {
                         StubScreen(
