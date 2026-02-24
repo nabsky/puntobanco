@@ -14,6 +14,7 @@ import com.zorindisplays.baccarat.ui.screens.CloseTableScreen
 import com.zorindisplays.baccarat.ui.screens.MainScreen
 import com.zorindisplays.baccarat.ui.screens.MenuItem
 import com.zorindisplays.baccarat.ui.screens.MenuScreen
+import com.zorindisplays.baccarat.ui.screens.SettingsScreen
 import com.zorindisplays.baccarat.ui.screens.StubScreen
 import com.zorindisplays.baccarat.ui.screens.UpgradeScreen
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
@@ -24,6 +25,7 @@ private sealed class Screen {
     data object Main : Screen()
     data object Menu : Screen()
     data object CloseTable : Screen()
+    data object Settings : Screen()
     data object Upgrade : Screen()
     data class Stub(val title: String) : Screen()
 }
@@ -73,7 +75,7 @@ fun App() {
                                     }
 
                                     MenuItem.History  -> screen = Screen.Stub("HISTORY")
-                                    MenuItem.Settings -> screen = Screen.Stub("SETTINGS")
+                                    MenuItem.Settings -> screen = Screen.Settings
                                     MenuItem.Upgrade  -> screen = Screen.Upgrade
                                     MenuItem.Exit     -> screen = Screen.Main
                                 }
@@ -87,6 +89,20 @@ fun App() {
 
                     Screen.Upgrade -> {
                         UpgradeScreen(onExit = { screen = Screen.Menu })
+                    }
+
+                    Screen.Settings -> {
+                        SettingsScreen(
+                            initialSettings = settings,
+                            onSave = { newSettings ->
+                                settings = newSettings
+                                storage.saveSettings(newSettings)
+                                screen = Screen.Menu
+                            },
+                            onExit = {
+                                screen = Screen.Menu
+                            }
+                        )
                     }
 
                     is Screen.Stub -> {

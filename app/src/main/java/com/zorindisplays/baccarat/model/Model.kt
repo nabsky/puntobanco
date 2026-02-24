@@ -91,10 +91,8 @@ enum class ColorScheme {
 @Serializable
 enum class InputType {
     KEYPAD,
-    KEYPAD_SCORE,
     SMARTSHOE,
     ISHOE,
-    VOICE,
     API
 }
 
@@ -125,7 +123,7 @@ data class Settings(
     val showNatural: Boolean = true, // показывать ли натуральные победы
     val shoeFromZero: Boolean = true,
     val handFromZero: Boolean = true,
-    val inputType: InputType = InputType.KEYPAD,
+    val inputType: InputType = InputType.KEYPAD, // тип ввода результатов (KEYPAD, SMARTSHOE, ISHOE, API)
 
     val showScore: Boolean = false, // показывать ли очки на табло
     val showGrid: Boolean = true, // показывать ли сетку на табло
