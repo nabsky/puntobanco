@@ -35,6 +35,7 @@ fun App() {
 
     var settings by remember { mutableStateOf(Settings()) }
     var screen by remember { mutableStateOf<Screen>(Screen.Main) }
+    var demoRequestId by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
         settings = storage.loadSettings() ?: Settings()
@@ -54,30 +55,40 @@ fun App() {
                     Screen.Main -> {
                         MainScreen(
                             settings = settings,
-                            onOpenMenu = { screen = Screen.Menu } // ✅ добавим параметр
+                            onOpenMenu = { screen = Screen.Menu },
+                            demoRequestId = demoRequestId, // ✅ ДОБАВИЛИ
                         )
                     }
+
                     Screen.Menu -> {
                         MenuScreen(
                             onExit = { screen = Screen.Main },
                             onOpen = { item ->
-                                screen = when (item) {
-                                    MenuItem.CloseTable -> Screen.CloseTable
-                                    MenuItem.Demo      -> Screen.Stub("DEMO")
-                                    MenuItem.History   -> Screen.Stub("HISTORY")
-                                    MenuItem.Settings  -> Screen.Stub("SETTINGS")
-                                    MenuItem.Upgrade   -> Screen.Upgrade
-                                    MenuItem.Exit      -> Screen.Main
+                                when (item) {
+                                    MenuItem.CloseTable -> screen = Screen.CloseTable
+
+                                    MenuItem.Demo -> {
+                                        demoRequestId++       // ✅ триггер для MainScreen
+                                        screen = Screen.Main  // ✅ вернулись в игру
+                                    }
+
+                                    MenuItem.History  -> screen = Screen.Stub("HISTORY")
+                                    MenuItem.Settings -> screen = Screen.Stub("SETTINGS")
+                                    MenuItem.Upgrade  -> screen = Screen.Upgrade
+                                    MenuItem.Exit     -> screen = Screen.Main
                                 }
                             }
                         )
                     }
+
                     Screen.CloseTable -> {
                         CloseTableScreen(onExitToGame = { screen = Screen.Main })
                     }
+
                     Screen.Upgrade -> {
                         UpgradeScreen(onExit = { screen = Screen.Menu })
                     }
+
                     is Screen.Stub -> {
                         StubScreen(
                             title = s.title,

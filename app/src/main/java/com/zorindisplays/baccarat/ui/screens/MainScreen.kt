@@ -130,7 +130,7 @@ private fun beadTargetForNewResult(
 }
 
 @Composable
-fun MainScreen(settings: Settings, onOpenMenu: () -> Unit) {
+fun MainScreen(settings: Settings, onOpenMenu: () -> Unit, demoRequestId: Int) {
     val s = LocalStrings.current
 
     // ✅ LayoutSpec (MODERN / CLASSIC)
@@ -236,11 +236,10 @@ fun MainScreen(settings: Settings, onOpenMenu: () -> Unit) {
         emulator = Emulator()
     }
 
-    fun startDemoNow() {
+    fun startDemoNow(startShoeNumber: Int, startHandNumber: Int) {
         demoJob?.cancel()
         demoJob = null
 
-        // каждый старт = новый Emulator
         emulator.stop()
         emulator = Emulator()
 
@@ -248,19 +247,22 @@ fun MainScreen(settings: Settings, onOpenMenu: () -> Unit) {
 
         demoMode = true
 
-        val startShoe = shoeHistory.shoeNumber
-        val startHand = (shoeHistory.results.size + 1).coerceAtLeast(1)
-
         demoJob = scope.launch {
             emulator.start(
                 scope = this,
-                startShoeNumber = startShoe,
-                startHandNumber = startHand
+                startShoeNumber = startShoeNumber,
+                startHandNumber = startHandNumber
             )
             emulator.events.collect { ev ->
                 demoQueue.send(ev)
             }
         }
+    }
+
+    fun startDemoNow() {
+        val startShoe = shoeHistory.shoeNumber
+        val startHand = (shoeHistory.results.size + 1).coerceAtLeast(1)
+        startDemoNow(startShoe, startHand)
     }
 
     // load once
@@ -302,6 +304,19 @@ fun MainScreen(settings: Settings, onOpenMenu: () -> Unit) {
         uiHandNumber = uiHandNumberValue(0)
 
         beadHideLastVisible = false
+    }
+
+    var lastDemoRequestId by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(demoRequestId) {
+        if (demoRequestId == 0) return@LaunchedEffect
+        if (demoRequestId == lastDemoRequestId) return@LaunchedEffect
+        lastDemoRequestId = demoRequestId
+
+        if (demoMode) stopDemoImmediately()
+
+        clearForNewHistory(newShoeNumber = 1)        // ✅ reset
+        startDemoNow(startShoeNumber = 1, startHandNumber = 1) // ✅ demo
     }
 
     fun hasActiveInput(): Boolean {
