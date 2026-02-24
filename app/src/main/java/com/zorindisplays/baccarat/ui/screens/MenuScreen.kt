@@ -3,6 +3,8 @@ package com.zorindisplays.baccarat.ui.screens
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.*
@@ -29,10 +31,6 @@ fun MenuScreen(
     onExit: () -> Unit,
     onOpen: (MenuItem) -> Unit,
 ) {
-    // визуальная сетка 3x2: (левая, правая)
-    // 1 4
-    // 2 5
-    // 3 0
     val grid = remember {
         listOf(
             MenuItem.CloseTable, MenuItem.Settings,
@@ -41,15 +39,14 @@ fun MenuScreen(
         )
     }
 
-    // порядок обхода по кругу: 1-2-3-4-5-0
     val cycle = remember {
         listOf(
-            MenuItem.CloseTable, // 1
-            MenuItem.Demo,       // 2
-            MenuItem.History,    // 3
-            MenuItem.Settings,   // 4
-            MenuItem.Upgrade,    // 5
-            MenuItem.Exit        // 0
+            MenuItem.CloseTable,
+            MenuItem.Demo,
+            MenuItem.History,
+            MenuItem.Settings,
+            MenuItem.Upgrade,
+            MenuItem.Exit
         )
     }
 
@@ -73,13 +70,11 @@ fun MenuScreen(
 
     fun handleKey(keyCode: Int) {
         when (keyCode) {
-            // "+" = вперед по циклу
             AndroidKeyEvent.KEYCODE_PLUS,
             AndroidKeyEvent.KEYCODE_EQUALS,
             AndroidKeyEvent.KEYCODE_NUMPAD_ADD,
             AndroidKeyEvent.KEYCODE_DPAD_DOWN -> next()
 
-            // "-" = назад по циклу
             AndroidKeyEvent.KEYCODE_MINUS,
             AndroidKeyEvent.KEYCODE_NUMPAD_SUBTRACT,
             AndroidKeyEvent.KEYCODE_DPAD_UP -> prev()
@@ -105,7 +100,6 @@ fun MenuScreen(
 
     val border = Color.White.copy(alpha = 0.65f)
     val focusedBg = Color(0xFF1FA7FF).copy(alpha = 0.35f)
-
     val gap = 22.dp
 
     Column(
@@ -114,48 +108,41 @@ fun MenuScreen(
             .padding(horizontal = 64.dp, vertical = 56.dp),
         verticalArrangement = Arrangement.spacedBy(gap)
     ) {
-        // 3 строки, 2 столбца — одинаковые размеры через weight
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-            MenuButton(
-                item = grid[0],
-                focused = focusedItem == grid[0],
-                border = border,
-                focusedBg = focusedBg,
-                modifier = Modifier.weight(1f)
-            )
-            MenuButton(
-                item = grid[1],
-                focused = focusedItem == grid[1],
-                border = border,
-                focusedBg = focusedBg,
-                modifier = Modifier.weight(1f)
-            )
+            MenuButton(grid[0], focusedItem == grid[0], border, focusedBg, Modifier.weight(1f)) { activate(grid[0]) }
+            MenuButton(grid[1], focusedItem == grid[1], border, focusedBg, Modifier.weight(1f)) { activate(grid[1]) }
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-            MenuButton(grid[2], focusedItem == grid[2], border, focusedBg, Modifier.weight(1f))
-            MenuButton(grid[3], focusedItem == grid[3], border, focusedBg, Modifier.weight(1f))
+            MenuButton(grid[2], focusedItem == grid[2], border, focusedBg, Modifier.weight(1f)) { activate(grid[2]) }
+            MenuButton(grid[3], focusedItem == grid[3], border, focusedBg, Modifier.weight(1f)) { activate(grid[3]) }
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-            MenuButton(grid[4], focusedItem == grid[4], border, focusedBg, Modifier.weight(1f))
-            MenuButton(grid[5], focusedItem == grid[5], border, focusedBg, Modifier.weight(1f))
+            MenuButton(grid[4], focusedItem == grid[4], border, focusedBg, Modifier.weight(1f)) { activate(grid[4]) }
+            MenuButton(grid[5], focusedItem == grid[5], border, focusedBg, Modifier.weight(1f)) { activate(grid[5]) }
         }
     }
 }
+
 @Composable
 private fun MenuButton(
     item: MenuItem,
     focused: Boolean,
     border: Color,
     focusedBg: Color,
-    modifier: Modifier
+    modifier: Modifier,
+    onClick: () -> Unit
 ) {
     Box(
         modifier = modifier
             .height(150.dp)
             .border(2.dp, border)
             .background(if (focused) focusedBg else Color.Transparent)
+            .clickable(
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() }
+            ) { onClick() }
             .padding(horizontal = 20.dp, vertical = 16.dp),
         contentAlignment = Alignment.CenterStart
     ) {
