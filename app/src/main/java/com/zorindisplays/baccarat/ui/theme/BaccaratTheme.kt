@@ -42,7 +42,8 @@ enum class BackgroundEffect {
     IVORY_PAPER,
     RUBY_VELVET,
     EMERALD_FELT,
-    GOLD_LUXURY
+    GOLD_LUXURY,
+    OBSIDIAN_GLASS
 }
 
 @Immutable

@@ -244,12 +244,64 @@ fun themeGold(): BaccaratThemeTokens = BaccaratThemeTokens(
     )
 )
 
+fun themeObsidian(): BaccaratThemeTokens = BaccaratThemeTokens(
+    colors = BaccaratColors(
+
+        // 🖤 база — почти чёрный, но НЕ #000000
+        screenBackground = Color(0xFF050507),
+        roadBackground   = Color(0xFF111113),
+
+        // 🎯 акценты (чуть более “электронные”)
+        bankerColor  = Color(0xFFC1121F),   // твой красный уже хороший
+        playerColor  = Color(0xFF3B82F6),   // electric / sapphire blue
+        tieColor     = Color(0xFF2E7D32),
+
+        // 💎 холодное золото вместо тёплого
+        naturalColor = Color(0xFFE6C27A),
+
+        // ✨ текст
+        textPrimaryColor   = Color(0xFFF5F7FA),
+        textSecondaryColor = Color(0xFF7C8796),
+
+        // 👑 логотип — тут Obsidian раскрывается максимально
+        logoPrimaryColor   = Color(0xFFE6C27A),
+        logoSecondaryColor = Color(0xFFF5F7FA),
+
+        // 🪞 стеклянная глубина (очень важный момент)
+        screenBackgroundBrush = Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFF0B0B0E),  // верхний мягкий хайлайт
+                Color(0xFF050507),  // база
+                Color(0xFF000000)   // низ чуть глубже
+            )
+        ),
+
+        backgroundEffect = BackgroundEffect.OBSIDIAN_GLASS,
+
+        // ✅ NEW (если у тебя уже вынесен grid цвет — идеально сюда)
+        gridLineColor = Color(0xFF1F2328)
+    ),
+
+    typography = BaccaratTypography(
+        minMaxLabel  = BaseTextStyle.copy(fontSize = 20.sp),
+        minMaxValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        tableLabel   = BaseTextStyle.copy(fontSize = 20.sp),
+        tableValue   = BaseTextStyle.copy(fontSize = 80.sp),
+        resultTitle  = BaseTextStyle.copy(fontSize = 20.sp),
+        resultValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        pairTitle    = BaseTextStyle.copy(fontSize = 20.sp),
+        pairValue    = BaseTextStyle.copy(fontSize = 40.sp),
+        beadRoadItem = BaseTextStyle.copy(fontSize = 30.sp),
+    )
+)
+
 fun tokensForScheme(scheme: ColorScheme): BaccaratThemeTokens = when (scheme) {
     ColorScheme.CLASSIC  -> classicTheme()
     ColorScheme.IVORY    -> themeIvory()
     ColorScheme.RUBY     -> themeRuby()
     ColorScheme.EMERALD  -> themeEmerald()
     ColorScheme.GOLD     -> themeGold()
+    ColorScheme.OBSIDIAN -> themeObsidian()
 }
 
 private enum class NoiseMode { LIGHT, MID, DARK }
@@ -557,6 +609,80 @@ fun Modifier.goldLuxuryOverlay(
     }
 }
 
+fun Modifier.obsidianGlassOverlay(
+    anchorPx: Offset,
+    topGlowAlpha: Float = 0.07f,
+    noiseAlpha: Float = 0.028f,
+    vignetteAlpha: Float = 0.18f,
+    seed: Int = 4242
+): Modifier = this.drawWithCache {
+
+    // 1) базовая глубина (лак)
+    val base = Brush.verticalGradient(
+        colors = listOf(
+            Color(0xFF15171A), // верх чуть светлее
+            Color(0xFF0B0C0F)  // низ глубже
+        )
+    )
+
+    // 2) верхний студийный свет (самая важная часть Obsidian)
+    val topGlow = Brush.radialGradient(
+        colors = listOf(
+            Color(0xFFFFE6B0).copy(alpha = topGlowAlpha), // тёплый “lux” блик
+            Color.Transparent
+        ),
+        center = Offset(size.width * 0.5f, -size.height * 0.55f),
+        radius = size.maxDimension * 1.45f
+    )
+
+    // 3) микро-текстура (лак/стекло)
+    val noiseBmp = generateNoiseBitmap(
+        width = 160,
+        height = 160,
+        alpha = noiseAlpha,
+        seed = seed,
+        mode = NoiseMode.DARK
+    )
+
+    // 4) лёгкое затемнение низа (добавляет веса)
+    val vignette = Brush.verticalGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color.Black.copy(alpha = vignetteAlpha)
+        )
+    )
+
+    val anchorGlow = Brush.radialGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.03f),
+            Color.Transparent
+        ),
+        center = anchorPx,
+        radius = size.minDimension * 0.9f
+    )
+
+    onDrawWithContent {
+        // фон рисуем ДО контента
+        drawRect(base)
+        drawRect(topGlow)
+        drawRect(anchorGlow)
+
+        // UI
+        drawContent()
+
+        // поверх UI — микрофактура лака
+        drawImage(
+            image = noiseBmp,
+            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+            blendMode = BlendMode.Softlight,
+            alpha = 1f
+        )
+
+        // и только потом виньетка
+        drawRect(vignette, blendMode = BlendMode.Multiply)
+    }
+}
+
 fun Modifier.themeBackgroundOverlay(
     colors: BaccaratColors,
     anchorPx: Offset
@@ -568,5 +694,6 @@ fun Modifier.themeBackgroundOverlay(
         BackgroundEffect.RUBY_VELVET -> this.rubyVelvetOverlay(anchorPx)
         BackgroundEffect.EMERALD_FELT -> this.emeraldFeltOverlay(anchorPx)
         BackgroundEffect.GOLD_LUXURY -> this.goldLuxuryOverlay(anchorPx)
+        BackgroundEffect.OBSIDIAN_GLASS -> this.obsidianGlassOverlay(anchorPx)
     }
 }
