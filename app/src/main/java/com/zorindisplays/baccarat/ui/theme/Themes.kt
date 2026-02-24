@@ -218,7 +218,7 @@ fun themeGold(): BaccaratThemeTokens = BaccaratThemeTokens(
             colors = listOf(
                 Color(0xFF000000),
                 Color(0xFF0A0A0B),
-                Color(0xFF1A1A1A)
+                Color(0xFF141414)
             ),
             start = Offset.Zero,
             end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
@@ -492,7 +492,7 @@ fun Modifier.emeraldFeltOverlay(
 
 fun Modifier.goldLuxuryOverlay(
     anchorPx: Offset,
-    glowAlpha: Float = 0.24f,
+    glowAlpha: Float = 0.14f,
     shimmerAlpha: Float = 0.06f,
     seed: Int = 999
 ): Modifier = this.drawWithCache {
@@ -504,7 +504,7 @@ fun Modifier.goldLuxuryOverlay(
             Color.Transparent
         ),
         center = anchorPx,
-        radius = size.minDimension * 0.9f
+        radius = size.minDimension * 0.68f
     )
 
     // ✅ металлическая текстура (очень subtle)
@@ -514,6 +514,16 @@ fun Modifier.goldLuxuryOverlay(
         alpha = shimmerAlpha,
         seed = seed,
         mode = NoiseMode.LIGHT
+    )
+
+    val lightSweep = Brush.linearGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color.White.copy(alpha = 0.035f),
+            Color.Transparent
+        ),
+        start = Offset(0f, 0f),
+        end = Offset(size.width, size.height)
     )
 
     onDrawWithContent {
@@ -527,6 +537,8 @@ fun Modifier.goldLuxuryOverlay(
             blendMode = BlendMode.Softlight, // выглядит максимально «металл»
             alpha = 1f
         )
+
+        drawRect(lightSweep, blendMode = BlendMode.Softlight)
     }
 }
 
