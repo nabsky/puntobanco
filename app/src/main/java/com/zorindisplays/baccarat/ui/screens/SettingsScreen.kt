@@ -522,9 +522,18 @@ fun SettingsScreen(
                 val w = (maxWidth - btnGap * 2) / 3
 
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(btnGap)) {
-                    BottomButtonCompact(w, "SAVE", "ENTER", focused = currentField() == FieldId.SAVE, focusedBg = focusedBg) { focusTo(FieldId.SAVE) }
-                    BottomButtonCompact(w, "RESTORE", "ENTER", focused = currentField() == FieldId.RESTORE, focusedBg = focusedBg) { focusTo(FieldId.RESTORE) }
-                    BottomButtonCompact(w, "EXIT", "ESC / ENTER", focused = currentField() == FieldId.EXIT, focusedBg = focusedBg) { focusTo(FieldId.EXIT) }
+                    BottomButtonCompact(w, "SAVE", "ENTER", focused = currentField() == FieldId.SAVE, focusedBg = focusedBg) {
+                        focusTo(FieldId.SAVE)
+                        doSave()
+                    }
+                    BottomButtonCompact(w, "RESTORE", "ENTER", focused = currentField() == FieldId.RESTORE, focusedBg = focusedBg) {
+                        focusTo(FieldId.RESTORE)
+                        doRestoreDraft()
+                    }
+                    BottomButtonCompact(w, "EXIT", "ESC / ENTER", focused = currentField() == FieldId.EXIT, focusedBg = focusedBg) {
+                        focusTo(FieldId.EXIT)
+                        onExit()
+                    }
                 }
             }
         }
