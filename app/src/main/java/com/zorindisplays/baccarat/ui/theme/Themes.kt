@@ -118,8 +118,8 @@ fun themeIvory(): BaccaratThemeTokens = BaccaratThemeTokens(
 fun themeRuby(): BaccaratThemeTokens = BaccaratThemeTokens(
     colors = BaccaratColors(
         // ✅ глубокий рубиновый фон
-        screenBackground    = Color(0xFF7A0C2E),
-        roadBackground      = Color(0xFFFFFFFF),
+        screenBackground = Color(0xFF5E0B26),
+        roadBackground = Color(0xFFFFF7F7),
 
         // ✅ насыщенные, но читаемые акценты
         bankerColor         = Color(0xFFC1121F), // красный
@@ -128,24 +128,21 @@ fun themeRuby(): BaccaratThemeTokens = BaccaratThemeTokens(
         naturalColor        = Color(0xFFFFD54F), // золото
 
         // ✅ текст на тёмном фоне
-        textPrimaryColor    = Color(0xFFFFFFFF),
-        textSecondaryColor  = Color(0xFFE5E7EB),
+        textPrimaryColor   = Color(0xFFFFF4F6),
+        textSecondaryColor = Color(0xFFFFD6DE),
 
         // ✅ логотип в «золото + белый»
         logoPrimaryColor    = Color(0xFFFFD54F),
         logoSecondaryColor  = Color(0xFFFFFFFF),
 
-        screenBackgroundBrush = Brush.linearGradient(
+        screenBackgroundBrush = Brush.verticalGradient(
             colors = listOf(
-                Color(0xFF2A0613),
-                Color(0xFF7A0C2E),
-                Color(0xFF3A0718)
-            ),
-            start = Offset.Zero,
-            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+                Color(0xFF7A0C2E),   // верх — насыщенный рубин
+                Color(0xFF5A0A24),   // низ — темнее, винный
+            )
         ),
         backgroundEffect = BackgroundEffect.RUBY_VELVET,
-        gridLineColor = Color(0xFF1E293B),
+        gridLineColor = Color(0xFFFFE4EC).copy(alpha = 0.08f),
         gridStrokePx = 1f
     ),
     typography = BaccaratTypography(
@@ -439,11 +436,11 @@ fun Modifier.rubyVelvetOverlay(
 
     val glow = Brush.radialGradient(
         colors = listOf(
-            Color(0xFFFF5A7A).copy(alpha = glowAlpha),
+            Color(0xFFFFE7EB).copy(alpha = 0.12f), // мягкий розово-белый
             Color.Transparent
         ),
-        center = glowCenter,
-        radius = size.minDimension * 0.95f
+        center = anchorPx,
+        radius = size.minDimension * 0.85f
     )
 
     val sparkBmp = generateSparkleBitmap(
@@ -452,6 +449,15 @@ fun Modifier.rubyVelvetOverlay(
         alpha = sparkleAlpha,
         seed = seed,
         density = 0.006f
+    )
+
+    val vignette = Brush.radialGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color.Black.copy(alpha = 0.18f)
+        ),
+        center = anchorPx,
+        radius = size.maxDimension * 0.9f
     )
 
     onDrawWithContent {
@@ -463,6 +469,7 @@ fun Modifier.rubyVelvetOverlay(
             blendMode = BlendMode.Screen,
             alpha = 1f
         )
+        drawRect(vignette)
     }
 }
 
