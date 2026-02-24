@@ -1,12 +1,24 @@
 package com.zorindisplays.baccarat.ui.theme
 
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageBitmapConfig
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
 import com.zorindisplays.baccarat.R
 import com.zorindisplays.baccarat.model.ColorScheme
+import kotlin.random.Random
 
 val AppFontFamily = FontFamily(
     Font(R.font.montserrat_bold),
@@ -29,7 +41,17 @@ fun classicTheme(): BaccaratThemeTokens = BaccaratThemeTokens(
         textPrimaryColor    = Color(0xFFFFFFFF),
         textSecondaryColor  = Color(0xFFCCCCCC),
         logoPrimaryColor    = Color(0xFFFFD54F),
-        logoSecondaryColor  = Color(0xFFFFFFFF)
+        logoSecondaryColor  = Color(0xFFFFFFFF),
+        screenBackgroundBrush = Brush.linearGradient(
+            colors = listOf(
+                Color(0xFF050A14),
+                Color(0xFF0B1326),
+                Color(0xFF0F172A)
+            ),
+            start = Offset.Zero,
+            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+        ),
+        backgroundEffect = BackgroundEffect.CLASSIC_LUXURY
     ),
     typography = BaccaratTypography(
         minMaxLabel     = BaseTextStyle.copy(fontSize = 20.sp),
@@ -62,7 +84,19 @@ fun themeIvory(): BaccaratThemeTokens = BaccaratThemeTokens(
 
         // ✅ логотип под светлую тему
         logoPrimaryColor    = Color(0xFF1F2937), // графит
-        logoSecondaryColor  = Color(0xFFD4AF37)  // тёплое золото
+        logoSecondaryColor  = Color(0xFFD4AF37),  // тёплое золото
+
+        screenBackgroundBrush = Brush.linearGradient(
+            colors = listOf(
+                Color(0xFFFFFBF5),
+                Color(0xFFF4F1EA),
+                Color(0xFFEDE6DA)
+            ),
+            start = Offset.Zero,
+            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+        ),
+        backgroundEffect = BackgroundEffect.IVORY_PAPER
+
     ),
     typography = BaccaratTypography(
         minMaxLabel     = BaseTextStyle.copy(fontSize = 20.sp),
@@ -95,7 +129,18 @@ fun themeRuby(): BaccaratThemeTokens = BaccaratThemeTokens(
 
         // ✅ логотип в «золото + белый»
         logoPrimaryColor    = Color(0xFFFFD54F),
-        logoSecondaryColor  = Color(0xFFFFFFFF)
+        logoSecondaryColor  = Color(0xFFFFFFFF),
+
+        screenBackgroundBrush = Brush.linearGradient(
+            colors = listOf(
+                Color(0xFF2A0613),
+                Color(0xFF7A0C2E),
+                Color(0xFF3A0718)
+            ),
+            start = Offset.Zero,
+            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+        ),
+        backgroundEffect = BackgroundEffect.RUBY_VELVET
     ),
     typography = BaccaratTypography(
         minMaxLabel     = BaseTextStyle.copy(fontSize = 20.sp),
@@ -124,7 +169,62 @@ fun themeEmerald(): BaccaratThemeTokens = BaccaratThemeTokens(
         textSecondaryColor  = Color(0xFFD1D5DB),
 
         logoPrimaryColor    = Color(0xFFFFD54F),
-        logoSecondaryColor  = Color(0xFFFFFFFF)
+        logoSecondaryColor  = Color(0xFFFFFFFF),
+
+        screenBackgroundBrush = Brush.linearGradient(
+            colors = listOf(
+                Color(0xFF041B14),
+                Color(0xFF0B3D2E),
+                Color(0xFF05251C)
+            ),
+            start = Offset.Zero,
+            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+        ),
+        backgroundEffect = BackgroundEffect.EMERALD_FELT
+    ),
+    typography = BaccaratTypography(
+        minMaxLabel  = BaseTextStyle.copy(fontSize = 20.sp),
+        minMaxValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        tableLabel   = BaseTextStyle.copy(fontSize = 20.sp),
+        tableValue   = BaseTextStyle.copy(fontSize = 80.sp),
+        resultTitle  = BaseTextStyle.copy(fontSize = 20.sp),
+        resultValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        pairTitle    = BaseTextStyle.copy(fontSize = 20.sp),
+        pairValue    = BaseTextStyle.copy(fontSize = 40.sp),
+        beadRoadItem = BaseTextStyle.copy(fontSize = 30.sp),
+    )
+)
+
+fun themeGold(): BaccaratThemeTokens = BaccaratThemeTokens(
+    colors = BaccaratColors(
+        screenBackground    = Color(0xFF0A0A0B), // premium black
+        roadBackground      = Color(0xFF121212), // чуть светлее для глубины
+
+        bankerColor         = Color(0xFFC1121F),
+        playerColor         = Color(0xFF3B82F6),
+
+        tieColor            = Color(0xFF2E7D32),
+
+        // ✅ главное золото
+        naturalColor        = Color(0xFFE6C27A), // matte luxury gold
+
+        textPrimaryColor    = Color(0xFFFFFBEB), // тёплый почти белый
+        textSecondaryColor  = Color(0xFFBFA76A), // gold-muted
+
+        logoPrimaryColor    = Color(0xFFE6C27A),
+        logoSecondaryColor  = Color(0xFFFFFBEB),
+
+        screenBackgroundBrush = Brush.linearGradient(
+            colors = listOf(
+                Color(0xFF000000),
+                Color(0xFF0A0A0B),
+                Color(0xFF1A1A1A)
+            ),
+            start = Offset.Zero,
+            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+        ),
+
+        backgroundEffect = BackgroundEffect.GOLD_LUXURY
     ),
     typography = BaccaratTypography(
         minMaxLabel  = BaseTextStyle.copy(fontSize = 20.sp),
@@ -144,4 +244,302 @@ fun tokensForScheme(scheme: ColorScheme): BaccaratThemeTokens = when (scheme) {
     ColorScheme.IVORY    -> themeIvory()
     ColorScheme.RUBY     -> themeRuby()
     ColorScheme.EMERALD  -> themeEmerald()
+    ColorScheme.GOLD     -> themeGold()
+}
+
+private enum class NoiseMode { LIGHT, MID, DARK }
+
+private fun generateNoiseBitmap(
+    width: Int,
+    height: Int,
+    alpha: Float,
+    seed: Int,
+    mode: NoiseMode
+): ImageBitmap {
+    val r = Random(seed)
+    val bmp = ImageBitmap(width, height, ImageBitmapConfig.Argb8888)
+    val canvas = Canvas(bmp)
+    val paint = Paint().apply { isAntiAlias = false }
+
+    val (minV, maxV) = when (mode) {
+        NoiseMode.LIGHT -> 185 to 255
+        NoiseMode.MID   -> 160 to 235
+        NoiseMode.DARK  -> 120 to 210
+    }
+
+    for (y in 0 until height) {
+        for (x in 0 until width) {
+            val v = r.nextInt(minV, maxV)
+            paint.color = Color(v, v, v, (alpha * 255f).toInt().coerceIn(0, 255))
+            canvas.drawRect(Rect(x.toFloat(), y.toFloat(), x + 1f, y + 1f), paint)
+        }
+    }
+    return bmp
+}
+
+private fun generateSparkleBitmap(
+    width: Int,
+    height: Int,
+    alpha: Float,
+    seed: Int,
+    density: Float
+): ImageBitmap {
+    val r = Random(seed)
+    val bmp = ImageBitmap(width, height, ImageBitmapConfig.Argb8888)
+    val canvas = Canvas(bmp)
+    val paint = Paint().apply { isAntiAlias = false }
+
+    val total = width * height
+    val points = (total * density).toInt().coerceAtLeast(1)
+
+    // фон прозрачный (по умолчанию нули)
+    repeat(points) {
+        val x = r.nextInt(0, width)
+        val y = r.nextInt(0, height)
+
+        // часть точек ярче (как “искры”)
+        val bright = if (r.nextFloat() < 0.15f) 255 else r.nextInt(210, 250)
+        val a = ((alpha * 255f) * if (bright == 255) 1.0f else 0.6f).toInt().coerceIn(0, 255)
+
+        paint.color = Color(bright, bright, bright, a)
+        canvas.drawRect(Rect(x.toFloat(), y.toFloat(), x + 1f, y + 1f), paint)
+
+        // иногда маленький “крестик” 3px
+        if (bright == 255 && r.nextFloat() < 0.35f) {
+            paint.color = Color(255, 255, 255, (a * 0.7f).toInt())
+            if (x + 1 < width) canvas.drawRect(Rect((x + 1).toFloat(), y.toFloat(), x + 2f, y + 1f), paint)
+            if (x - 1 >= 0)    canvas.drawRect(Rect((x - 1).toFloat(), y.toFloat(), x.toFloat(), y + 1f), paint)
+            if (y + 1 < height) canvas.drawRect(Rect(x.toFloat(), (y + 1).toFloat(), x + 1f, y + 2f), paint)
+            if (y - 1 >= 0)    canvas.drawRect(Rect(x.toFloat(), (y - 1).toFloat(), x + 1f, y.toFloat()), paint)
+        }
+    }
+    return bmp
+}
+
+private fun generateWeaveBitmap(
+    width: Int,
+    height: Int,
+    alpha: Float,
+    seed: Int
+): ImageBitmap {
+    val r = Random(seed)
+    val bmp = ImageBitmap(width, height, ImageBitmapConfig.Argb8888)
+    val canvas = Canvas(bmp)
+    val paint = Paint().apply { isAntiAlias = false }
+
+    // “ткань”: диагональные полосы + лёгкий микрошум
+    val a = (alpha * 255f).toInt().coerceIn(0, 255)
+
+    for (y in 0 until height) {
+        for (x in 0 until width) {
+            val diag = (x + y) % 10
+            val band = when {
+                diag == 0 -> 225
+                diag == 1 -> 210
+                diag == 2 -> 195
+                else -> 180
+            }
+            val jitter = r.nextInt(-10, 11)
+            val v = (band + jitter).coerceIn(140, 240)
+
+            paint.color = Color(v, v, v, a)
+            canvas.drawRect(Rect(x.toFloat(), y.toFloat(), x + 1f, y + 1f), paint)
+        }
+    }
+    return bmp
+}
+
+fun Modifier.classicLuxuryOverlay(
+    anchorPx: Offset,
+    spotlightAlpha: Float = 0.18f,
+    noiseAlpha: Float = 0.040f,
+    seed: Int = 1337
+): Modifier = this.drawWithCache {
+    val spotlight = Brush.radialGradient(
+        colors = listOf(
+            Color.White.copy(alpha = spotlightAlpha),
+            Color.Transparent
+        ),
+        center = anchorPx,
+        radius = size.minDimension * 0.95f
+    )
+
+    val noiseBmp = generateNoiseBitmap(
+        width = 96,
+        height = 96,
+        alpha = noiseAlpha,
+        seed = seed,
+        mode = NoiseMode.LIGHT
+    )
+
+    onDrawWithContent {
+        drawContent()
+        drawRect(brush = spotlight)
+        drawImage(
+            image = noiseBmp,
+            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+            blendMode = BlendMode.Overlay,
+            alpha = 1f
+        )
+    }
+}
+
+fun Modifier.ivoryPaperOverlay(
+    anchorPx: Offset,
+    vignetteAlpha: Float = 0.10f,
+    grainAlpha: Float = 0.055f,
+    seed: Int = 2024
+): Modifier = this.drawWithCache {
+    val vignette = Brush.radialGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color(0xFF6B4E2E).copy(alpha = vignetteAlpha)
+        ),
+        center = anchorPx,
+        radius = size.maxDimension * 0.75f
+    )
+
+    val grainBmp = generateNoiseBitmap(
+        width = 128,
+        height = 128,
+        alpha = grainAlpha,
+        seed = seed,
+        mode = NoiseMode.MID
+    )
+
+    onDrawWithContent {
+        drawContent()
+        drawRect(brush = vignette)
+        drawImage(
+            image = grainBmp,
+            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+            blendMode = BlendMode.Multiply,
+            alpha = 1f
+        )
+    }
+}
+
+fun Modifier.rubyVelvetOverlay(
+    anchorPx: Offset,
+    glowAlpha: Float = 0.20f,
+    sparkleAlpha: Float = 0.10f,
+    seed: Int = 777
+): Modifier = this.drawWithCache {
+    val glowCenter = Offset(anchorPx.x, anchorPx.y + size.height * 0.08f)
+
+    val glow = Brush.radialGradient(
+        colors = listOf(
+            Color(0xFFFF5A7A).copy(alpha = glowAlpha),
+            Color.Transparent
+        ),
+        center = glowCenter,
+        radius = size.minDimension * 0.95f
+    )
+
+    val sparkBmp = generateSparkleBitmap(
+        width = 128,
+        height = 128,
+        alpha = sparkleAlpha,
+        seed = seed,
+        density = 0.006f
+    )
+
+    onDrawWithContent {
+        drawContent()
+        drawRect(brush = glow)
+        drawImage(
+            image = sparkBmp,
+            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+            blendMode = BlendMode.Screen,
+            alpha = 1f
+        )
+    }
+}
+
+fun Modifier.emeraldFeltOverlay(
+    anchorPx: Offset,
+    feltAlpha: Float = 0.10f,
+    weaveAlpha: Float = 0.055f,
+    seed: Int = 31415
+): Modifier = this.drawWithCache {
+    val feltGlow = Brush.radialGradient(
+        colors = listOf(
+            Color(0xFF6EE7B7).copy(alpha = feltAlpha),
+            Color.Transparent
+        ),
+        center = anchorPx,
+        radius = size.minDimension * 0.95f
+    )
+
+    val weaveBmp = generateWeaveBitmap(
+        width = 160,
+        height = 160,
+        alpha = weaveAlpha,
+        seed = seed
+    )
+
+    onDrawWithContent {
+        drawContent()
+        drawRect(brush = feltGlow)
+        drawImage(
+            image = weaveBmp,
+            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+            blendMode = BlendMode.Overlay,
+            alpha = 1f
+        )
+    }
+}
+
+fun Modifier.goldLuxuryOverlay(
+    anchorPx: Offset,
+    glowAlpha: Float = 0.24f,
+    shimmerAlpha: Float = 0.06f,
+    seed: Int = 999
+): Modifier = this.drawWithCache {
+
+    // ✅ золотой glow от логотипа
+    val glow = Brush.radialGradient(
+        colors = listOf(
+            Color(0xFFFFE6A3).copy(alpha = glowAlpha), // мягкий gold highlight
+            Color.Transparent
+        ),
+        center = anchorPx,
+        radius = size.minDimension * 0.9f
+    )
+
+    // ✅ металлическая текстура (очень subtle)
+    val shimmerBmp = generateNoiseBitmap(
+        width = 180,
+        height = 180,
+        alpha = shimmerAlpha,
+        seed = seed,
+        mode = NoiseMode.LIGHT
+    )
+
+    onDrawWithContent {
+        drawContent()
+
+        drawRect(glow)
+
+        drawImage(
+            image = shimmerBmp,
+            dstSize = IntSize(size.width.toInt(), size.height.toInt()),
+            blendMode = BlendMode.Softlight, // выглядит максимально «металл»
+            alpha = 1f
+        )
+    }
+}
+
+fun Modifier.themeBackgroundOverlay(
+    colors: BaccaratColors,
+    anchorPx: Offset
+): Modifier {
+    return when (colors.backgroundEffect) {
+        BackgroundEffect.NONE -> this
+        BackgroundEffect.CLASSIC_LUXURY -> this.classicLuxuryOverlay(anchorPx)
+        BackgroundEffect.IVORY_PAPER -> this.ivoryPaperOverlay(anchorPx)
+        BackgroundEffect.RUBY_VELVET -> this.rubyVelvetOverlay(anchorPx)
+        BackgroundEffect.EMERALD_FELT -> this.emeraldFeltOverlay(anchorPx)
+        BackgroundEffect.GOLD_LUXURY -> this.goldLuxuryOverlay(anchorPx)
+    }
 }

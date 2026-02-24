@@ -4,8 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.IntSize
 
 private val LocalBaccaratTheme = staticCompositionLocalOf<BaccaratThemeTokens> {
     error("BaccaratThemeTokens is not provided")
@@ -33,6 +36,15 @@ fun BaccaratThemeProvider(
     )
 }
 
+enum class BackgroundEffect {
+    NONE,
+    CLASSIC_LUXURY,
+    IVORY_PAPER,
+    RUBY_VELVET,
+    EMERALD_FELT,
+    GOLD_LUXURY
+}
+
 @Immutable
 data class BaccaratColors(
     val screenBackground: Color,
@@ -48,6 +60,11 @@ data class BaccaratColors(
 
     val logoPrimaryColor: Color,
     val logoSecondaryColor: Color,
+
+    val screenBackgroundBrush: Brush?,
+    val backgroundEffect: BackgroundEffect = BackgroundEffect.NONE,
+    val effectAnchorDesignPx: Offset = Offset(1053f, 93f),
+    val effectDesignSize: IntSize = IntSize(1920, 1080)
 )
 
 @Immutable
@@ -72,4 +89,3 @@ data class BaccaratThemeTokens(
     val colors: BaccaratColors,
     val typography: BaccaratTypography
 )
-
