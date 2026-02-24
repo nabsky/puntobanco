@@ -463,35 +463,26 @@ fun MainScreen(settings: Settings,
                     flyY.animateTo(
                         targetTopLeft.y,
                         animationSpec = spring(
-                            stiffness = Spring.StiffnessMediumLow,
+                            stiffness = StiffnessMediumLow,
                             dampingRatio = 0.82f
                         )
                     )
                 },
                 async {
                     flyScale.animateTo(
-                        targetScale * 0.96f,
-                        animationSpec = spring(
-                            stiffness = Spring.StiffnessLow,
-                            dampingRatio = 0.80f
-                        )
-                    )
-                    flyScale.animateTo(
                         targetScale,
                         animationSpec = spring(
-                            stiffness = Spring.StiffnessMediumLow,
-                            dampingRatio = 0.95f
+                            stiffness = StiffnessMediumLow,
+                            dampingRatio = 1f
                         )
                     )
-                },
-                async { flyAlpha.animateTo(1f, animationSpec = tween(140)) }
+                }
             )
         }
 
-        flyAlpha.animateTo(0f, animationSpec = tween(90))
-
         // После "прилёта" показываем клетку
         beadHideLastVisible = false
+        flyAlpha.animateTo(0f, animationSpec = tween(10))
 
         flyCommitResult = null
         flyPreview = null
