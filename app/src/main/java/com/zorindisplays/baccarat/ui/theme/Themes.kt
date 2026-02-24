@@ -77,7 +77,71 @@ fun themeIvory(): BaccaratThemeTokens = BaccaratThemeTokens(
     )
 )
 
+fun themeRuby(): BaccaratThemeTokens = BaccaratThemeTokens(
+    colors = BaccaratColors(
+        // ✅ глубокий рубиновый фон
+        screenBackground    = Color(0xFF7A0C2E),
+        roadBackground      = Color(0xFFFFFFFF),
+
+        // ✅ насыщенные, но читаемые акценты
+        bankerColor         = Color(0xFFC1121F), // красный
+        playerColor         = Color(0xFF0A4FA3), // синий
+        tieColor            = Color(0xFF1F7A63), // изумрудный teal
+        naturalColor        = Color(0xFFFFD54F), // золото
+
+        // ✅ текст на тёмном фоне
+        textPrimaryColor    = Color(0xFFFFFFFF),
+        textSecondaryColor  = Color(0xFFE5E7EB),
+
+        // ✅ логотип в «золото + белый»
+        logoPrimaryColor    = Color(0xFFFFD54F),
+        logoSecondaryColor  = Color(0xFFFFFFFF)
+    ),
+    typography = BaccaratTypography(
+        minMaxLabel     = BaseTextStyle.copy(fontSize = 20.sp),
+        minMaxValue     = BaseTextStyle.copy(fontSize = 40.sp),
+        tableLabel      = BaseTextStyle.copy(fontSize = 20.sp),
+        tableValue      = BaseTextStyle.copy(fontSize = 80.sp),
+        resultTitle     = BaseTextStyle.copy(fontSize = 20.sp),
+        resultValue     = BaseTextStyle.copy(fontSize = 40.sp),
+        pairTitle       = BaseTextStyle.copy(fontSize = 20.sp),
+        pairValue       = BaseTextStyle.copy(fontSize = 40.sp),
+        beadRoadItem    = BaseTextStyle.copy(fontSize = 30.sp),
+    )
+)
+
+fun themeEmerald(): BaccaratThemeTokens = BaccaratThemeTokens(
+    colors = BaccaratColors(
+        screenBackground    = Color(0xFF0B3D2E), // глубокий изумруд
+        roadBackground      = Color(0xFFFFFFFF),
+
+        bankerColor         = Color(0xFFC1121F),
+        playerColor         = Color(0xFF0A4FA3),
+        tieColor            = Color(0xFF2E7D32),
+        naturalColor        = Color(0xFFFFD54F),
+
+        textPrimaryColor    = Color(0xFFFFFFFF),
+        textSecondaryColor  = Color(0xFFD1D5DB),
+
+        logoPrimaryColor    = Color(0xFFFFD54F),
+        logoSecondaryColor  = Color(0xFFFFFFFF)
+    ),
+    typography = BaccaratTypography(
+        minMaxLabel  = BaseTextStyle.copy(fontSize = 20.sp),
+        minMaxValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        tableLabel   = BaseTextStyle.copy(fontSize = 20.sp),
+        tableValue   = BaseTextStyle.copy(fontSize = 80.sp),
+        resultTitle  = BaseTextStyle.copy(fontSize = 20.sp),
+        resultValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        pairTitle    = BaseTextStyle.copy(fontSize = 20.sp),
+        pairValue    = BaseTextStyle.copy(fontSize = 40.sp),
+        beadRoadItem = BaseTextStyle.copy(fontSize = 30.sp),
+    )
+)
+
 fun tokensForScheme(scheme: ColorScheme): BaccaratThemeTokens = when (scheme) {
-    ColorScheme.CLASSIC -> classicTheme()
-    ColorScheme.IVORY -> themeIvory()
+    ColorScheme.CLASSIC  -> classicTheme()
+    ColorScheme.IVORY    -> themeIvory()
+    ColorScheme.RUBY     -> themeRuby()
+    ColorScheme.EMERALD  -> themeEmerald()
 }

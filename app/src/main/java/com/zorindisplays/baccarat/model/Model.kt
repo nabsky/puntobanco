@@ -84,7 +84,7 @@ enum class Language {
 /** Цветовая схема */
 @Serializable
 enum class ColorScheme {
-    CLASSIC, IVORY
+    CLASSIC, IVORY, RUBY, EMERALD
 }
 
 /** Тип ввода */

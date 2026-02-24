@@ -25,7 +25,13 @@ class HistoryStorageImpl(context: Context) : HistoryStorage {
 
     fun loadSettings(): Settings? {
         val json = prefs.getString(KEY_SETTINGS, null)
-        return json?.let { Settings.fromJson(it) }
+
+        return json?.let {
+            runCatching { Settings.fromJson(it) }
+                .getOrElse {
+                    Settings()
+                }
+        }
     }
 }
 
