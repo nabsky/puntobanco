@@ -130,7 +130,7 @@ private fun beadTargetForNewResult(
 }
 
 @Composable
-fun MainScreen(settings: Settings) {
+fun MainScreen(settings: Settings, onOpenMenu: () -> Unit) {
     val s = LocalStrings.current
 
     // ✅ LayoutSpec (MODERN / CLASSIC)
@@ -643,6 +643,11 @@ fun MainScreen(settings: Settings) {
         // D (когда демо выключено) — показываем подтверждение
         if (keyCode == AndroidKeyEvent.KEYCODE_D) {
             overlayMode = OverlayMode.DEMO
+            return
+        }
+
+        if (keyCode == AndroidKeyEvent.KEYCODE_M) {
+            onOpenMenu()
             return
         }
 

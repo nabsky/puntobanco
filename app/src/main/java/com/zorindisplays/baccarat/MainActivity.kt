@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun isInteresting(keyCode: Int): Boolean = when (keyCode) {
+        KeyEvent.KEYCODE_0,              // ✅ quick EXIT
         KeyEvent.KEYCODE_1,
         KeyEvent.KEYCODE_2,
         KeyEvent.KEYCODE_3,
@@ -53,10 +54,21 @@ class MainActivity : ComponentActivity() {
         KeyEvent.KEYCODE_7,
         KeyEvent.KEYCODE_8,
         KeyEvent.KEYCODE_9,
+
+        KeyEvent.KEYCODE_PLUS,           // ✅ up
+        KeyEvent.KEYCODE_MINUS,          // ✅ down
+        KeyEvent.KEYCODE_EQUALS,         // часто “+” приходит как '=' + SHIFT (на всякий)
+        KeyEvent.KEYCODE_NUMPAD_ADD,     // numpad +
+        KeyEvent.KEYCODE_NUMPAD_SUBTRACT,// numpad -
+
+        KeyEvent.KEYCODE_ESCAPE,         // ✅ EXIT (часто так)
+        KeyEvent.KEYCODE_BACK,           // ✅ тоже можно съедать (если нужно)
+        KeyEvent.KEYCODE_M,           // ✅ открыть меню (если хочешь)
+
         KeyEvent.KEYCODE_R,
         KeyEvent.KEYCODE_N,
         KeyEvent.KEYCODE_U,
-        KeyEvent.KEYCODE_D,              // ✅ demo toggle
+        KeyEvent.KEYCODE_D,
         KeyEvent.KEYCODE_ENTER,
         KeyEvent.KEYCODE_NUMPAD_ENTER -> true
         else -> false

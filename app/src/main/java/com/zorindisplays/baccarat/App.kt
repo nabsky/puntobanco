@@ -11,9 +11,18 @@ import com.zorindisplays.baccarat.model.Settings
 import com.zorindisplays.baccarat.ui.i18n.LocalStrings
 import com.zorindisplays.baccarat.ui.i18n.stringsFor
 import com.zorindisplays.baccarat.ui.screens.MainScreen
+import com.zorindisplays.baccarat.ui.screens.MenuItem
+import com.zorindisplays.baccarat.ui.screens.MenuScreen
+import com.zorindisplays.baccarat.ui.screens.StubScreen
 import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import com.zorindisplays.baccarat.ui.theme.BaccaratThemeProvider
 import com.zorindisplays.baccarat.ui.theme.tokensForScheme
+
+private sealed class Screen {
+    data object Main : Screen()
+    data object Menu : Screen()
+    data class Stub(val title: String) : Screen()
+}
 
 @Composable
 fun App() {
@@ -21,27 +30,51 @@ fun App() {
     val storage = remember { HistoryStorageImpl(context) }
 
     var settings by remember { mutableStateOf(Settings()) }
+    var screen by remember { mutableStateOf<Screen>(Screen.Main) }
 
     LaunchedEffect(Unit) {
         settings = storage.loadSettings() ?: Settings()
     }
 
-    val tokens = remember(settings.colorScheme) {
-        tokensForScheme(settings.colorScheme)
-    }
-
-    val strings = remember(settings.language) {
-        stringsFor(settings.language)
-    }
+    val tokens = remember(settings.colorScheme) { tokensForScheme(settings.colorScheme) }
+    val strings = remember(settings.language) { stringsFor(settings.language) }
 
     BaccaratThemeProvider(tokens) {
         CompositionLocalProvider(LocalStrings provides strings) {
             Box(
-                modifier = Modifier
+                Modifier
                     .fillMaxSize()
                     .background(BaccaratTheme.colors.screenBackground)
             ) {
-                MainScreen(settings = settings)
+                when (val s = screen) {
+                    Screen.Main -> {
+                        MainScreen(
+                            settings = settings,
+                            onOpenMenu = { screen = Screen.Menu } // ✅ добавим параметр
+                        )
+                    }
+                    Screen.Menu -> {
+                        MenuScreen(
+                            onExit = { screen = Screen.Main },
+                            onOpen = { item ->
+                                screen = when (item) {
+                                    MenuItem.CloseTable -> Screen.Stub("CLOSE TABLE")
+                                    MenuItem.Demo      -> Screen.Stub("DEMO")
+                                    MenuItem.History   -> Screen.Stub("HISTORY")
+                                    MenuItem.Settings  -> Screen.Stub("SETTINGS")
+                                    MenuItem.Upgrade   -> Screen.Stub("UPGRADE")
+                                    MenuItem.Exit      -> Screen.Main
+                                }
+                            }
+                        )
+                    }
+                    is Screen.Stub -> {
+                        StubScreen(
+                            title = s.title,
+                            onExit = { screen = Screen.Menu }
+                        )
+                    }
+                }
             }
         }
     }
