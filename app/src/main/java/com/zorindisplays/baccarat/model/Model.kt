@@ -109,29 +109,28 @@ data class Settings(
     val maxTieBet: Int = 1000,
     val minPairBet: Int = 10,
     val maxPairBet: Int = 500,
-
-    val showTableDifferential: Boolean = true, // показывать ли дифференциал на табло
     val maxTableDifferential: Int = 100000, // максимальный дифференциал
-
-    val showDisclaimer: Boolean = true, // показывать ли дисклеймер при запуске
 
     val currency: Currency = Currency.EUR,
     val currencyPosition: CurrencyPosition = CurrencyPosition.AFTER, // BEFORE, AFTER or TITLE
-    val thousandSeparator: Char = '\u200A', // e.g. "," or " " or "."
+
+    val showTableDifferential: Boolean = true, // показывать ли дифференциал на табло
+    val showDisclaimer: Boolean = true, // показывать ли дисклеймер при запуске
 
     val language: Language = Language.EN,
     val useChineseSymbols: Boolean = false, // показывать ли китайские символы для результатов (天, 地, 和)
     val colorScheme: ColorScheme = ColorScheme.CLASSIC, // CLASSIC, IVORY, etc.
     val layout: UiLayout = UiLayout.MODERN, // CLASSIC, MODERN
-    val showGrid: Boolean = true, // показывать ли сетку на табло
 
     val showNatural: Boolean = true, // показывать ли натуральные победы
-    val showScore: Boolean = false, // показывать ли очки на табло
-
-    val allowDemoMode: Boolean = true, // разрешить ли демонстрационный режим (без ставок)
     val shoeFromZero: Boolean = true,
     val handFromZero: Boolean = true,
-    val inputType: InputType = InputType.KEYPAD
+    val inputType: InputType = InputType.KEYPAD,
+
+    val showScore: Boolean = false, // показывать ли очки на табло
+    val showGrid: Boolean = true, // показывать ли сетку на табло
+    val allowDemoMode: Boolean = true, // разрешить ли демонстрационный режим (без ставок)
+    val thousandSeparator: Char = '\u200A', // e.g. "," or " " or "."
 ) {
     fun toJson(): String = Json.encodeToString(this)
 
