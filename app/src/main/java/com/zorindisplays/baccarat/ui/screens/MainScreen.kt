@@ -130,7 +130,11 @@ private fun beadTargetForNewResult(
 }
 
 @Composable
-fun MainScreen(settings: Settings, onOpenMenu: () -> Unit, demoRequestId: Int) {
+fun MainScreen(settings: Settings,
+               onOpenMenu: () -> Unit,
+               demoRequestId: Int,
+               onDemoRequestConsumed: () -> Unit
+) {
     val s = LocalStrings.current
 
     // ✅ LayoutSpec (MODERN / CLASSIC)
@@ -306,17 +310,18 @@ fun MainScreen(settings: Settings, onOpenMenu: () -> Unit, demoRequestId: Int) {
         beadHideLastVisible = false
     }
 
-    var lastDemoRequestId by remember { mutableIntStateOf(0) }
-
     LaunchedEffect(demoRequestId) {
         if (demoRequestId == 0) return@LaunchedEffect
-        if (demoRequestId == lastDemoRequestId) return@LaunchedEffect
-        lastDemoRequestId = demoRequestId
 
-        if (demoMode) stopDemoImmediately()
+        // ✅ при старте демо делаем reset
+        stopDemoImmediately()
+        startDemoNow(startShoeNumber = 1, startHandNumber = 1)
 
-        clearForNewHistory(newShoeNumber = 1)        // ✅ reset
-        startDemoNow(startShoeNumber = 1, startHandNumber = 1) // ✅ demo
+        // ✅ запускаем демо
+        startDemoNow()
+
+        // ✅ “съедаем” запрос, чтобы при повторном входе на Main не стартовало снова
+        onDemoRequestConsumed()
     }
 
     fun hasActiveInput(): Boolean {

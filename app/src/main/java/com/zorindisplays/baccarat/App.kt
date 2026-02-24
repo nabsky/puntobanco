@@ -58,7 +58,8 @@ fun App() {
                         MainScreen(
                             settings = settings,
                             onOpenMenu = { screen = Screen.Menu },
-                            demoRequestId = demoRequestId, // ✅ ДОБАВИЛИ
+                            demoRequestId = demoRequestId,
+                            onDemoRequestConsumed = { demoRequestId = 0 }
                         )
                     }
 
