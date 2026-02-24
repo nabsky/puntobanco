@@ -166,9 +166,9 @@ fun UpgradeScreen(
     }
 
     // стиль подсветки как в меню/настройках
-    val border = Color.White.copy(alpha = 0.65f)
+    val border = BaccaratTheme.colors.textPrimaryColor.copy(alpha = 0.65f)
     val focusedBg = Color(0xFF1FA7FF).copy(alpha = 0.35f)
-    val focusedBorder = Color.White.copy(alpha = 0.95f)
+    val focusedBorder = BaccaratTheme.colors.textPrimaryColor.copy(alpha = 0.95f)
 
     val versionText = BuildConfig.VERSION_NAME
     val gap = 22.dp
@@ -184,7 +184,7 @@ fun UpgradeScreen(
             BasicText(
                 text = "UPGRADE",
                 style = TextStyle(
-                    color = Color.White,
+                    color = BaccaratTheme.colors.textPrimaryColor,
                     fontSize = 54.sp,
                     fontWeight = FontWeight.Black
                 )
@@ -195,7 +195,7 @@ fun UpgradeScreen(
             BasicText(
                 text = "CURRENT VERSION: $versionText",
                 style = TextStyle(
-                    color = Color.White.copy(alpha = 0.75f),
+                    color = BaccaratTheme.colors.textPrimaryColor.copy(alpha = 0.75f),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -219,7 +219,7 @@ fun UpgradeScreen(
                     BasicText(
                         text = "ENTER CODE TO RECEIVE AND INSTALL UPDATE",
                         style = TextStyle(
-                            color = Color.White.copy(alpha = 0.80f),
+                            color = BaccaratTheme.colors.textPrimaryColor.copy(alpha = 0.80f),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -228,7 +228,7 @@ fun UpgradeScreen(
                     BasicText(
                         text = if (code.isEmpty()) "" else code,
                         style = TextStyle(
-                            color = Color.White,
+                            color = BaccaratTheme.colors.textPrimaryColor,
                             fontSize = 40.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -242,7 +242,7 @@ fun UpgradeScreen(
                 BasicText(
                     text = statusText,
                     style = TextStyle(
-                        color = if (state == UpgradeState.ERROR) Color(0xFFFF6B6B) else Color.White,
+                        color = if (state == UpgradeState.ERROR) Color(0xFFFF6B6B) else BaccaratTheme.colors.textPrimaryColor,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -317,7 +317,7 @@ private fun ActionButton(
             BasicText(
                 text = title,
                 style = TextStyle(
-                    color = Color.White,
+                    color = BaccaratTheme.colors.textPrimaryColor,
                     fontSize = 26.sp,         // как в меню title
                     fontWeight = FontWeight.Bold
                 )
@@ -326,7 +326,7 @@ private fun ActionButton(
             BasicText(
                 text = subtitle,
                 style = TextStyle(
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = BaccaratTheme.colors.textPrimaryColor.copy(alpha = 0.85f),
                     fontSize = 16.sp          // как в меню subtitle
                 )
             )

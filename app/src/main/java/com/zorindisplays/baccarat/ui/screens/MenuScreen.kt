@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.gestures.detectTapGestures
 import com.zorindisplays.baccarat.KeyBus
+import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 
 enum class MenuItem(val digit: Int, val title: String, val subtitle: String) {
     CloseTable(1, "CLOSE TABLE", "Show table closed status on display"),
@@ -100,7 +101,7 @@ fun MenuScreen(
 
     val focusedNow = cycle[focusedIndex]
 
-    val border = Color.White.copy(alpha = 0.65f)
+    val border = BaccaratTheme.colors.textPrimaryColor.copy(alpha = 0.65f)
     val focusedBg = Color(0xFF1FA7FF).copy(alpha = 0.35f)
     val gap = 22.dp
 
@@ -167,7 +168,7 @@ private fun MenuButton(
             BasicText(
                 text = item.digit.toString(),
                 style = TextStyle(
-                    color = Color.White,
+                    color = BaccaratTheme.colors.textPrimaryColor,
                     fontSize = 72.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -179,7 +180,7 @@ private fun MenuButton(
                 BasicText(
                     text = item.title,
                     style = TextStyle(
-                        color = Color.White,
+                        color = BaccaratTheme.colors.textPrimaryColor,
                         fontSize = 26.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -188,7 +189,7 @@ private fun MenuButton(
                 BasicText(
                     text = item.subtitle,
                     style = TextStyle(
-                        color = Color.White.copy(alpha = 0.85f),
+                        color = BaccaratTheme.colors.textPrimaryColor.copy(alpha = 0.85f),
                         fontSize = 16.sp
                     )
                 )

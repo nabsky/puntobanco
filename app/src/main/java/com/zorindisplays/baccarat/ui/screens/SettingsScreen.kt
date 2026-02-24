@@ -564,7 +564,7 @@ private fun SettingRowCompact(
                 BasicText(
                     text = title,
                     style = TextStyle(
-                        color = Color.White,
+                        color = BaccaratTheme.colors.textPrimaryColor,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -576,7 +576,7 @@ private fun SettingRowCompact(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = TextStyle(
-                            color = Color.White.copy(alpha = 0.7f),
+                            color = BaccaratTheme.colors.textPrimaryColor.copy(alpha = 0.7f),
                             fontSize = 12.sp
                         )
                     )
@@ -586,7 +586,7 @@ private fun SettingRowCompact(
             BasicText(
                 text = value,
                 style = TextStyle(
-                    color = Color.White,
+                    color = BaccaratTheme.colors.textPrimaryColor,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -622,7 +622,7 @@ private fun BottomButtonCompact(
                 text = title,
                 style = TextStyle(
                     textAlign = TextAlign.Center,
-                    color = Color.White,
+                    color = BaccaratTheme.colors.textPrimaryColor,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -633,7 +633,7 @@ private fun BottomButtonCompact(
                 text = subtitle,
                 style = TextStyle(
                     textAlign = TextAlign.Center,
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = BaccaratTheme.colors.textPrimaryColor.copy(alpha = 0.85f),
                     fontSize = 14.sp
                 )
             )
