@@ -3,18 +3,18 @@ package com.zorindisplays.baccarat.ui.screens
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.gestures.detectTapGestures
 import com.zorindisplays.baccarat.KeyBus
 
 enum class MenuItem(val digit: Int, val title: String, val subtitle: String) {
@@ -31,6 +31,9 @@ fun MenuScreen(
     onExit: () -> Unit,
     onOpen: (MenuItem) -> Unit,
 ) {
+    // 1 4
+    // 2 5
+    // 3 0
     val grid = remember {
         listOf(
             MenuItem.CloseTable, MenuItem.Settings,
@@ -39,6 +42,7 @@ fun MenuScreen(
         )
     }
 
+    // 1-2-3-4-5-0
     val cycle = remember {
         listOf(
             MenuItem.CloseTable,
@@ -50,22 +54,18 @@ fun MenuScreen(
         )
     }
 
-    var focusedItem by remember { mutableStateOf(MenuItem.CloseTable) }
+    var focusedIndex by remember { mutableIntStateOf(0) }
 
-    fun cycleIndex(): Int = cycle.indexOf(focusedItem).coerceAtLeast(0)
-
-    fun next() {
-        val i = cycleIndex()
-        focusedItem = cycle[(i + 1) % cycle.size]
-    }
-
-    fun prev() {
-        val i = cycleIndex()
-        focusedItem = cycle[(i - 1 + cycle.size) % cycle.size]
-    }
+    fun next() { focusedIndex = (focusedIndex + 1) % cycle.size }
+    fun prev() { focusedIndex = (focusedIndex - 1 + cycle.size) % cycle.size }
 
     fun activate(item: MenuItem) {
         if (item == MenuItem.Exit) onExit() else onOpen(item)
+    }
+
+    fun focusTo(item: MenuItem) {
+        val i = cycle.indexOf(item)
+        if (i >= 0) focusedIndex = i
     }
 
     fun handleKey(keyCode: Int) {
@@ -80,7 +80,7 @@ fun MenuScreen(
             AndroidKeyEvent.KEYCODE_DPAD_UP -> prev()
 
             AndroidKeyEvent.KEYCODE_ENTER,
-            AndroidKeyEvent.KEYCODE_NUMPAD_ENTER -> activate(focusedItem)
+            AndroidKeyEvent.KEYCODE_NUMPAD_ENTER -> activate(cycle[focusedIndex]) // ✅
 
             AndroidKeyEvent.KEYCODE_ESCAPE,
             AndroidKeyEvent.KEYCODE_BACK -> onExit()
@@ -98,6 +98,8 @@ fun MenuScreen(
         KeyBus.events.collect { handleKey(it) }
     }
 
+    val focusedNow = cycle[focusedIndex]
+
     val border = Color.White.copy(alpha = 0.65f)
     val focusedBg = Color(0xFF1FA7FF).copy(alpha = 0.35f)
     val gap = 22.dp
@@ -109,18 +111,30 @@ fun MenuScreen(
         verticalArrangement = Arrangement.spacedBy(gap)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-            MenuButton(grid[0], focusedItem == grid[0], border, focusedBg, Modifier.weight(1f)) { activate(grid[0]) }
-            MenuButton(grid[1], focusedItem == grid[1], border, focusedBg, Modifier.weight(1f)) { activate(grid[1]) }
+            MenuButton(grid[0], focusedNow == grid[0], border, focusedBg, Modifier.weight(1f)) {
+                focusTo(grid[0]); activate(grid[0])
+            }
+            MenuButton(grid[1], focusedNow == grid[1], border, focusedBg, Modifier.weight(1f)) {
+                focusTo(grid[1]); activate(grid[1])
+            }
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-            MenuButton(grid[2], focusedItem == grid[2], border, focusedBg, Modifier.weight(1f)) { activate(grid[2]) }
-            MenuButton(grid[3], focusedItem == grid[3], border, focusedBg, Modifier.weight(1f)) { activate(grid[3]) }
+            MenuButton(grid[2], focusedNow == grid[2], border, focusedBg, Modifier.weight(1f)) {
+                focusTo(grid[2]); activate(grid[2])
+            }
+            MenuButton(grid[3], focusedNow == grid[3], border, focusedBg, Modifier.weight(1f)) {
+                focusTo(grid[3]); activate(grid[3])
+            }
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-            MenuButton(grid[4], focusedItem == grid[4], border, focusedBg, Modifier.weight(1f)) { activate(grid[4]) }
-            MenuButton(grid[5], focusedItem == grid[5], border, focusedBg, Modifier.weight(1f)) { activate(grid[5]) }
+            MenuButton(grid[4], focusedNow == grid[4], border, focusedBg, Modifier.weight(1f)) {
+                focusTo(grid[4]); activate(grid[4])
+            }
+            MenuButton(grid[5], focusedNow == grid[5], border, focusedBg, Modifier.weight(1f)) {
+                focusTo(grid[5]); activate(grid[5])
+            }
         }
     }
 }
@@ -139,10 +153,10 @@ private fun MenuButton(
             .height(150.dp)
             .border(2.dp, border)
             .background(if (focused) focusedBg else Color.Transparent)
-            .clickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            ) { onClick() }
+            // ✅ только мышь/тач, НЕ реагирует на Enter
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { onClick() })
+            }
             .padding(horizontal = 20.dp, vertical = 16.dp),
         contentAlignment = Alignment.CenterStart
     ) {
