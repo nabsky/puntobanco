@@ -295,6 +295,56 @@ fun themeObsidian(): BaccaratThemeTokens = BaccaratThemeTokens(
     )
 )
 
+fun themePorcelain(): BaccaratThemeTokens = BaccaratThemeTokens(
+    colors = BaccaratColors(
+        // Фарфор (слегка холодный, но не больничный)
+        screenBackground = Color(0xFFF4F6FA),
+        roadBackground   = Color(0xFFFBFCFE),
+
+        // Акценты “эмаль/чернила” (чуть менее кричащие)
+        bankerColor  = Color(0xFF8F1D2D), // deep wine
+        playerColor  = Color(0xFF1E3E73), // ink navy
+        tieColor     = Color(0xFF1F5B4D), // muted teal/green
+        naturalColor = Color(0xFFB8943A), // champagne brass
+
+        // Текст (дороже, чем #000 / #111 на белом)
+        textPrimaryColor   = Color(0xFF1F2937), // charcoal
+        textSecondaryColor = Color(0xFF6B7280), // slate
+
+        logoPrimaryColor   = Color(0xFF111827),
+        logoSecondaryColor = Color(0xFFB8943A),
+
+        // Небольшая тональная глубина фона
+        screenBackgroundBrush = Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFFFFFFFF),
+                Color(0xFFF4F6FA),
+                Color(0xFFEEF2F7)
+            )
+        ),
+
+        backgroundEffect = BackgroundEffect.PEARL_GLASS,
+
+        // Сетка: чуть заметнее, но мягкая (иначе выглядит “Excel”)
+        gridLineColor = Color(0xFFCBD5E1).copy(alpha = 0.55f),
+        gridStrokePx = 1f,
+
+        // Лейблы в шапке/панелях
+        labelColor = Color(0xFF334155)
+    ),
+    typography = BaccaratTypography(
+        minMaxLabel  = BaseTextStyle.copy(fontSize = 20.sp),
+        minMaxValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        tableLabel   = BaseTextStyle.copy(fontSize = 20.sp),
+        tableValue   = BaseTextStyle.copy(fontSize = 80.sp),
+        resultTitle  = BaseTextStyle.copy(fontSize = 20.sp),
+        resultValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        pairTitle    = BaseTextStyle.copy(fontSize = 20.sp),
+        pairValue    = BaseTextStyle.copy(fontSize = 40.sp),
+        beadRoadItem = BaseTextStyle.copy(fontSize = 30.sp),
+    )
+)
+
 fun tokensForScheme(scheme: ColorScheme): BaccaratThemeTokens = when (scheme) {
     ColorScheme.CLASSIC  -> classicTheme()
     ColorScheme.IVORY    -> themeIvory()
@@ -302,6 +352,7 @@ fun tokensForScheme(scheme: ColorScheme): BaccaratThemeTokens = when (scheme) {
     ColorScheme.EMERALD  -> themeEmerald()
     ColorScheme.GOLD     -> themeGold()
     ColorScheme.OBSIDIAN -> themeObsidian()
+    ColorScheme.PORCELAIN -> themePorcelain()
 }
 
 private enum class NoiseMode { LIGHT, MID, DARK }
@@ -683,6 +734,75 @@ fun Modifier.obsidianGlassOverlay(
     }
 }
 
+fun Modifier.pearlGlassOverlay(
+    anchorPx: Offset,
+    bloomAlpha: Float = 0.12f,
+    sweepAlpha: Float = 0.045f,
+    grainAlpha: Float = 0.020f,
+    vignetteAlpha: Float = 0.06f,
+    seed: Int = 5150
+): Modifier = this.drawWithCache {
+
+    // 1) “студийный” блик около логотипа/якоря
+    val bloom = Brush.radialGradient(
+        colors = listOf(
+            Color.White.copy(alpha = bloomAlpha),
+            Color.Transparent
+        ),
+        center = anchorPx,
+        radius = size.minDimension * 0.95f
+    )
+
+    // 2) мягкий диагональный свет (даёт премиум-объём)
+    val sweep = Brush.linearGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color.White.copy(alpha = sweepAlpha),
+            Color.Transparent
+        ),
+        start = Offset(size.width * -0.1f, size.height * 0.15f),
+        end   = Offset(size.width * 1.1f,  size.height * 0.85f)
+    )
+
+    // 3) микро-зерно (материал, не “шум”)
+    val grainBmp = generateNoiseBitmap(
+        width = 160,
+        height = 160,
+        alpha = grainAlpha,
+        seed = seed,
+        mode = NoiseMode.LIGHT
+    )
+
+    // 4) очень лёгкая виньетка (края “собирает”, выглядит дороже)
+    val vignette = Brush.radialGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color(0xFF0F172A).copy(alpha = vignetteAlpha)
+        ),
+        center = Offset(size.width * 0.55f, size.height * 0.35f),
+        radius = size.maxDimension * 0.95f
+    )
+
+    onDrawWithContent {
+        drawContent()
+
+        drawRect(bloom)
+        drawRect(sweep, blendMode = BlendMode.Softlight)
+
+        drawImage(
+            image = grainBmp,
+            dstSize = IntSize(
+                size.width.toInt().coerceAtLeast(1),
+                size.height.toInt().coerceAtLeast(1)
+            ),
+            blendMode = BlendMode.Softlight,
+            alpha = 1f
+        )
+
+        drawRect(vignette, blendMode = BlendMode.Multiply)
+    }
+}
+
 fun Modifier.themeBackgroundOverlay(
     colors: BaccaratColors,
     anchorPx: Offset
@@ -695,5 +815,6 @@ fun Modifier.themeBackgroundOverlay(
         BackgroundEffect.EMERALD_FELT -> this.emeraldFeltOverlay(anchorPx)
         BackgroundEffect.GOLD_LUXURY -> this.goldLuxuryOverlay(anchorPx)
         BackgroundEffect.OBSIDIAN_GLASS -> this.obsidianGlassOverlay(anchorPx)
+        BackgroundEffect.PEARL_GLASS -> this.pearlGlassOverlay(anchorPx)
     }
 }
