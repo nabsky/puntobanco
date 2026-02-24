@@ -5,9 +5,12 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import java.io.IOException
 
 class ApkUpdater(private val context: Context) {
 
@@ -17,46 +20,47 @@ class ApkUpdater(private val context: Context) {
         url: String,
         fileName: String,
         onProgress: (percent: Int) -> Unit = {}
-    ) {
-        val dir = context.getExternalFilesDir(null) ?: throw IllegalStateException("No external files dir")
+    ) = withContext(Dispatchers.IO) {
+
+        val dir = context.getExternalFilesDir(null)
+            ?: throw IllegalStateException("No external files dir")
         val outFile = File(dir, fileName)
         if (outFile.exists()) outFile.delete()
 
         val req = Request.Builder().url(url).build()
-        val resp = client.newCall(req).execute()
+        client.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) {
+                throw IOException("HTTP ${resp.code}")
+            }
 
-        if (!resp.isSuccessful) {
-            resp.close()
-            throw IllegalStateException("HTTP ${resp.code}")
-        }
+            val body = resp.body ?: throw IOException("Empty body")
+            val total = body.contentLength().coerceAtLeast(1L)
 
-        val body = resp.body ?: run {
-            resp.close()
-            throw IllegalStateException("Empty body")
-        }
-
-        val total = body.contentLength().coerceAtLeast(1L)
-        body.byteStream().use { input ->
-            outFile.outputStream().use { output ->
-                val buf = ByteArray(8 * 1024)
-                var read: Int
-                var sum = 0L
-                var lastPercent = -1
-                while (input.read(buf).also { read = it } != -1) {
-                    output.write(buf, 0, read)
-                    sum += read
-                    val p = ((sum * 100) / total).toInt().coerceIn(0, 100)
-                    if (p != lastPercent) {
-                        lastPercent = p
-                        onProgress(p)
+            body.byteStream().use { input ->
+                outFile.outputStream().use { output ->
+                    val buf = ByteArray(8 * 1024)
+                    var sum = 0L
+                    var last = -1
+                    while (true) {
+                        val read = input.read(buf)
+                        if (read <= 0) break
+                        output.write(buf, 0, read)
+                        sum += read
+                        val p = ((sum * 100) / total).toInt().coerceIn(0, 100)
+                        if (p != last) {
+                            last = p
+                            onProgress(p)
+                        }
                     }
+                    output.flush()
                 }
-                output.flush()
             }
         }
 
-        resp.close()
-        installApk(outFile)
+        // install надо запускать на main thread (startActivity)
+        withContext(Dispatchers.Main) {
+            installApk(outFile)
+        }
     }
 
     private fun installApk(file: File) {

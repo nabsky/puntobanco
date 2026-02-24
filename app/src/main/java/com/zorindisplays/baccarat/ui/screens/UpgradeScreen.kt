@@ -91,7 +91,7 @@ fun UpgradeScreen(
                 statusText = "STARTING INSTALL..."
             } catch (t: Throwable) {
                 state = UpgradeState.ERROR
-                statusText = "ERROR!"
+                statusText = (t.message ?: "ERROR!").uppercase()
             }
         }
     }
