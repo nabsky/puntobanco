@@ -73,10 +73,6 @@ private fun modernSpec(): ScreenLayoutSpec {
             bigCircleStrokeWidth = 25f,
             appearFromBelowPx = 420f
         ),
-
-        // MODERN слоты: пока можно оставить "пустыми" или
-        // постепенно заполнить по мере миграции секций.
-        // Если у тебя есть реальные координаты секций в modern — впишем.
         slots = SlotsSpec(
             logo = Rect(Offset(916f, 0f), Size(274f, 185f)),
             tableShoeHand = Rect(Offset(1262f, 12f), Size(618f, 161f)),
@@ -95,14 +91,14 @@ private fun modernSpec(): ScreenLayoutSpec {
 }
 
 private fun classicSpec(): ScreenLayoutSpec {
-    // Это из твоего classic.svg + colCount, которые ты дал:
-    // bead=14, bigRoad=37, smallRoad=74, bigEyeBoy=37, cockroach=37.
-    // Посчитанные cellSize:
-    // bead: 910/14=65, rows=390/65=6
-    // bigRoad: 1850/37=50, rows=300/50=6
-    // smallRoad: 1850/74=25, rows=150/25=6
-    // bigEyeBoy: 925/37=25, rows=150/25=6
-    // cockroach: 925/37=25, rows=150/25=6
+    // Classic из SVG:
+    // bead=14, bigRoad=37, smallRoad=74.
+    //
+    // Derived-пара (bigEye + cockroach) в SVG визуально одинаковой ширины,
+    // но по факту ты перераспределил общую ширину 1850 так:
+    // bigEyeBoy = 38 колонок (38*25=950)
+    // cockroach = 36 колонок (36*25=900)
+    // Итого 950+900=1850 (то есть "big eye стал больше за счёт cockroach").
 
     val beadRect = Rect(Offset(35f, 20f), Size(910f, 390f))
     val bigRoadRect = Rect(Offset(35f, 430f), Size(1850f, 300f))
@@ -111,6 +107,28 @@ private fun classicSpec(): ScreenLayoutSpec {
     val cockroachRect = Rect(Offset(960f, 900f), Size(925f, 150f))
 
     val bigItemRect = Rect(Offset(640f, 220f), Size(640f, 640f))
+
+    // Bead
+    val beadSpec = BeadRoadSpec(
+        centerX = beadRect.left + beadRect.width / 2f, // 490
+        topY = beadRect.top,                           // 20
+        cellSize = 65f,
+        colCount = 14,
+        rows = 6,
+        overflowShift = OverflowShift.COLUMN
+    )
+
+    // Derived pair (bigEye + cockroach) — считаем центры от общего левого края группы
+    val derivedCell = 25f
+    val bigEyeCols = 38
+    val cockroachCols = 36
+
+    val derivedGroupLeft = bigEyeRect.left // общий левый край пары (как в SVG)
+    val bigEyeGridW = bigEyeCols * derivedCell          // 950
+    val cockroachGridW = cockroachCols * derivedCell    // 900
+
+    val bigEyeCenterX = derivedGroupLeft + bigEyeGridW / 2f
+    val cockroachCenterX = derivedGroupLeft + bigEyeGridW + cockroachGridW / 2f
 
     return ScreenLayoutSpec(
         layout = UiLayout.CLASSIC,
@@ -121,43 +139,36 @@ private fun classicSpec(): ScreenLayoutSpec {
                 cellSize = 50f,
                 colCount = 37
             ),
-            beadRoad = BeadRoadSpec(
-                centerX = beadRect.left + beadRect.width / 2f, // 490
-                topY = beadRect.top,                           // 20
-                cellSize = 65f,
-                colCount = 14,
-                rows = 6,
-                overflowShift = OverflowShift.COLUMN
-            ),
+            beadRoad = beadSpec,
             bigEyeBoy = DerivedRoadSpec(
-                centerX = bigEyeRect.left + (bigEyeRect.width + 25) / 2f, // 497.5
-                topY = bigEyeRect.top,                              // 900
-                cellSize = 25f,
-                colCount = 38
+                centerX = bigEyeCenterX,
+                topY = bigEyeRect.top, // 900
+                cellSize = derivedCell,
+                colCount = bigEyeCols
             ),
             smallRoad = DerivedRoadSpec(
                 centerX = smallRoadRect.left + smallRoadRect.width / 2f, // 960
-                topY = smallRoadRect.top,                                  // 740
+                topY = smallRoadRect.top,                                 // 740
                 cellSize = 25f,
                 colCount = 74
             ),
             cockroach = DerivedRoadSpec(
-                centerX = cockroachRect.left + (cockroachRect.width + 25) / 2f, // 1422.5
-                topY = cockroachRect.top,                                 // 900
-                cellSize = 25f,
-                colCount = 36
+                centerX = cockroachCenterX,
+                topY = cockroachRect.top, // 900
+                cellSize = derivedCell,
+                colCount = cockroachCols
             )
         ),
         fly = FlySpec(
             bigOrigin = bigItemRect.topLeft,
             bigSize = bigItemRect.size,
             beadTarget = BeadTargetSpec(
-                centerX = beadRect.left + beadRect.width / 2f,
-                topY = beadRect.top,
-                cellSize = 65f,
-                colCount = 14,
-                rows = 6,
-                overflowShift = OverflowShift.COLUMN
+                centerX = beadSpec.centerX,
+                topY = beadSpec.topY,
+                cellSize = beadSpec.cellSize,
+                colCount = beadSpec.colCount,
+                rows = beadSpec.rows,
+                overflowShift = beadSpec.overflowShift
             ),
             bigCircleDiameter = 612f,
             bigCircleStrokeWidth = 22f,
