@@ -20,7 +20,7 @@ import kotlin.math.sqrt
 data class ResultMarkStyle(
     val pairRadiusRatio: Float = 0.30f,      // размер пары относительно bigR
     val pairCenterDiagRatio: Float = 1f / sqrt(2f), // диагональ центра пары: bigR * ratio
-    val textYOffsetRatio: Float = 0.058f,    // y-offset относительно bigCircleDiameter
+    val textYOffsetRatio: Float = 0.035f,    // y-offset относительно bigCircleDiameter
 )
 
 @OptIn(ExperimentalTextApi::class)
