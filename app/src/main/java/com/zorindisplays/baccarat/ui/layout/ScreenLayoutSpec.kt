@@ -51,6 +51,9 @@ data class FlySpec(
     val bigOrigin: Offset,
     val bigSize: Size,
     val beadTarget: BeadTargetSpec,
+    val bigCircleDiameter: Float,
+    val bigCircleStrokeWidth: Float = 25f,
+    val appearFromBelowPx: Float = 420f
 )
 
 data class BeadTargetSpec(

@@ -166,27 +166,16 @@ fun MainScreen(settings: Settings,
     val bigOrigin = flySpec.bigOrigin
     val bigSize = flySpec.bigSize
 
-    // --- Fly state ---
-    var flyActive by remember { mutableStateOf(false) }
-    var flyPreview by remember { mutableStateOf<InputGameResult?>(null) }
-    var flyCommitResult by remember { mutableStateOf<GameResult?>(null) }
-
-    // скрываем последнюю клетку bead road ТОЛЬКО после того,
-    // как добавили результат в shoeHistory (то есть после сдвига табло)
-    var beadHideLastVisible by remember { mutableStateOf(false) }
-
-    val flyX = remember { Animatable(0f) }
-    val flyY = remember { Animatable(0f) }
-    val flyScale = remember { Animatable(1f) }
-    val flyAlpha = remember { Animatable(0f) }
+    val fly = rememberFlyController()
 
     // --- Manual preview pop-in ---
     val previewY = remember { Animatable(140f) }
     val previewA = remember { Animatable(0f) }
     var lastPreview by remember { mutableStateOf(InputGameResult()) }
-    val showPreview = inputResult.winner != null && !flyActive
+    val showPreview = inputResult.winner != null && !fly.active
 
     val scope = rememberCoroutineScope()
+
 
     // единая очередь демо событий
     val demoQueue = remember { Channel<DemoEvent>(capacity = Channel.UNLIMITED) }
@@ -229,16 +218,7 @@ fun MainScreen(settings: Settings,
         inputResult = InputGameResult()
         lastPreview = InputGameResult()
 
-        flyCommitResult = null
-        flyPreview = null
-        flyActive = false
-
-        beadHideLastVisible = false
-
-        scope.launch {
-            flyX.stop(); flyY.stop(); flyScale.stop(); flyAlpha.stop()
-            flyAlpha.snapTo(0f)
-        }
+        scope.launch { fly.cancelAndReset() }
 
         emulator = Emulator()
     }
@@ -309,8 +289,6 @@ fun MainScreen(settings: Settings,
         lastPreview = InputGameResult()
         uiShoeNumber = uiShoeNumberValue(newShoeNumber)
         uiHandNumber = uiHandNumberValue(0)
-
-        beadHideLastVisible = false
     }
 
     LaunchedEffect(demoRequestId) {
@@ -357,7 +335,7 @@ fun MainScreen(settings: Settings,
 
     // keep lastPreview synced while user toggles pairs/natural
     LaunchedEffect(inputResult) {
-        if (inputResult.winner != null && !flyActive) {
+        if (inputResult.winner != null && !fly.active) {
             lastPreview = inputResult
         }
     }
@@ -386,112 +364,6 @@ fun MainScreen(settings: Settings,
         }
     }
 
-    /**
-     * demo: появление снизу -> hold -> fly
-     * manual: hold=0, appear=false (ручной preview уже есть)
-     */
-    suspend fun showHoldThenFly(
-        commit: GameResult,
-        snap: InputGameResult,
-        holdMs: Long,
-        animateAppear: Boolean
-    ) {
-        // до момента добавления commit в shoeHistory ничего не прячем
-        beadHideLastVisible = false
-
-        val beadTarget = flySpec.beadTarget
-
-        val newAllCount = shoeHistory.results.size + 1
-        val targetTopLeft = beadTargetForNewResult(
-            centerX = beadTarget.centerX,
-            topY = beadTarget.topY,
-            cellSize = beadTarget.cellSize,
-            colCount = beadTarget.colCount,
-            rows = beadTarget.rows,
-            overflowShift = beadTarget.overflowShift,
-            allResultsCount = newAllCount
-        ).let { Offset(it.x.roundToInt().toFloat(), it.y.roundToInt().toFloat()) }
-
-        // чтобы точно влезало в квадрат beadCell
-        val targetScale = beadTarget.cellSize / minOf(bigSize.width, bigSize.height)
-
-        flyPreview = snap
-        flyCommitResult = commit
-        flyActive = true
-        currentCoroutineContext().ensureActive()
-
-        // обновляем счетчики сразу после фиксации раздачи
-        uiHandNumber = uiHandNumberValue(shoeHistory.results.size + 1) // commit еще не добавлен
-        uiShoeNumber = uiShoeNumberValue(shoeHistory.shoeNumber)
-
-        flyX.snapTo(bigOrigin.x)
-        flyScale.snapTo(1f)
-
-        if (animateAppear) {
-            flyY.snapTo(bigOrigin.y + 420f)
-            flyAlpha.snapTo(0f)
-            coroutineScope {
-                awaitAll(
-                    async {
-                        flyY.animateTo(
-                            bigOrigin.y,
-                            animationSpec = spring(
-                                stiffness = StiffnessMediumLow,
-                                dampingRatio = 0.82f
-                            )
-                        )
-                    },
-                    async { flyAlpha.animateTo(1f, animationSpec = tween(90)) }
-                )
-            }
-        } else {
-            flyY.snapTo(bigOrigin.y)
-            flyAlpha.snapTo(1f)
-        }
-        currentCoroutineContext().ensureActive()
-
-        if (holdMs > 0) delay(holdMs)
-        currentCoroutineContext().ensureActive()
-
-        // сдвиг/overflow табло делаем ДО полёта
-        shoeHistory = shoeHistory.addResult(commit)
-
-        // и только после этого скрываем последнюю видимую клетку (чтобы не было дубля)
-        beadHideLastVisible = true
-
-        coroutineScope {
-            awaitAll(
-                async { flyX.animateTo(targetTopLeft.x, animationSpec = tween(220)) },
-                async {
-                    flyY.animateTo(
-                        targetTopLeft.y,
-                        animationSpec = spring(
-                            stiffness = StiffnessMediumLow,
-                            dampingRatio = 0.82f
-                        )
-                    )
-                },
-                async {
-                    flyScale.animateTo(
-                        targetScale,
-                        animationSpec = spring(
-                            stiffness = StiffnessMediumLow,
-                            dampingRatio = 1f
-                        )
-                    )
-                }
-            )
-        }
-
-        // После "прилёта" показываем клетку
-        beadHideLastVisible = false
-        flyAlpha.animateTo(0f, animationSpec = tween(10))
-
-        flyCommitResult = null
-        flyPreview = null
-        flyActive = false
-    }
-
     // очередь событий (Hand/NewShoe)
     LaunchedEffect(Unit) {
         while (true) {
@@ -501,18 +373,42 @@ fun MainScreen(settings: Settings,
                     is DemoEvent.Hand -> {
                         val myRun = demoRunId
 
-                        while (flyActive) delay(10)
+                        while (fly.active) delay(10)
                         if (myRun != demoRunId) continue
 
                         val committed = ev.result.copy(handNumber = shoeHistory.results.size + 1)
 
                         demoAnimJob?.cancel()
                         demoAnimJob = launch {
-                            showHoldThenFly(
-                                commit = committed,
-                                snap = snapFrom(committed),
-                                holdMs = 1000L,
-                                animateAppear = true
+                            val snap = snapFrom(committed)
+                            fly.updatePreview(snap)
+
+                            val newAllCount = shoeHistory.results.size + 1
+
+                            // ✅ ВАЖНО: НЕ scope.launch — ждём полёт прямо тут
+                            fly.play(
+                                holdMs = 1000L,            // ✅ как раньше в демо
+                                animateAppear = true,      // ✅ появление снизу
+                                allResultsCountAfterCommit = newAllCount,
+                                getGeometry = {
+                                    val bead = roads.beadRoad
+                                    FlyGeometry(
+                                        bigOrigin = flySpec.bigOrigin,
+                                        bigSize = flySpec.bigSize,
+                                        bead = BeadTarget(
+                                            centerX = bead.centerX,
+                                            topY = bead.topY,
+                                            cellSize = bead.cellSize,
+                                            colCount = bead.colCount,
+                                            rows = bead.rows,
+                                            overflowShift = bead.overflowShift
+                                        ),
+                                        appearFromBelowPx = flySpec.appearFromBelowPx
+                                    )
+                                },
+                                onCommitBeforeFlight = {
+                                    shoeHistory = shoeHistory.addResult(committed)
+                                }
                             )
                         }
 
@@ -527,7 +423,7 @@ fun MainScreen(settings: Settings,
 
                     is DemoEvent.NewShoe -> {
                         val myRun = demoRunId
-                        while (flyActive) delay(10)
+                        while (fly.active) delay(10)
                         if (myRun != demoRunId) continue
 
                         shoeHistory = shoeHistory.copy(
@@ -536,8 +432,6 @@ fun MainScreen(settings: Settings,
                         )
                         uiShoeNumber = uiShoeNumberValue(ev.shoeNumber)
                         uiHandNumber = uiHandNumberValue(0)
-
-                        beadHideLastVisible = false
                     }
                 }
             } catch (ce: CancellationException) {
@@ -549,7 +443,7 @@ fun MainScreen(settings: Settings,
     }
 
     fun applyGameKey(keyCode: Int) {
-        if (flyActive) return
+        if (fly.active) return
 
         when (keyCode) {
             AndroidKeyEvent.KEYCODE_1 -> inputResult =
@@ -603,12 +497,35 @@ fun MainScreen(settings: Settings,
                 lastPreview = InputGameResult()
 
                 val snap = snapFrom(committed)
+                fly.updatePreview(snap)
                 scope.launch {
-                    showHoldThenFly(
-                        commit = committed,
-                        snap = snap,
+                    val newAllCount = shoeHistory.results.size + 1
+
+                    fly.play(
                         holdMs = 0L,
-                        animateAppear = false
+                        animateAppear = false,
+                        allResultsCountAfterCommit = newAllCount,
+                        getGeometry = {
+                            // ✅ берём актуальные значения из spec/roads (на момент запуска)
+                            val bead = roads.beadRoad
+                            FlyGeometry(
+                                bigOrigin = flySpec.bigOrigin,
+                                bigSize = flySpec.bigSize,
+                                bead = BeadTarget(
+                                    centerX = bead.centerX,
+                                    topY = bead.topY,
+                                    cellSize = bead.cellSize,
+                                    colCount = bead.colCount,
+                                    rows = bead.rows,
+                                    overflowShift = bead.overflowShift
+                                ),
+                                appearFromBelowPx = flySpec.appearFromBelowPx
+                            )
+                        },
+                        onCommitBeforeFlight = {
+                            shoeHistory = shoeHistory.addResult(committed)
+                            uiHandNumber = uiHandNumberValue(shoeHistory.results.size) // уже обновилось после addResult через LaunchedEffect(shoeHistory)
+                        }
                     )
                 }
             }
@@ -652,7 +569,7 @@ fun MainScreen(settings: Settings,
         }
 
         // если летит — блокируем
-        if (flyActive) return
+        if (fly.active) return
 
         // D (когда демо выключено) — показываем подтверждение
         if (keyCode == AndroidKeyEvent.KEYCODE_D) {
@@ -761,7 +678,7 @@ fun MainScreen(settings: Settings,
                 showGrid = settings.showGrid,
                 showNatural = settings.showNatural,
                 showScore = settings.showScore,
-                hideLastVisible = beadHideLastVisible,
+                hideLastVisible = fly.hideLastVisible,
                 useChineseSymbols = settings.useChineseSymbols,
             )
 
@@ -901,7 +818,7 @@ fun MainScreen(settings: Settings,
             }
 
             // manual preview while typing
-            if (lastPreview.winner != null && previewA.value > 0.01f && !flyActive) {
+            if (lastPreview.winner != null && previewA.value > 0.01f && !fly.active) {
                 GameResultItem(
                     modifier = Modifier
                         .fillMaxSize()
@@ -926,13 +843,17 @@ fun MainScreen(settings: Settings,
                         Winner.BANKER -> lastPreview.bankerScore
                         Winner.PLAYER -> lastPreview.playerScore
                         Winner.TIE -> null
-                    }
+                    },
+                    bigCircleDiameter = flySpec.bigCircleDiameter,
+                    bigCircleStrokeWidth = flySpec.bigCircleStrokeWidth,
                 )
             }
         }
 
         // fly overlay (demo appearance/hold + flight)
-        if (flyActive && flyPreview?.winner != null) {
+        if (fly.active && (fly.preview as? InputGameResult)?.winner != null) {
+            val p = fly.preview as InputGameResult
+
             val density = LocalDensity.current
             fun pxToDp(px: Float) = with(density) { px.toDp() }
 
@@ -940,11 +861,11 @@ fun MainScreen(settings: Settings,
                 modifier = Modifier
                     .requiredSize(pxToDp(bigSize.width), pxToDp(bigSize.height))
                     .graphicsLayer {
-                        translationX = flyX.value
-                        translationY = flyY.value
-                        scaleX = flyScale.value
-                        scaleY = flyScale.value
-                        alpha = flyAlpha.value
+                        translationX = fly.x.value
+                        translationY = fly.y.value
+                        scaleX = fly.scale.value
+                        scaleY = fly.scale.value
+                        alpha = fly.alpha.value
                         transformOrigin = TransformOrigin(0f, 0f)
                     }
             ) {
@@ -952,22 +873,24 @@ fun MainScreen(settings: Settings,
                     modifier = Modifier.fillMaxSize(),
                     origin = Offset.Zero,
                     itemSize = bigSize,
-                    result = when (flyPreview!!.winner!!) {
+                    result = when (p.winner!!) {
                         Winner.BANKER -> UiGameResult.BANKER
                         Winner.PLAYER -> UiGameResult.PLAYER
                         Winner.TIE -> UiGameResult.TIE
                     },
-                    isBankerPair = flyPreview!!.pair.banker,
-                    isPlayerPair = flyPreview!!.pair.player,
-                    isNatural = flyPreview!!.natural,
+                    isBankerPair = p.pair.banker,
+                    isPlayerPair = p.pair.player,
+                    isNatural = p.natural,
                     showNatural = settings.showNatural,
                     showScore = settings.showScore,
                     useChineseSymbols = settings.useChineseSymbols,
-                    resultScore = when (flyPreview!!.winner!!) {
-                        Winner.BANKER -> flyPreview!!.bankerScore
-                        Winner.PLAYER -> flyPreview!!.playerScore
+                    resultScore = when (p.winner!!) {
+                        Winner.BANKER -> p.bankerScore
+                        Winner.PLAYER -> p.playerScore
                         Winner.TIE -> null
-                    }
+                    },
+                    bigCircleDiameter = flySpec.bigCircleDiameter,
+                    bigCircleStrokeWidth = flySpec.bigCircleStrokeWidth,
                 )
             }
         }

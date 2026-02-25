@@ -68,7 +68,10 @@ private fun modernSpec(): ScreenLayoutSpec {
                 colCount = beadCols,
                 rows = beadRows,
                 overflowShift = beadOverflow
-            )
+            ),
+            bigCircleDiameter = 690f,
+            bigCircleStrokeWidth = 25f,
+            appearFromBelowPx = 420f
         ),
 
         // MODERN слоты: пока можно оставить "пустыми" или
@@ -155,7 +158,10 @@ private fun classicSpec(): ScreenLayoutSpec {
                 colCount = 14,
                 rows = 6,
                 overflowShift = OverflowShift.COLUMN
-            )
+            ),
+            bigCircleDiameter = 612f,
+            bigCircleStrokeWidth = 22f,
+            appearFromBelowPx = 420f
         ),
         slots = SlotsSpec(
             result = Rect(Offset(975f, 20f), Size(380f, 190f)),
