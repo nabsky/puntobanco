@@ -49,7 +49,7 @@ fun CloseTableScreen(
             BasicText(
                 text = s.tableClosedTitle,
                 style = TextStyle(
-                    color = Color.White,
+                    color = BaccaratTheme.colors.textPrimaryColor,
                     fontSize = 96.sp,
                     fontWeight = FontWeight.Black
                 )
@@ -58,7 +58,7 @@ fun CloseTableScreen(
             BasicText(
                 text = s.tableClosedSubtitle,
                 style = TextStyle(
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = BaccaratTheme.colors.textPrimaryColor.copy(alpha = 0.85f),
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Medium
                 )
