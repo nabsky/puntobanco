@@ -354,35 +354,41 @@ fun themePorcelain(): BaccaratThemeTokens = BaccaratThemeTokens(
 
 fun themeTitan(): BaccaratThemeTokens = BaccaratThemeTokens(
     colors = BaccaratColors(
-        // холодный "титан"
-        screenBackground = Color(0xFFE6EAF0),
-        roadBackground   = Color(0xFFF8FAFC),
+        // фон "титан": холодный, но не синий
+        screenBackground = Color(0xFFE3E7EE),
+        roadBackground   = Color(0xFFFAFBFD), // почти белый "лед"
 
-        // акценты — чуть "чернильные", без неона
-        bankerColor   = Color(0xFFA11F2D), // deep crimson
-        playerColor   = Color(0xFF1E4E8C), // steel blue
-        tieColor      = Color(0xFF1F6B57), // muted teal
-        naturalColor  = Color(0xFFB8923A), // шампань (на металле выглядит богаче)
+        // акценты: ink, без неона
+        bankerColor = Color(0xFF9F2432),  // deep crimson ink
+        playerColor = Color(0xFF1D4F91),  // steel/sapphire
+        tieColor    = Color(0xFF1E6B5B),  // cool teal
+        naturalColor= Color(0xFFC7A24A),  // champagne (чуть холоднее твоего)
 
-        textPrimaryColor   = Color(0xFF0F172A),
+        textPrimaryColor   = Color(0xFF0B1220), // graphite
         textSecondaryColor = Color(0xFF334155),
 
-        logoPrimaryColor   = Color(0xFF0F172A),
-        logoSecondaryColor = Color(0xFFB8923A),
+        logoPrimaryColor   = Color(0xFF0B1220),
+        logoSecondaryColor = Color(0xFFC7A24A),
 
+        // лёгкий титан-градиент (без "бумаги")
         screenBackgroundBrush = Brush.verticalGradient(
             colors = listOf(
-                Color(0xFFF2F5F9),
-                Color(0xFFE6EAF0),
-                Color(0xFFD8DEE7)
+                Color(0xFFF1F3F7),
+                Color(0xFFE3E7EE),
+                Color(0xFFD7DDE6)
             )
         ),
 
-        gridLineColor = Color(0xFF94A3B8).copy(alpha = 0.22f),
+        // СЕТКА: приглушаем, иначе "Excel"
+        gridLineColor = Color(0xFF64748B).copy(alpha = 0.11f),
         gridStrokePx = 1f,
 
         backgroundEffect = BackgroundEffect.TITANIUM_BRUSHED,
-        labelColor = Color(0xFF223043)
+
+        // если используется в шапках/лейблах
+        labelColor = Color(0xFF223043),
+
+        // (если у тебя есть panel/background token для плашек — см. пункт 3)
     ),
     typography = BaccaratTypography(
         minMaxLabel  = BaseTextStyle.copy(fontSize = 20.sp),
@@ -974,10 +980,10 @@ fun Modifier.pearlGlassOverlay(
 
 fun Modifier.titaniumBrushedOverlay(
     anchorPx: Offset,
-    topGlowAlpha: Float = 0.10f,
-    sweepAlpha: Float = 0.05f,
-    metalAlpha: Float = 0.045f,
-    vignetteAlpha: Float = 0.10f,
+    topGlowAlpha: Float = 0.15f,   // было 0.10
+    sweepAlpha: Float = 0.035f,    // было 0.05 (вниз!)
+    metalAlpha: Float = 0.038f,    // было 0.045 (чуть вниз)
+    vignetteAlpha: Float = 0.12f,  // было 0.10 (чуть вверх)
     seed: Int = 6060
 ): Modifier = this.drawWithCache {
 
@@ -1032,10 +1038,21 @@ fun Modifier.titaniumBrushedOverlay(
         radius = size.minDimension * 0.85f
     )
 
+    val topEdge = Brush.verticalGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.12f),
+            Color.Transparent
+        ),
+        startY = 0f,
+        endY = size.height * 0.08f
+    )
+
     onDrawWithContent {
         drawRect(base)
         drawRect(topGlow)
         drawRect(anchorBloom)
+
+        drawRect(topEdge, blendMode = BlendMode.Softlight)
 
         drawContent()
 
