@@ -29,6 +29,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.isUnspecified
 import com.zorindisplays.baccarat.model.GameResult
 import com.zorindisplays.baccarat.model.Winner
 import com.zorindisplays.baccarat.ui.components.roads.DerivedColor
@@ -75,7 +76,13 @@ data class PredictionSectionStyle(
 
     // Symbols
     val derivedSymbolScale: Float = 0.64f,
-    val derivedStrokeScale: Float = 0.82f
+    val derivedStrokeScale: Float = 0.82f,
+
+    // ✅ Glyph fitting (tuned to look like the screenshot)
+    // How much of the circle diameter the glyph is allowed to occupy.
+    val glyphFitPadding: Float = 0.82f,
+    // Vertical optical adjustment inside the circle (design px, scaled by S()).
+    val glyphBaselineYOffsetDesignPx: Float = 1.8f
 )
 
 private fun shade(c: Color, to: Color, t: Float) = lerp(c, to, t.coerceIn(0f, 1f))
@@ -178,8 +185,8 @@ fun PredictionSection(
     roadBackground: Color = BaccaratTheme.colors.roadBackground,
 
     centerTextStyle: TextStyle = BaccaratTheme.typography.beadRoadItem.copy(textAlign = TextAlign.Center),
-    centerTextYOffset: Float = 2f,
-    glyphMinScale: Float = 0.70f,
+    centerTextYOffset: Float = 2f, // kept for API compatibility (we use style.glyphBaselineYOffsetDesignPx instead)
+    glyphMinScale: Float = 0.70f,  // kept for API compatibility
     useChineseSymbols: Boolean = false,
 
     // enable premium rendering
@@ -225,10 +232,37 @@ fun PredictionSection(
         fun S(x: Float) = x * scale
         fun P(p: Offset) = Offset(dx + S(p.x), dy + S(p.y))
 
-        val glyphScale = maxOf(glyphMinScale, scale)
-        val glyphStyle =
-            if (centerTextStyle.fontSize.isSp) centerTextStyle.copy(fontSize = centerTextStyle.fontSize * glyphScale)
-            else centerTextStyle
+        // ✅ Если у centerTextStyle нет fontSize — задаём разумную базу (она потом будет “fit-to-circle”)
+        fun defaultGlyphStyle(): TextStyle {
+            val basePxDesign = squareSize * 0.50f // tuned: nice starting size for P/B in 90px tile
+            val baseSp = with(density) { basePxDesign.toSp() }
+            return centerTextStyle.copy(
+                fontSize = if (centerTextStyle.fontSize.isUnspecified) baseSp else centerTextStyle.fontSize,
+                textAlign = TextAlign.Center
+            )
+        }
+
+        // ✅ Подгоняем fontSize так, чтобы текст влез в box (px). Это и делает глифы масштабируемыми.
+        fun fitTextStyleToBoxPx(
+            text: String,
+            base: TextStyle,
+            maxW: Float,
+            maxH: Float,
+            padding: Float
+        ): TextStyle {
+            val m0 = tm.measure(text = text, style = base)
+            val w0 = m0.size.width.toFloat().coerceAtLeast(1f)
+            val h0 = m0.size.height.toFloat().coerceAtLeast(1f)
+            val k = min((maxW * padding) / w0, (maxH * padding) / h0).coerceIn(0.2f, 6f)
+
+            val fs = base.fontSize
+            val newFs = if (fs.isUnspecified) {
+                with(density) { (maxH * 0.60f).toSp() }
+            } else {
+                fs * k
+            }
+            return base.copy(fontSize = newFs)
+        }
 
         Canvas(modifier = Modifier.fillMaxSize()) {
 
@@ -325,7 +359,11 @@ fun PredictionSection(
                 val c = rect.center
                 val circleR = S(circleRadius)
 
-                val circleBase = if (forceLightPanels) panelColors.badgeCircleBackground else shade(roadBackground, Color.Black, 0.02f)
+                val circleBase = if (forceLightPanels) {
+                    panelColors.badgeCircleBackground
+                } else {
+                    shade(roadBackground, Color.Black, 0.02f)
+                }
                 val circleBrush = Brush.radialGradient(
                     colors = listOf(
                         shade(circleBase, Color.White, 0.20f),
@@ -343,13 +381,22 @@ fun PredictionSection(
                     style = Stroke(width = S(1.0f))
                 )
 
-                // letter (color = baseColor как “чернила”)
-                val layoutText = tm.measure(text = letter, style = glyphStyle.copy(color = baseColor))
+                // ✅ Glyph (P/B) — fit-to-circle in px => always scales correctly
+                val baseGlyph = defaultGlyphStyle().copy(color = baseColor)
+                val fitted = fitTextStyleToBoxPx(
+                    text = letter,
+                    base = baseGlyph,
+                    maxW = circleR * 2f,
+                    maxH = circleR * 2f,
+                    padding = style.glyphFitPadding
+                )
+
+                val layoutText = tm.measure(text = letter, style = fitted)
                 val x = c.x - layoutText.size.width / 2f
                 val ascent = layoutText.firstBaseline
                 val descent = layoutText.size.height - layoutText.firstBaseline
                 val baselineY = c.y + (ascent - descent) / 2f
-                val y = baselineY - layoutText.firstBaseline + S(centerTextYOffset)
+                val y = baselineY - layoutText.firstBaseline + S(style.glyphBaselineYOffsetDesignPx)
                 drawText(layoutText, topLeft = Offset(x, y))
             }
 
