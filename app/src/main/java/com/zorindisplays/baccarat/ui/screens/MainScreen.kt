@@ -759,7 +759,11 @@ fun MainScreen(settings: Settings,
                 bankerTitle = s.banker,
                 playerTitle = s.player,
                 tieTitle = s.tie,
-                useChineseSymbols = settings.useChineseSymbols
+                useChineseSymbols = settings.useChineseSymbols,
+                markDiameterRatio = markDiameterRatio,
+                markStrokeRatio = markStrokeRatio,
+                markTextRatio = markTextRatio,
+                markTextYOffsetRatio = markTextYOffsetRatio,
             )
 
             val rPair = spec.slots.pair

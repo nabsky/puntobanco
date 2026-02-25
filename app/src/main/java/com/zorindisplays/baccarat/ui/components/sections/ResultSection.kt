@@ -43,7 +43,11 @@ fun ResultSection(
     useChineseSymbols: Boolean = false,
 
     // classic: min scale for value auto-fit
-    classicValueMinScale: Float = 0.65f
+    classicValueMinScale: Float = 0.65f,
+    markDiameterRatio: Float = 1f,
+    markStrokeRatio: Float = 25f / 690f,
+    markTextRatio: Float = 240f / 690f,
+    markTextYOffsetRatio: Float = 20f / 690f,
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float): Dp = with(density) { px.toDp() }
@@ -66,6 +70,10 @@ fun ResultSection(
                 titleStyle = titleStyle,
                 valueStyle = valueStyle,
                 useChineseSymbols = useChineseSymbols,
+                markDiameterRatio = markDiameterRatio,
+                markStrokeRatio = markStrokeRatio,
+                markTextRatio = markTextRatio,
+                markTextYOffsetRatio = markTextYOffsetRatio,
             )
 
             ModernResultSlot(
@@ -77,6 +85,10 @@ fun ResultSection(
                 titleStyle = titleStyle,
                 valueStyle = valueStyle,
                 useChineseSymbols = useChineseSymbols,
+                markDiameterRatio = markDiameterRatio,
+                markStrokeRatio = markStrokeRatio,
+                markTextRatio = markTextRatio,
+                markTextYOffsetRatio = markTextYOffsetRatio,
             )
 
             ModernResultSlot(
@@ -88,6 +100,10 @@ fun ResultSection(
                 titleStyle = titleStyle,
                 valueStyle = valueStyle,
                 useChineseSymbols = useChineseSymbols,
+                markDiameterRatio = markDiameterRatio,
+                markStrokeRatio = markStrokeRatio,
+                markTextRatio = markTextRatio,
+                markTextYOffsetRatio = markTextYOffsetRatio,
             )
         }
         return
@@ -161,6 +177,10 @@ fun ResultSection(
                 fitScale = { text, wPx, hPx ->
                     fitScale(text, wPx, hPx, valueStyle, classicValueMinScale)
                 },
+                markDiameterRatio = markDiameterRatio,
+                markStrokeRatio = markStrokeRatio,
+                markTextRatio = markTextRatio,
+                markTextYOffsetRatio = markTextYOffsetRatio,
             )
 
             ClassicResultRow(
@@ -176,6 +196,10 @@ fun ResultSection(
                 fitScale = { text, wPx, hPx ->
                     fitScale(text, wPx, hPx, valueStyle, classicValueMinScale)
                 },
+                markDiameterRatio = markDiameterRatio,
+                markStrokeRatio = markStrokeRatio,
+                markTextRatio = markTextRatio,
+                markTextYOffsetRatio = markTextYOffsetRatio,
             )
 
             ClassicResultRow(
@@ -191,6 +215,10 @@ fun ResultSection(
                 fitScale = { text, wPx, hPx ->
                     fitScale(text, wPx, hPx, valueStyle, classicValueMinScale)
                 },
+                markDiameterRatio = markDiameterRatio,
+                markStrokeRatio = markStrokeRatio,
+                markTextRatio = markTextRatio,
+                markTextYOffsetRatio = markTextYOffsetRatio,
             )
         }
     }
@@ -205,7 +233,11 @@ private fun RowScope.ModernResultSlot(
     gapPx: Float,
     titleStyle: TextStyle,
     valueStyle: TextStyle,
-    useChineseSymbols: Boolean
+    useChineseSymbols: Boolean,
+    markDiameterRatio: Float,
+    markStrokeRatio: Float,
+    markTextRatio: Float,
+    markTextYOffsetRatio: Float,
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float) = with(density) { px.toDp() }
@@ -229,7 +261,11 @@ private fun RowScope.ModernResultSlot(
                 resultScore = null,
                 showPairs = false,
                 showNatural = false,
-                useChineseSymbols = useChineseSymbols
+                useChineseSymbols = useChineseSymbols,
+                markDiameterRatio = markDiameterRatio,
+                markStrokeRatio = markStrokeRatio,
+                markTextRatio = markTextRatio,
+                markTextYOffsetRatio = markTextYOffsetRatio,
             )
 
             Spacer(Modifier.width(pxToDp(gapPx)))
@@ -260,6 +296,10 @@ private fun ClassicResultRow(
     valueStyle: TextStyle,
     useChineseSymbols: Boolean,
     fitScale: (String, Float, Float) -> Float,
+    markDiameterRatio: Float,
+    markStrokeRatio: Float,
+    markTextRatio: Float,
+    markTextYOffsetRatio: Float,
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float) = with(density) { px.toDp() }
@@ -277,7 +317,11 @@ private fun ClassicResultRow(
             resultScore = null,
             showPairs = false,
             showNatural = false,
-            useChineseSymbols = useChineseSymbols
+            useChineseSymbols = useChineseSymbols,
+            markDiameterRatio = markDiameterRatio,
+            markStrokeRatio = markStrokeRatio,
+            markTextRatio = markTextRatio,
+            markTextYOffsetRatio = markTextYOffsetRatio,
         )
 
         Spacer(Modifier.width(pxToDp(gapPx)))
