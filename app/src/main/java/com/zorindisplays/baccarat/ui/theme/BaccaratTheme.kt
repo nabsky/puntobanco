@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -23,6 +24,9 @@ object BaccaratTheme {
 
     val typography: BaccaratTypography
         @Composable get() = tokens.typography
+
+    val prediction: PredictionSectionStyle
+        @Composable get() = tokens.prediction
 }
 
 @Composable
@@ -94,5 +98,27 @@ data class BaccaratTypography(
 @Immutable
 data class BaccaratThemeTokens(
     val colors: BaccaratColors,
-    val typography: BaccaratTypography
+    val typography: BaccaratTypography,
+    val prediction: PredictionSectionStyle = PredictionSectionStyleDefaults.light()
+)
+@Immutable
+data class PredictionSectionStyle(
+    // Лента (ткань)
+    val ribbonTopHighlight: Float,
+    val ribbonBottomShade: Float,
+    val ribbonWeaveAlpha: Float,
+    val ribbonWeaveBlend: BlendMode,
+    val ribbonSweepAlpha: Float,
+    val ribbonStitchAlpha: Float,
+
+    // Плитка предсказаний (эмаль/стекло)
+    val tileShadowAlpha: Float,
+    val tileBaseLift: Float,     // насколько “поднять” плитку относительно roadBackground (для тёмных +)
+    val tileHighlightAlpha: Float,
+    val tileBorderAlpha: Float,
+    val tileGrainAlpha: Float,
+
+    // Размер/толщина символов
+    val derivedSymbolScale: Float,
+    val derivedStrokeScale: Float
 )

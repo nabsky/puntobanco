@@ -61,7 +61,8 @@ fun classicTheme(): BaccaratThemeTokens = BaccaratThemeTokens(
         pairTitle       = BaseTextStyle.copy(fontSize = 20.sp),
         pairValue       = BaseTextStyle.copy(fontSize = 40.sp),
         beadRoadItem    = BaseTextStyle.copy(fontSize = 30.sp),
-    )
+    ),
+    prediction = PredictionSectionStyleDefaults.light()
 )
 
 fun themeIvory(): BaccaratThemeTokens = BaccaratThemeTokens(
@@ -112,7 +113,8 @@ fun themeIvory(): BaccaratThemeTokens = BaccaratThemeTokens(
         pairTitle       = BaseTextStyle.copy(fontSize = 20.sp),
         pairValue       = BaseTextStyle.copy(fontSize = 40.sp),
         beadRoadItem    = BaseTextStyle.copy(fontSize = 30.sp),
-    )
+    ),
+    prediction = PredictionSectionStyleDefaults.light()
 )
 
 fun themeRuby(): BaccaratThemeTokens = BaccaratThemeTokens(
@@ -155,7 +157,8 @@ fun themeRuby(): BaccaratThemeTokens = BaccaratThemeTokens(
         pairTitle       = BaseTextStyle.copy(fontSize = 20.sp),
         pairValue       = BaseTextStyle.copy(fontSize = 40.sp),
         beadRoadItem    = BaseTextStyle.copy(fontSize = 30.sp),
-    )
+    ),
+    prediction = PredictionSectionStyleDefaults.light()
 )
 
 fun themeEmerald(): BaccaratThemeTokens = BaccaratThemeTokens(
@@ -195,7 +198,8 @@ fun themeEmerald(): BaccaratThemeTokens = BaccaratThemeTokens(
         pairTitle    = BaseTextStyle.copy(fontSize = 20.sp),
         pairValue    = BaseTextStyle.copy(fontSize = 40.sp),
         beadRoadItem = BaseTextStyle.copy(fontSize = 30.sp),
-    )
+    ),
+    prediction = PredictionSectionStyleDefaults.light()
 )
 
 fun themeGold(): BaccaratThemeTokens = BaccaratThemeTokens(
@@ -241,7 +245,8 @@ fun themeGold(): BaccaratThemeTokens = BaccaratThemeTokens(
         pairTitle    = BaseTextStyle.copy(fontSize = 20.sp),
         pairValue    = BaseTextStyle.copy(fontSize = 40.sp),
         beadRoadItem = BaseTextStyle.copy(fontSize = 30.sp),
-    )
+    ),
+    prediction = PredictionSectionStyleDefaults.dark()
 )
 
 fun themeObsidian(): BaccaratThemeTokens = BaccaratThemeTokens(
@@ -292,7 +297,8 @@ fun themeObsidian(): BaccaratThemeTokens = BaccaratThemeTokens(
         pairTitle    = BaseTextStyle.copy(fontSize = 20.sp),
         pairValue    = BaseTextStyle.copy(fontSize = 40.sp),
         beadRoadItem = BaseTextStyle.copy(fontSize = 30.sp),
-    )
+    ),
+    prediction = PredictionSectionStyleDefaults.dark()
 )
 
 fun themePorcelain(): BaccaratThemeTokens = BaccaratThemeTokens(
@@ -342,7 +348,8 @@ fun themePorcelain(): BaccaratThemeTokens = BaccaratThemeTokens(
         pairTitle    = BaseTextStyle.copy(fontSize = 20.sp),
         pairValue    = BaseTextStyle.copy(fontSize = 40.sp),
         beadRoadItem = BaseTextStyle.copy(fontSize = 30.sp),
-    )
+    ),
+    prediction = PredictionSectionStyleDefaults.light()
 )
 
 fun tokensForScheme(scheme: ColorScheme): BaccaratThemeTokens = when (scheme) {
@@ -817,4 +824,46 @@ fun Modifier.themeBackgroundOverlay(
         BackgroundEffect.OBSIDIAN_GLASS -> this.obsidianGlassOverlay(anchorPx)
         BackgroundEffect.PEARL_GLASS -> this.pearlGlassOverlay(anchorPx)
     }
+}
+
+
+object PredictionSectionStyleDefaults {
+
+    fun light() = PredictionSectionStyle(
+        ribbonTopHighlight = 0.12f,
+        ribbonBottomShade = 0.14f,
+        ribbonWeaveAlpha = 0.060f,
+        ribbonWeaveBlend = BlendMode.Overlay,
+        ribbonSweepAlpha = 0.05f,
+        ribbonStitchAlpha = 0.16f,
+
+        tileShadowAlpha = 0.12f,
+        tileBaseLift = -0.02f,          // на светлом можно чуть “приглушить”
+        tileHighlightAlpha = 0.14f,
+        tileBorderAlpha = 0.18f,
+        tileGrainAlpha = 0.026f,
+
+        derivedSymbolScale = 0.72f,
+        derivedStrokeScale = 1.00f
+    )
+
+    fun dark() = PredictionSectionStyle(
+        // На тёмном: меньше “грязной ткани”, больше чистого света
+        ribbonTopHighlight = 0.18f,
+        ribbonBottomShade = 0.20f,
+        ribbonWeaveAlpha = 0.035f,       // 👈 ключ: weave слабее
+        ribbonWeaveBlend = BlendMode.Softlight, // 👈 ключ: не Overlay
+        ribbonSweepAlpha = 0.08f,
+        ribbonStitchAlpha = 0.10f,
+
+        // Плитка должна быть светлее фона + ярче кант
+        tileShadowAlpha = 0.18f,
+        tileBaseLift = +0.06f,           // 👈 ключ: плитку “поднять” вверх по яркости
+        tileHighlightAlpha = 0.20f,
+        tileBorderAlpha = 0.22f,
+        tileGrainAlpha = 0.018f,         // 👈 меньше зерна, иначе грязь
+
+        derivedSymbolScale = 0.70f,
+        derivedStrokeScale = 1.08f       // 👈 на тёмном чуть толще линии
+    )
 }

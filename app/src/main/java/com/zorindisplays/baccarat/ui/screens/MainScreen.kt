@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -61,7 +62,9 @@ import com.zorindisplays.baccarat.ui.components.sections.DisclaimerSection
 import com.zorindisplays.baccarat.ui.components.sections.LogoSection
 import com.zorindisplays.baccarat.ui.components.sections.MinMaxSection
 import com.zorindisplays.baccarat.ui.components.sections.PairSection
+import com.zorindisplays.baccarat.ui.components.sections.PredictionPanelColors
 import com.zorindisplays.baccarat.ui.components.sections.PredictionSection
+import com.zorindisplays.baccarat.ui.components.sections.PredictionSectionStyle
 import com.zorindisplays.baccarat.ui.components.sections.ResultSection
 import com.zorindisplays.baccarat.ui.components.sections.TableShoeHandSection
 import com.zorindisplays.baccarat.ui.format.formatMoneyInt
@@ -853,7 +856,20 @@ fun MainScreen(settings: Settings,
                 results = shoeHistory.results,
                 useChineseSymbols = settings.useChineseSymbols,
                 sectionTopAbsPx = rPred.top,
-                derivedTopYsAbs = spec.predictionDerivedTopYsAbs
+                derivedTopYsAbs = spec.predictionDerivedTopYsAbs,
+                forceLightPanels = true,
+                panelColors = PredictionPanelColors(
+                    tileBackground = Color(0xFFF1F3F6),
+                    tileInner = Color(0xFFFFFFFF),
+                    tileBorder = Color(0xFF0F172A).copy(alpha = 0.18f), // чуть темнее кант, чтобы не было “пластика”
+                    tileShadow = Color.Black.copy(alpha = 0.34f),
+                    badgeCircleBackground = Color(0xFFF8FAFC)
+                ),
+                style = PredictionSectionStyle(
+                    ribbonWeaveAlpha = 0.035f,           // 👈 меньше “пыли” на тёмном
+                    ribbonWeaveBlend = BlendMode.Softlight,
+                    ribbonSweepAlpha = 0.07f
+                )
             )
 
             if (settings.showDisclaimer) {
