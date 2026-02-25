@@ -352,6 +352,96 @@ fun themePorcelain(): BaccaratThemeTokens = BaccaratThemeTokens(
     prediction = PredictionSectionStyleDefaults.light()
 )
 
+fun themeTitan(): BaccaratThemeTokens = BaccaratThemeTokens(
+    colors = BaccaratColors(
+        // холодный "титан"
+        screenBackground = Color(0xFFE6EAF0),
+        roadBackground   = Color(0xFFF8FAFC),
+
+        // акценты — чуть "чернильные", без неона
+        bankerColor   = Color(0xFFA11F2D), // deep crimson
+        playerColor   = Color(0xFF1E4E8C), // steel blue
+        tieColor      = Color(0xFF1F6B57), // muted teal
+        naturalColor  = Color(0xFFB8923A), // шампань (на металле выглядит богаче)
+
+        textPrimaryColor   = Color(0xFF0F172A),
+        textSecondaryColor = Color(0xFF334155),
+
+        logoPrimaryColor   = Color(0xFF0F172A),
+        logoSecondaryColor = Color(0xFFB8923A),
+
+        screenBackgroundBrush = Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFFF2F5F9),
+                Color(0xFFE6EAF0),
+                Color(0xFFD8DEE7)
+            )
+        ),
+
+        gridLineColor = Color(0xFF94A3B8).copy(alpha = 0.22f),
+        gridStrokePx = 1f,
+
+        backgroundEffect = BackgroundEffect.TITANIUM_BRUSHED,
+        labelColor = Color(0xFF223043)
+    ),
+    typography = BaccaratTypography(
+        minMaxLabel  = BaseTextStyle.copy(fontSize = 20.sp),
+        minMaxValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        tableLabel   = BaseTextStyle.copy(fontSize = 20.sp),
+        tableValue   = BaseTextStyle.copy(fontSize = 80.sp),
+        resultTitle  = BaseTextStyle.copy(fontSize = 20.sp),
+        resultValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        pairTitle    = BaseTextStyle.copy(fontSize = 20.sp),
+        pairValue    = BaseTextStyle.copy(fontSize = 40.sp),
+        beadRoadItem = BaseTextStyle.copy(fontSize = 30.sp),
+    ),
+    prediction = PredictionSectionStyleDefaults.light()
+)
+
+fun themeBeech(): BaccaratThemeTokens = BaccaratThemeTokens(
+    colors = BaccaratColors(
+        screenBackground = Color(0xFFF3E6D3),
+        roadBackground   = Color(0xFFFFFCF6),
+
+        bankerColor  = Color(0xFF8F1D2D),
+        playerColor  = Color(0xFF244F76),
+        tieColor     = Color(0xFF275F53),
+        naturalColor = Color(0xFFB8943A),
+
+        textPrimaryColor   = Color(0xFF1F2937),
+        textSecondaryColor = Color(0xFF475569),
+
+        logoPrimaryColor   = Color(0xFF1F2937),
+        logoSecondaryColor = Color(0xFFB8943A),
+
+        screenBackgroundBrush = Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFFFFF7EA),
+                Color(0xFFF3E6D3),
+                Color(0xFFE9D8C1)
+            )
+        ),
+
+        gridLineColor = Color(0xFF8B6B4F).copy(alpha = 0.14f),
+        gridStrokePx = 1f,
+
+        backgroundEffect = BackgroundEffect.BEECH_WOOD,
+        labelColor = Color(0xFF334155)
+    ),
+    typography = BaccaratTypography(
+        minMaxLabel  = BaseTextStyle.copy(fontSize = 20.sp),
+        minMaxValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        tableLabel   = BaseTextStyle.copy(fontSize = 20.sp),
+        tableValue   = BaseTextStyle.copy(fontSize = 80.sp),
+        resultTitle  = BaseTextStyle.copy(fontSize = 20.sp),
+        resultValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        pairTitle    = BaseTextStyle.copy(fontSize = 20.sp),
+        pairValue    = BaseTextStyle.copy(fontSize = 40.sp),
+        beadRoadItem = BaseTextStyle.copy(fontSize = 30.sp),
+    ),
+    prediction = PredictionSectionStyleDefaults.light()
+)
+
 fun tokensForScheme(scheme: ColorScheme): BaccaratThemeTokens = when (scheme) {
     ColorScheme.CLASSIC  -> classicTheme()
     ColorScheme.IVORY    -> themeIvory()
@@ -360,6 +450,8 @@ fun tokensForScheme(scheme: ColorScheme): BaccaratThemeTokens = when (scheme) {
     ColorScheme.GOLD     -> themeGold()
     ColorScheme.OBSIDIAN -> themeObsidian()
     ColorScheme.PORCELAIN -> themePorcelain()
+    ColorScheme.TITAN     -> themeTitan()
+    ColorScheme.BEECH     -> themeBeech()
 }
 
 private enum class NoiseMode { LIGHT, MID, DARK }
@@ -456,6 +548,76 @@ private fun generateWeaveBitmap(
             }
             val jitter = r.nextInt(-10, 11)
             val v = (band + jitter).coerceIn(140, 240)
+
+            paint.color = Color(v, v, v, a)
+            canvas.drawRect(Rect(x.toFloat(), y.toFloat(), x + 1f, y + 1f), paint)
+        }
+    }
+    return bmp
+}
+
+private fun generateBrushedMetalBitmap(
+    width: Int,
+    height: Int,
+    alpha: Float,
+    seed: Int
+): ImageBitmap {
+    val r = Random(seed)
+    val bmp = ImageBitmap(width, height, ImageBitmapConfig.Argb8888)
+    val canvas = Canvas(bmp)
+    val paint = Paint().apply { isAntiAlias = false }
+
+    val a = (alpha * 255f).toInt().coerceIn(0, 255)
+
+    for (y in 0 until height) {
+        for (x in 0 until width) {
+
+            // "Brushed" полосы вдоль оси X + небольшой диагональный сдвиг
+            val stripe = ((x + (y / 6)) % 24)
+            val base = when {
+                stripe == 0 -> 235
+                stripe == 1 -> 226
+                stripe == 2 -> 218
+                stripe == 3 -> 212
+                else -> 205
+            }
+
+            val jitter = r.nextInt(-10, 11)
+            val v = (base + jitter).coerceIn(160, 245)
+
+            paint.color = Color(v, v, v, a)
+            canvas.drawRect(Rect(x.toFloat(), y.toFloat(), x + 1f, y + 1f), paint)
+        }
+    }
+    return bmp
+}
+
+private fun generateWoodGrainBitmap(
+    width: Int,
+    height: Int,
+    alpha: Float,
+    seed: Int
+): ImageBitmap {
+    val r = Random(seed)
+    val bmp = ImageBitmap(width, height, ImageBitmapConfig.Argb8888)
+    val canvas = Canvas(bmp)
+    val paint = Paint().apply { isAntiAlias = false }
+
+    val a = (alpha * 255f).toInt().coerceIn(0, 255)
+
+    // базовая палитра "бук": тёплый светлый коричневый (в серых значениях делаем текстуру)
+    for (y in 0 until height) {
+        for (x in 0 until width) {
+
+            // волокна: плавная синусоида + "неровность" от seed
+            val t = (x / 18f) + (kotlin.math.sin(y / 22f) * 0.9f)
+            val wave = kotlin.math.sin(t) * 18f
+
+            // редкие "кольца"
+            val ring = kotlin.math.sin((x + y * 0.35f) / 52f) * 10f
+
+            val jitter = r.nextInt(-6, 7)
+            val v = (200 + wave + ring + jitter).toInt().coerceIn(160, 235)
 
             paint.color = Color(v, v, v, a)
             canvas.drawRect(Rect(x.toFloat(), y.toFloat(), x + 1f, y + 1f), paint)
@@ -810,6 +972,156 @@ fun Modifier.pearlGlassOverlay(
     }
 }
 
+fun Modifier.titaniumBrushedOverlay(
+    anchorPx: Offset,
+    topGlowAlpha: Float = 0.10f,
+    sweepAlpha: Float = 0.05f,
+    metalAlpha: Float = 0.045f,
+    vignetteAlpha: Float = 0.10f,
+    seed: Int = 6060
+): Modifier = this.drawWithCache {
+
+    val base = Brush.verticalGradient(
+        colors = listOf(
+            Color(0xFFEEF1F5),
+            Color(0xFFDCE1E8)
+        )
+    )
+
+    val topGlow = Brush.radialGradient(
+        colors = listOf(
+            Color.White.copy(alpha = topGlowAlpha),
+            Color.Transparent
+        ),
+        center = Offset(size.width * 0.52f, -size.height * 0.45f),
+        radius = size.maxDimension * 1.35f
+    )
+
+    val sweep = Brush.linearGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color.White.copy(alpha = sweepAlpha),
+            Color.Transparent
+        ),
+        start = Offset(size.width * -0.2f, size.height * 0.1f),
+        end   = Offset(size.width * 1.2f,  size.height * 0.9f)
+    )
+
+    val metalBmp = generateBrushedMetalBitmap(
+        width = 180,
+        height = 180,
+        alpha = metalAlpha,
+        seed = seed
+    )
+
+    val vignette = Brush.radialGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color(0xFF0F172A).copy(alpha = vignetteAlpha)
+        ),
+        center = Offset(size.width * 0.55f, size.height * 0.40f),
+        radius = size.maxDimension * 0.95f
+    )
+
+    val anchorBloom = Brush.radialGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.06f),
+            Color.Transparent
+        ),
+        center = anchorPx,
+        radius = size.minDimension * 0.85f
+    )
+
+    onDrawWithContent {
+        drawRect(base)
+        drawRect(topGlow)
+        drawRect(anchorBloom)
+
+        drawContent()
+
+        drawRect(sweep, blendMode = BlendMode.Softlight)
+
+        drawImage(
+            image = metalBmp,
+            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+            blendMode = BlendMode.Softlight,
+            alpha = 1f
+        )
+
+        drawRect(vignette, blendMode = BlendMode.Multiply)
+    }
+}
+
+fun Modifier.beechWoodOverlay(
+    anchorPx: Offset,
+    bloomAlpha: Float = 0.10f,
+    grainAlpha: Float = 0.060f,
+    sweepAlpha: Float = 0.035f,
+    vignetteAlpha: Float = 0.07f,
+    seed: Int = 7070
+): Modifier = this.drawWithCache {
+
+    val base = Brush.verticalGradient(
+        colors = listOf(
+            Color(0xFFFFFBF3),
+            Color(0xFFF2E6D3)
+        )
+    )
+
+    val bloom = Brush.radialGradient(
+        colors = listOf(
+            Color.White.copy(alpha = bloomAlpha),
+            Color.Transparent
+        ),
+        center = anchorPx,
+        radius = size.minDimension * 0.95f
+    )
+
+    val sweep = Brush.linearGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color.White.copy(alpha = sweepAlpha),
+            Color.Transparent
+        ),
+        start = Offset(size.width * -0.1f, size.height * 0.2f),
+        end   = Offset(size.width * 1.1f,  size.height * 0.85f)
+    )
+
+    val woodBmp = generateWoodGrainBitmap(
+        width = 220,
+        height = 220,
+        alpha = grainAlpha,
+        seed = seed
+    )
+
+    val vignette = Brush.radialGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color(0xFF3B2F25).copy(alpha = vignetteAlpha)
+        ),
+        center = Offset(size.width * 0.55f, size.height * 0.40f),
+        radius = size.maxDimension * 0.95f
+    )
+
+    onDrawWithContent {
+        drawRect(base)
+
+        drawContent()
+
+        drawRect(bloom)
+        drawRect(sweep, blendMode = BlendMode.Softlight)
+
+        drawImage(
+            image = woodBmp,
+            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+            blendMode = BlendMode.Softlight,
+            alpha = 1f
+        )
+
+        drawRect(vignette, blendMode = BlendMode.Multiply)
+    }
+}
+
 fun Modifier.themeBackgroundOverlay(
     colors: BaccaratColors,
     anchorPx: Offset
@@ -823,6 +1135,8 @@ fun Modifier.themeBackgroundOverlay(
         BackgroundEffect.GOLD_LUXURY -> this.goldLuxuryOverlay(anchorPx)
         BackgroundEffect.OBSIDIAN_GLASS -> this.obsidianGlassOverlay(anchorPx)
         BackgroundEffect.PEARL_GLASS -> this.pearlGlassOverlay(anchorPx)
+        BackgroundEffect.TITANIUM_BRUSHED -> this.titaniumBrushedOverlay(anchorPx)
+        BackgroundEffect.BEECH_WOOD -> this.beechWoodOverlay(anchorPx)
     }
 }
 

@@ -48,7 +48,9 @@ enum class BackgroundEffect {
     EMERALD_FELT,
     GOLD_LUXURY,
     OBSIDIAN_GLASS,
-    PEARL_GLASS
+    PEARL_GLASS,
+    TITANIUM_BRUSHED,
+    BEECH_WOOD
 }
 
 @Immutable

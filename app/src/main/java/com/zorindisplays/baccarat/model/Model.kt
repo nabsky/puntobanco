@@ -84,7 +84,7 @@ enum class Language {
 /** Цветовая схема */
 @Serializable
 enum class ColorScheme {
-    CLASSIC, IVORY, RUBY, EMERALD, GOLD, OBSIDIAN, PORCELAIN
+    CLASSIC, IVORY, RUBY, EMERALD, GOLD, OBSIDIAN, PORCELAIN, TITAN, BEECH
 }
 
 /** Тип ввода */
