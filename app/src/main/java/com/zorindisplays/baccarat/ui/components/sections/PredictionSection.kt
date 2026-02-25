@@ -74,8 +74,8 @@ data class PredictionSectionStyle(
     val tileGrainAlpha: Float = 0.018f, // на “фарфоре” зерно должно быть очень слабым
 
     // Symbols
-    val derivedSymbolScale: Float = 0.70f,
-    val derivedStrokeScale: Float = 1.06f
+    val derivedSymbolScale: Float = 0.64f,
+    val derivedStrokeScale: Float = 0.82f
 )
 
 private fun shade(c: Color, to: Color, t: Float) = lerp(c, to, t.coerceIn(0f, 1f))
