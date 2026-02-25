@@ -139,11 +139,17 @@ fun MainScreen(settings: Settings,
                onDemoRequestConsumed: () -> Unit
 ) {
     val s = LocalStrings.current
+    val density = LocalDensity.current
 
     // ✅ LayoutSpec (MODERN / CLASSIC)
     val spec = remember(settings.layout) { layoutSpec(settings.layout) }
     val roads = spec.roads
     val flySpec = spec.fly
+    val bigMin = minOf(flySpec.bigSize.width, flySpec.bigSize.height)
+    val markDiameterRatio = flySpec.bigCircleDiameter / bigMin
+    val markStrokeRatio = flySpec.bigCircleStrokeWidth / flySpec.bigCircleDiameter
+    val markTextRatio = with(density) { 240.sp.toPx() } / flySpec.bigCircleDiameter
+    val markTextYOffsetRatio = 20f / flySpec.bigCircleDiameter
 
     var inputResult by remember { mutableStateOf(InputGameResult()) }
     var shoeHistory by remember { mutableStateOf(ShoeHistory(shoeNumber = 1, tableNumber = settings.tableNumber)) }
@@ -680,6 +686,10 @@ fun MainScreen(settings: Settings,
                 showScore = settings.showScore,
                 hideLastVisible = fly.hideLastVisible,
                 useChineseSymbols = settings.useChineseSymbols,
+                markDiameterRatio = markDiameterRatio,
+                markStrokeRatio = markStrokeRatio,
+                markTextRatio = markTextRatio,
+                markTextYOffsetRatio = markTextYOffsetRatio
             )
 
             BigEyeBoyRoad(

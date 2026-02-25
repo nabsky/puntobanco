@@ -229,8 +229,7 @@ private fun RowScope.ModernResultSlot(
                 resultScore = null,
                 showPairs = false,
                 showNatural = false,
-                useChineseSymbols = useChineseSymbols,
-                cellBackgroundColor = BaccaratTheme.colors.screenBackground
+                useChineseSymbols = useChineseSymbols
             )
 
             Spacer(Modifier.width(pxToDp(gapPx)))
@@ -278,8 +277,7 @@ private fun ClassicResultRow(
             resultScore = null,
             showPairs = false,
             showNatural = false,
-            useChineseSymbols = useChineseSymbols,
-            cellBackgroundColor = BaccaratTheme.colors.screenBackground
+            useChineseSymbols = useChineseSymbols
         )
 
         Spacer(Modifier.width(pxToDp(gapPx)))

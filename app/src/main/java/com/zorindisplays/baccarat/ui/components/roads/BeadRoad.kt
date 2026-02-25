@@ -1,4 +1,3 @@
-// BeadRoad.kt
 package com.zorindisplays.baccarat.ui.components.roads
 
 import androidx.compose.foundation.Canvas
@@ -13,7 +12,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import com.zorindisplays.baccarat.model.GameResult
@@ -37,25 +35,27 @@ fun BeadRoad(
     results: List<GameResult>,
 
     rows: Int = 6,
-    overflowShift: OverflowShift = OverflowShift.COLUMN, // ✅ default
+    overflowShift: OverflowShift = OverflowShift.COLUMN,
 
     backgroundColor: Color = BaccaratTheme.colors.roadBackground,
     cellBackgroundColor: Color = BaccaratTheme.colors.roadBackground,
 
-    // ✅ NEW: пока летит оверлей-результат, скрываем последнюю видимую ячейку,
-    // чтобы не было "дубликата" (т.к. результат уже добавлен в results)
     hideLastVisible: Boolean = false,
 
     showNatural: Boolean = true,
     showScore: Boolean = false,
 
-    // ✅ NEW: сетка
     showGrid: Boolean = false,
-    gridColor: Color = BaccaratTheme.colors.gridLineColor
-        .takeOrElse { BaccaratTheme.colors.screenBackground },
+    gridColor: Color = BaccaratTheme.colors.gridLineColor,
     gridStrokePx: Float = BaccaratTheme.colors.gridStrokePx,
 
-    useChineseSymbols: Boolean = false
+    useChineseSymbols: Boolean = false,
+
+    // ✅ NEW: метрики для бесшовного соответствия прилетающему GameResultItem
+    markDiameterRatio: Float = 1f,
+    markStrokeRatio: Float = 25f / 690f,
+    markTextRatio: Float = 240f / 690f,
+    markTextYOffsetRatio: Float = 20f / 690f,
 ) {
     val density = LocalDensity.current
     fun pxToDp(px: Float) = with(density) { px.toDp() }
@@ -72,11 +72,8 @@ fun BeadRoad(
             results
         } else {
             when (overflowShift) {
-                OverflowShift.CELL -> {
-                    results.takeLast(capacity)
-                }
+                OverflowShift.CELL -> results.takeLast(capacity)
                 OverflowShift.COLUMN -> {
-                    // как в табло: выбрасываем слева целые колонки
                     val overflowCells = results.size - capacity
                     val overflowCols = ceil(overflowCells / rows.toDouble()).toInt()
                     val dropCells = overflowCols * rows
@@ -95,6 +92,7 @@ fun BeadRoad(
                 size = Size(width, height)
             )
 
+            // тонкая рамка
             drawRect(
                 color = Color.Black.copy(alpha = 0.035f),
                 topLeft = Offset(left, top),
@@ -118,9 +116,8 @@ fun BeadRoad(
                 strokeWidth = 1f
             )
 
-            // ✅ сетка
+            // сетка
             if (showGrid) {
-                // вертикальные линии (включая границы)
                 for (c in 0..colCount) {
                     val x = left + c * cellSize
                     drawLine(
@@ -130,7 +127,6 @@ fun BeadRoad(
                         strokeWidth = gridStrokePx
                     )
                 }
-                // горизонтальные линии (включая границы)
                 for (r in 0..rows) {
                     val y = top + r * cellSize
                     drawLine(
@@ -144,7 +140,6 @@ fun BeadRoad(
         }
 
         visibleResults.forEachIndexed { index, r ->
-            // ✅ скрываем последнюю "занятую" клетку, пока летит оверлей
             if (hideLastVisible && index == visibleResults.lastIndex) return@forEachIndexed
 
             val col = index / rows
@@ -159,7 +154,6 @@ fun BeadRoad(
                 Winner.TIE -> BeadResult.TIE
             }
 
-            // цифра = score победителя, tie = null (будет "T")
             val score: Int? = when (r.winner) {
                 Winner.BANKER -> r.bankerScore
                 Winner.PLAYER -> r.playerScore
@@ -170,15 +164,26 @@ fun BeadRoad(
                 modifier = Modifier
                     .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
                     .size(pxToDp(cellSize)),
+
                 result = beadResult,
                 isBankerPair = r.pair.banker,
                 isPlayerPair = r.pair.player,
                 isNatural = r.natural,
+                resultScore = score,
+
+                showPairs = true,
                 showNatural = showNatural,
                 showScore = showScore,
-                resultScore = score,
-                cellBackgroundColor = cellBackgroundColor,
+
                 useChineseSymbols = useChineseSymbols,
+
+                cellBackgroundColor = cellBackgroundColor,
+
+                // ✅ NEW: метрики
+                markDiameterRatio = markDiameterRatio,
+                markStrokeRatio = markStrokeRatio,
+                markTextRatio = markTextRatio,
+                markTextYOffsetRatio = markTextYOffsetRatio,
             )
         }
     }
