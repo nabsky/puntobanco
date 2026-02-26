@@ -301,7 +301,8 @@ fun MainScreen(settings: Settings,
             ties = shoeHistory.results.count { it.winner == Winner.TIE },
             bankerPairs = shoeHistory.results.count { it.pair.banker },
             playerPairs = shoeHistory.results.count { it.pair.player },
-            naturals = shoeHistory.results.count { it.natural }
+            naturals = shoeHistory.results.count { it.natural },
+            hands = shoeHistory.results.size
         )
         historyRepo.add(entry)
         shoeStartTime = now

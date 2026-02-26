@@ -148,6 +148,7 @@ data class ShoeHistoryEntry(
     val shoeNumber: Int,
     val startDateTime: Long, // millis
     val endDateTime: Long,   // millis
+    val hands: Int = 0, // число раздач, по умолчанию 0 для обратной совместимости
     val bankerWins: Int,
     val playerWins: Int,
     val ties: Int,

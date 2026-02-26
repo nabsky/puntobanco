@@ -41,7 +41,13 @@ class ShoeHistoryRepository(context: Context) {
 
     fun getAll(): List<ShoeHistoryEntry> {
         val json = prefs.getString(KEY_SHOE_HISTORY_LIST, null)
-        return json?.let { ShoeHistoryList.fromJson(it).entries } ?: emptyList()
+        val entries = json?.let { ShoeHistoryList.fromJson(it).entries } ?: emptyList()
+        // Если поле hands отсутствует (0), вычисляем его как сумму побед и ничьих
+        return entries.map { entry ->
+            if (entry.hands == 0) {
+                entry.copy(hands = entry.bankerWins + entry.playerWins + entry.ties)
+            } else entry
+        }
     }
 
     fun add(entry: ShoeHistoryEntry) {

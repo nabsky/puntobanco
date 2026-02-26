@@ -51,7 +51,7 @@ fun HistoryScreen(
     }
 
     val columns = listOf(
-        "SHOE #", "START", "END", "BANKER", "PLAYER", "TIE", "B PAIR", "P PAIR", "NATURAL"
+        "SHOE #", "START", "END", "HANDS", "BANKER", "PLAYER", "TIE", "B PAIR", "P PAIR", "NATURAL"
     )
 
     val cellStyleHeader = TextStyle(fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White)
@@ -59,47 +59,59 @@ fun HistoryScreen(
     val cellStyleFocused = TextStyle(fontSize = 18.sp, color = Color(0xFF1FA7FF), fontWeight = FontWeight.Bold)
     val borderColor = Color(0xFF3A4A5A)
 
-    Column(
+    Box(
         Modifier
             .fillMaxSize()
             .background(BaccaratTheme.colors.screenBackground)
-            .verticalScroll(scrollState)
-            .padding(0.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(0.dp)
     ) {
-        // Header row
-        Row(Modifier.fillMaxWidth().height(48.dp)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(top = 48.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Data rows
+            entries.forEachIndexed { idx, entry ->
+                val isFocused = idx == focusedIndex
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .background(if (isFocused) Color(0x441FA7FF) else Color.Transparent)
+                ) {
+                    TableCell(entry.shoeNumber.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
+                    TableCell(formatDate(entry.startDateTime), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
+                    TableCell(formatDate(entry.endDateTime), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
+                    TableCell(entry.hands.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
+                    TableCell(entry.bankerWins.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
+                    TableCell(entry.playerWins.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
+                    TableCell(entry.ties.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
+                    TableCell(entry.bankerPairs.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
+                    TableCell(entry.playerPairs.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
+                    TableCell(entry.naturals.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
+                }
+            }
+        }
+        // Fixed header row
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .background(Color(0xFF222C3A))
+                .align(Alignment.TopCenter)
+        ) {
             columns.forEach { label ->
                 Box(
                     Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .border(1.dp, borderColor)
-                        .background(Color(0xFF222C3A)),
+                        .border(1.dp, borderColor),
                     contentAlignment = Alignment.Center
                 ) {
                     androidx.compose.foundation.text.BasicText(label, style = cellStyleHeader)
                 }
-            }
-        }
-        // Data rows
-        entries.forEachIndexed { idx, entry ->
-            val isFocused = idx == focusedIndex
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .background(if (isFocused) Color(0x441FA7FF) else Color.Transparent)
-            ) {
-                TableCell(entry.shoeNumber.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
-                TableCell(formatDate(entry.startDateTime), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
-                TableCell(formatDate(entry.endDateTime), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
-                TableCell(entry.bankerWins.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
-                TableCell(entry.playerWins.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
-                TableCell(entry.ties.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
-                TableCell(entry.bankerPairs.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
-                TableCell(entry.playerPairs.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
-                TableCell(entry.naturals.toString(), isFocused, cellStyle, cellStyleFocused, borderColor, modifier = Modifier.weight(1f))
             }
         }
     }
