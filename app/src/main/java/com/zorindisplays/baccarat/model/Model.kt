@@ -142,3 +142,27 @@ interface HistoryStorage {
     fun saveShoeHistory(history: ShoeHistory)
     fun loadShoeHistory(): ShoeHistory?
 }
+
+@Serializable
+data class ShoeHistoryEntry(
+    val shoeNumber: Int,
+    val startDateTime: Long, // millis
+    val endDateTime: Long,   // millis
+    val bankerWins: Int,
+    val playerWins: Int,
+    val ties: Int,
+    val bankerPairs: Int,
+    val playerPairs: Int,
+    val naturals: Int
+)
+
+@OptIn(InternalSerializationApi::class)
+@Serializable
+data class ShoeHistoryList(
+    val entries: List<ShoeHistoryEntry> = emptyList()
+) {
+    fun toJson(): String = Json.encodeToString(this)
+    companion object {
+        fun fromJson(json: String): ShoeHistoryList = Json.decodeFromString(json)
+    }
+}

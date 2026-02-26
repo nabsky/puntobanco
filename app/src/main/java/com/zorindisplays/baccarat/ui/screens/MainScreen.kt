@@ -47,6 +47,8 @@ import com.zorindisplays.baccarat.model.GameResult
 import com.zorindisplays.baccarat.model.HistoryStorageImpl
 import com.zorindisplays.baccarat.model.Settings
 import com.zorindisplays.baccarat.model.ShoeHistory
+import com.zorindisplays.baccarat.model.ShoeHistoryEntry
+import com.zorindisplays.baccarat.model.ShoeHistoryRepository
 import com.zorindisplays.baccarat.model.Winner
 import com.zorindisplays.baccarat.ui.InputGameResult
 import com.zorindisplays.baccarat.ui.components.MessageOverlay
@@ -161,6 +163,8 @@ fun MainScreen(settings: Settings,
 
     val context = LocalContext.current
     val storage = remember { HistoryStorageImpl(context) }
+    val historyRepo = remember { ShoeHistoryRepository(context) }
+    var shoeStartTime by remember { mutableStateOf(System.currentTimeMillis()) }
 
     var emulator by remember { mutableStateOf(Emulator()) }
     var demoJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
@@ -285,7 +289,26 @@ fun MainScreen(settings: Settings,
         }
     }
 
+    fun saveCurrentShoeToHistory() {
+        if (shoeHistory.results.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val entry = ShoeHistoryEntry(
+            shoeNumber = shoeHistory.shoeNumber,
+            startDateTime = shoeStartTime,
+            endDateTime = now,
+            bankerWins = shoeHistory.results.count { it.winner == Winner.BANKER },
+            playerWins = shoeHistory.results.count { it.winner == Winner.PLAYER },
+            ties = shoeHistory.results.count { it.winner == Winner.TIE },
+            bankerPairs = shoeHistory.results.count { it.pair.banker },
+            playerPairs = shoeHistory.results.count { it.pair.player },
+            naturals = shoeHistory.results.count { it.natural }
+        )
+        historyRepo.add(entry)
+        shoeStartTime = now
+    }
+
     fun clearForNewHistory(newShoeNumber: Int) {
+        saveCurrentShoeToHistory()
         shoeHistory = shoeHistory.copy(
             shoeNumber = newShoeNumber,
             tableNumber = settings.tableNumber,
@@ -295,6 +318,8 @@ fun MainScreen(settings: Settings,
         lastPreview = InputGameResult()
         uiShoeNumber = uiShoeNumberValue(newShoeNumber)
         uiHandNumber = uiHandNumberValue(0)
+        if (newShoeNumber == 1) historyRepo.clear()
+        shoeStartTime = System.currentTimeMillis()
     }
 
     LaunchedEffect(demoRequestId) {

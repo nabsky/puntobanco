@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 private const val PREFS = "baccarat_prefs"
 private const val KEY_SHOE_HISTORY = "shoe_history"
 private const val KEY_SETTINGS = "settings"
+private const val KEY_SHOE_HISTORY_LIST = "shoe_history_list"
 
 class HistoryStorageImpl(context: Context) : HistoryStorage {
     private val prefs: SharedPreferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -35,3 +36,21 @@ class HistoryStorageImpl(context: Context) : HistoryStorage {
     }
 }
 
+class ShoeHistoryRepository(context: Context) {
+    private val prefs: SharedPreferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    fun getAll(): List<ShoeHistoryEntry> {
+        val json = prefs.getString(KEY_SHOE_HISTORY_LIST, null)
+        return json?.let { ShoeHistoryList.fromJson(it).entries } ?: emptyList()
+    }
+
+    fun add(entry: ShoeHistoryEntry) {
+        val current = getAll().toMutableList()
+        current.add(0, entry) // добавляем в начало (по убыванию)
+        prefs.edit().putString(KEY_SHOE_HISTORY_LIST, ShoeHistoryList(current).toJson()).apply()
+    }
+
+    fun clear() {
+        prefs.edit().remove(KEY_SHOE_HISTORY_LIST).apply()
+    }
+}

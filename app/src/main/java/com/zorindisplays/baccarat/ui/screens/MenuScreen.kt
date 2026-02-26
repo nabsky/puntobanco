@@ -31,7 +31,18 @@ enum class MenuItem(val digit: Int, val title: String, val subtitle: String) {
 fun MenuScreen(
     onExit: () -> Unit,
     onOpen: (MenuItem) -> Unit,
+    showHistoryScreen: Boolean = false,
+    onCloseHistory: () -> Unit = {},
 ) {
+    var showHistory by remember { mutableStateOf(showHistoryScreen) }
+    if (showHistory) {
+        HistoryScreen(onExit = {
+            showHistory = false
+            onCloseHistory()
+        })
+        return
+    }
+
     // 1 4
     // 2 5
     // 3 0
@@ -61,7 +72,9 @@ fun MenuScreen(
     fun prev() { focusedIndex = (focusedIndex - 1 + cycle.size) % cycle.size }
 
     fun activate(item: MenuItem) {
-        if (item == MenuItem.Exit) onExit() else onOpen(item)
+        if (item == MenuItem.Exit) onExit()
+        else if (item == MenuItem.History) showHistory = true
+        else onOpen(item)
     }
 
     fun focusTo(item: MenuItem) {
