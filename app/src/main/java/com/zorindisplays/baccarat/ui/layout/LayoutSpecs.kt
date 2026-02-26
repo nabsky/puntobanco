@@ -207,19 +207,19 @@ private fun retroSpec(): ScreenLayoutSpec {
     val minMaxLeft = minMaxRight - minMaxW
     val minMaxRect = Rect(Offset(minMaxLeft, topY), Size(minMaxW, topH))
 
-    val tableShoeHandRect = Rect(Offset(40f, topY), Size(tshW, topH))
+    val tableShoeHandRect = Rect(Offset(40f, topY + 20f), Size(tshW, topH))
 
     // Differential: thin row under MINMAX
     val differentialRect = Rect(
-        Offset(minMaxRect.left, minMaxRect.bottom + 20f),
+        Offset(minMaxRect.left, minMaxRect.bottom + 10f),
         Size(minMaxRect.width - 35f, 30f)
     )
     // Content starts below top blocks
-    val contentTop = differentialRect.bottom + 20f
+    val contentTop = differentialRect.bottom
 
     // ----- Bottom disclaimer: classic thin full width -----
     val disclaimerTop = 1050f
-    val disclaimerRect = Rect(Offset(contentLeft, disclaimerTop), Size(contentWidth, 30f))
+    val disclaimerRect = Rect(Offset(contentLeft, disclaimerTop), Size(910f, 30f))
 
     // ----- Roads sizes -----
     val bigRoadH = 300f
@@ -242,7 +242,7 @@ private fun retroSpec(): ScreenLayoutSpec {
     // Bottom row blocks
     val blockW = 910f
     val midGap = 30f
-    val infoBlockRect = Rect(Offset(contentLeft, beadTop), Size(blockW, beadRowH))
+    val infoBlockRect = Rect(Offset(contentLeft, beadTop - 20f), Size(blockW, beadRowH))
     val beadRect = Rect(Offset(contentLeft + blockW + midGap, beadTop), Size(blockW, beadRowH))
 
     val beadSpec = BeadRoadSpec(
