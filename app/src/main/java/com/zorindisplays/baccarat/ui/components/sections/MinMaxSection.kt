@@ -369,6 +369,7 @@ fun MinMaxSection(
         when (layout) {
             UiLayout.MODERN -> drawModern()
             UiLayout.CLASSIC -> drawClassic()
+            UiLayout.RETRO -> drawModern()
         }
     }
 }

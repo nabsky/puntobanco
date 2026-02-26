@@ -5,7 +5,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import com.zorindisplays.baccarat.ui.components.roads.OverflowShift
 
-enum class UiLayout { MODERN, CLASSIC }
+enum class UiLayout { MODERN, CLASSIC, RETRO }
 
 data class ScreenLayoutSpec(
     val layout: UiLayout,

@@ -8,6 +8,7 @@ import com.zorindisplays.baccarat.ui.components.roads.OverflowShift
 fun layoutSpec(layout: UiLayout): ScreenLayoutSpec = when (layout) {
     UiLayout.MODERN -> modernSpec()
     UiLayout.CLASSIC -> classicSpec()
+    UiLayout.RETRO -> retroSpec()
 }
 
 private fun modernSpec(): ScreenLayoutSpec {
@@ -188,5 +189,180 @@ private fun classicSpec(): ScreenLayoutSpec {
             minMaxColumns = 1
         ),
         predictionDerivedTopYsAbs = listOf(240f, 390f, 540f)
+    )
+}
+
+private fun retroSpec(): ScreenLayoutSpec {
+    // ----- TOP: TSH + MINMAX (swapped, уменьшены) -----
+    val topY = 12f
+    val topH = 105f          // ~107.333
+    val tshW = 500f
+    val minMaxW = 800f
+
+    val contentLeft = 35f
+    val contentWidth = 1850f
+
+//    val minMaxLeft = contentLeft + contentWidth - minMaxW
+    val minMaxRight = 1910f
+    val minMaxLeft = minMaxRight - minMaxW
+    val minMaxRect = Rect(Offset(minMaxLeft, topY), Size(minMaxW, topH))
+
+    val tableShoeHandRect = Rect(Offset(40f, topY), Size(tshW, topH))
+
+    // Differential: thin row under MINMAX
+    val differentialRect = Rect(
+        Offset(minMaxRect.left, minMaxRect.bottom + 20f),
+        Size(minMaxRect.width - 35f, 30f)
+    )
+    // Content starts below top blocks
+    val contentTop = differentialRect.bottom + 20f
+
+    // ----- Bottom disclaimer: classic thin full width -----
+    val disclaimerTop = 1050f
+    val disclaimerRect = Rect(Offset(contentLeft, disclaimerTop), Size(contentWidth, 30f))
+
+    // ----- Roads sizes -----
+    val bigRoadH = 300f
+    val derivedH = 150f
+    val beadRowH = 390f
+
+    // Вертикаль:
+    // BigRoad -> (вплотную) Derived -> BeadRow -> Disclaimer
+    // Считаем beadTop так, чтобы disclaimer НЕ налезал.
+    val bigRoadTop = contentTop // поднимаем максимально (раз ты хочешь освободить низ)
+
+    val bigRoadRect = Rect(Offset(contentLeft, bigRoadTop), Size(contentWidth, bigRoadH))
+
+    val derivedTop = bigRoadRect.bottom - 1f // все DERIVED на 1px выше
+
+    // Сколько места осталось до disclaimer под beadRow (с небольшим зазором)
+    val bottomSafeGap = 20f
+    val beadTop = (disclaimerTop - bottomSafeGap - beadRowH).coerceAtLeast(derivedTop + derivedH + 20f)
+
+    // Bottom row blocks
+    val blockW = 910f
+    val midGap = 30f
+    val infoBlockRect = Rect(Offset(contentLeft, beadTop), Size(blockW, beadRowH))
+    val beadRect = Rect(Offset(contentLeft + blockW + midGap, beadTop), Size(blockW, beadRowH))
+
+    val beadSpec = BeadRoadSpec(
+        centerX = beadRect.left + beadRect.width / 2f,
+        topY = beadRect.top,
+        cellSize = 65f,
+        colCount = 14,
+        rows = 6,
+        overflowShift = OverflowShift.COLUMN
+    )
+
+    // ----- Derived row geometry (теперь асимметрично по просьбе) -----
+    val derivedCell = 25f
+
+    val bigEyeCols = 24
+    val smallCols = 26          // ✅ +2
+    val cockroachCols = 24      // ✅ не трогаем
+
+    val bigEyeW = bigEyeCols * derivedCell      // 600
+    val smallW = smallCols * derivedCell        // 650
+    val cockroachW = cockroachCols * derivedCell// 600
+
+    // Базовые позиции как раньше (выровненные по BigRoad):
+    val baseBigEyeLeft = contentLeft + 25f
+    val baseSmallLeft = contentLeft + 600f + 25f          // раньше: 600 + gap25
+    val cockroachLeft = contentLeft + (600f + 25f) * 2f   // ✅ cockroach НЕ трогаем
+
+    // BIGEYE: было +25 вправо, теперь -25 влево относительно текущего положения => просто -derivedCell
+    val bigEyeLeft = baseBigEyeLeft // (или если у тебя осталось +derivedCell — убери)
+    val bigEyeRect = Rect(
+        Offset(bigEyeLeft - derivedCell, derivedTop), // BIGEYE на 1 столбец влево
+        Size(bigEyeW, derivedH)
+    )
+
+    val smallRoadRect = Rect(
+        Offset(baseSmallLeft - derivedCell, derivedTop), // SMALL на 1 столбец влево
+        Size(smallW, derivedH)
+    )
+
+    // COCKROACH не трогаем
+    val cockroachRect = Rect(
+        Offset(cockroachLeft, derivedTop),
+        Size(cockroachW, derivedH)
+    )
+
+    // Fly — оставляю как было
+    val bigItemRect = Rect(Offset(640f, 220f), Size(640f, 640f))
+
+    // Info block: Logo над Prediction, ниже строка Result/Prediction/Pair
+    val logoRect = Rect(Offset(infoBlockRect.left, infoBlockRect.top), Size(910f, 100f))
+    val rowTop = infoBlockRect.top + 110f
+    val resultRect = Rect(Offset(infoBlockRect.left, rowTop), Size(380f, 190f))
+    val predictionRect = Rect(Offset(infoBlockRect.left + 380f, rowTop), Size(150f, 290f))
+    val pairRect = Rect(Offset(infoBlockRect.left + 380f + 150f, rowTop), Size(380f, 190f))
+
+    return ScreenLayoutSpec(
+        layout = UiLayout.RETRO,
+        roads = RoadsSpec(
+            bigRoad = BigRoadSpec(
+                centerX = bigRoadRect.left + bigRoadRect.width / 2f,
+                topY = bigRoadRect.top,
+                cellSize = 50f,
+                colCount = 37
+            ),
+            beadRoad = beadSpec,
+            bigEyeBoy = DerivedRoadSpec(
+                centerX = bigEyeRect.left + bigEyeRect.width / 2f,
+                topY = bigEyeRect.top,
+                cellSize = derivedCell,
+                colCount = bigEyeCols
+            ),
+            smallRoad = DerivedRoadSpec(
+                centerX = smallRoadRect.left + smallRoadRect.width / 2f,
+                topY = smallRoadRect.top,
+                cellSize = derivedCell,
+                colCount = smallCols
+            ),
+            cockroach = DerivedRoadSpec(
+                centerX = cockroachRect.left + cockroachRect.width / 2f,
+                topY = cockroachRect.top,
+                cellSize = derivedCell,
+                colCount = cockroachCols
+            )
+        ),
+
+        fly = FlySpec(
+            bigOrigin = bigItemRect.topLeft,
+            bigSize = bigItemRect.size,
+            beadTarget = BeadTargetSpec(
+                centerX = beadSpec.centerX,
+                topY = beadSpec.topY,
+                cellSize = beadSpec.cellSize,
+                colCount = beadSpec.colCount,
+                rows = beadSpec.rows,
+                overflowShift = beadSpec.overflowShift
+            ),
+            bigCircleDiameter = 612f,
+            bigCircleStrokeWidth = 22f,
+            appearFromBelowPx = 420f
+        ),
+
+        slots = SlotsSpec(
+            tableShoeHand = tableShoeHandRect,
+            minMax = minMaxRect,
+            differential = differentialRect,
+
+            logo = logoRect,
+            result = resultRect,
+            prediction = predictionRect,
+            pair = pairRect,
+
+            disclaimer = disclaimerRect
+        ),
+
+        styles = StylesSpec(minMaxColumns = 1),
+
+        predictionDerivedTopYsAbs = listOf(
+            predictionRect.top + 120f,
+            predictionRect.top + 270f,
+            predictionRect.top + 420f
+        )
     )
 }

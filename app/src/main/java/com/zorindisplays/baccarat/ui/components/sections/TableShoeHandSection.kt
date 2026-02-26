@@ -58,6 +58,7 @@ fun TableShoeHandSection(
         val topH = when (layout) {
             UiLayout.MODERN -> h / 3f
             UiLayout.CLASSIC -> h / 3f
+            UiLayout.RETRO -> h / 3f
         }
 
         val colW = w / 3f
