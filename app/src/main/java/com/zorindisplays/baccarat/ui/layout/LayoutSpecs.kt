@@ -205,20 +205,15 @@ private fun retroSpec(): ScreenLayoutSpec {
 //    val minMaxLeft = contentLeft + contentWidth - minMaxW
     val minMaxRight = 1910f
     val minMaxLeft = minMaxRight - minMaxW
-    val minMaxRect = Rect(Offset(minMaxLeft, topY), Size(minMaxW, topH))
+    val minMaxRect = Rect(Offset(minMaxLeft, topY), Size(minMaxW, topH + 30f))
 
     val tableShoeHandRect = Rect(Offset(40f, topY + 20f), Size(tshW, topH))
 
-    // Differential: thin row under MINMAX
-    val differentialRect = Rect(
-        Offset(minMaxRect.left, minMaxRect.bottom + 10f),
-        Size(minMaxRect.width - 35f, 30f)
-    )
     // Content starts below top blocks
-    val contentTop = differentialRect.bottom
+    val contentTop = minMaxRect.bottom + 10f
 
     // ----- Bottom disclaimer: classic thin full width -----
-    val disclaimerTop = 1050f
+    val disclaimerTop = 1030f
     val disclaimerRect = Rect(Offset(contentLeft, disclaimerTop), Size(910f, 30f))
 
     // ----- Roads sizes -----
@@ -253,6 +248,13 @@ private fun retroSpec(): ScreenLayoutSpec {
         rows = 6,
         overflowShift = OverflowShift.COLUMN
     )
+
+    // Differential: thin row under MINMAX
+    val differentialRect = Rect(
+        Offset(beadRect.left, disclaimerTop),
+        Size(beadRect.width, 30f)
+    )
+
 
     // ----- Derived row geometry (теперь асимметрично по просьбе) -----
     val derivedCell = 25f
