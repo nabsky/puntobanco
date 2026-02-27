@@ -67,39 +67,41 @@ fun classicTheme(): BaccaratThemeTokens = BaccaratThemeTokens(
 
 fun themeIvory(): BaccaratThemeTokens = BaccaratThemeTokens(
     colors = BaccaratColors(
-        screenBackground    = Color(0xFFF6F0E6),
-        roadBackground      = Color(0xFFFFFDF8),
+        // 👇 холоднее и чище, без “мёда”
+        screenBackground    = Color(0xFFF6F5F0),
+        roadBackground      = Color(0xFFFFFEFA),
 
-        // ✅ меньше “пластик”, больше “эмаль/чернила”
-        bankerColor         = Color(0xFF9E2F3E), // глубже, благороднее
-        playerColor         = Color(0xFF244F76), // ink blue
-        tieColor            = Color(0xFF275F53),
+        // 👇 отличаемся от Beech (у Beech: wine + ink navy)
+        bankerColor         = Color(0xFFB01F2E), // enamel crimson
+        playerColor         = Color(0xFF1E4E9A), // cobalt ink
+        tieColor            = Color(0xFF1F6A52), // cool teal-green
 
-        // ✅ шампань/латунь (на бумаге лучше, чем яркое золото)
-        naturalColor = Color(0xFFB8923A),
+        // 👇 латунь холоднее/светлее
+        naturalColor        = Color(0xFFC7A24A),
 
-        // ✅ типографика “ink”
+        // 👇 “печать” более графитовая, не коричневая
         textPrimaryColor    = Color(0xFF111827),
-        textSecondaryColor  = Color(0xFF374151), // темнее, чем было → выглядит как печать
+        textSecondaryColor  = Color(0xFF4B5563),
 
         logoPrimaryColor    = Color(0xFF111827),
-        logoSecondaryColor  = Color(0xFFC4A04A),
+        logoSecondaryColor  = Color(0xFFC7A24A),
 
-        // ✅ бумажный градиент (микро)
+        // 👇 не тёплая бумага, а “museum white”
         screenBackgroundBrush = Brush.linearGradient(
             colors = listOf(
-                Color(0xFFFFFCF6),
-                Color(0xFFF6F0E6),
-                Color(0xFFEDE4D6)
+                Color(0xFFFFFEFA),
+                Color(0xFFF6F5F0),
+                Color(0xFFEFEDE6)
             ),
             start = Offset.Zero,
             end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
         ),
 
-        // ✅ сетка “печать на бумаге”
-        gridLineColor = Color(0xFFE4DBCD),
+        // 👇 сетка более холодная (у Beech она коричневатая)
+        gridLineColor = Color(0xFFD8D5CD),
         gridStrokePx = 1f,
 
+        // 👇 новый эффект
         backgroundEffect = BackgroundEffect.IVORY_PAPER,
         labelColor = Color(0xFF2F3A46)
     ),
@@ -667,38 +669,90 @@ fun Modifier.classicLuxuryOverlay(
     }
 }
 
-fun Modifier.ivoryPaperOverlay(
+fun Modifier.ivoryMuseumPaperOverlay(
     anchorPx: Offset,
-    vignetteAlpha: Float = 0.06f,
-    grainAlpha: Float = 0.022f,
+    vignetteAlpha: Float = 0.055f,
+    grainAlpha: Float = 0.018f,
+    fiberAlpha: Float = 0.020f,
+    dustAlpha: Float = 0.010f,
     seed: Int = 2024
 ): Modifier = this.drawWithCache {
+
+    // 1) холодная виньетка (бумага, не дерево)
     val vignette = Brush.radialGradient(
         colors = listOf(
             Color.Transparent,
-            Color(0xFF6B4E2E).copy(alpha = vignetteAlpha)
+            Color(0xFF111827).copy(alpha = vignetteAlpha) // 👈 graphite edge
         ),
-        center = anchorPx,
-        radius = size.maxDimension * 0.9f
+        center = Offset(size.width * 0.55f, size.height * 0.40f),
+        radius = size.maxDimension * 0.92f
     )
 
+    // 2) мягкое зерно бумаги (светлое)
     val grainBmp = generateNoiseBitmap(
-        width = 128,
-        height = 128,
+        width = 160,
+        height = 160,
         alpha = grainAlpha,
         seed = seed,
-        mode = NoiseMode.MID
+        mode = NoiseMode.LIGHT
+    )
+
+    // 3) волокна (очень subtle, почти не видно, но “материал” появляется)
+    val fiberBmp = generateWeaveBitmap(
+        width = 220,
+        height = 220,
+        alpha = fiberAlpha,
+        seed = seed + 17
+    )
+
+    // 4) пыль/крап (чуть затемняет микроточки)
+    val dustBmp = generateNoiseBitmap(
+        width = 180,
+        height = 180,
+        alpha = dustAlpha,
+        seed = seed + 99,
+        mode = NoiseMode.DARK
+    )
+
+    // 5) лёгкий “тиснёный” блик (бумага чуть играет)
+    val emboss = Brush.linearGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.030f),
+            Color.Transparent,
+            Color(0xFF0F172A).copy(alpha = 0.018f)
+        ),
+        start = Offset(size.width * -0.2f, size.height * 0.15f),
+        end   = Offset(size.width * 1.2f,  size.height * 0.85f)
     )
 
     onDrawWithContent {
         drawContent()
-        drawRect(vignette)
+
+        drawRect(emboss, blendMode = BlendMode.Softlight)
+
+        drawImage(
+            image = fiberBmp,
+            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+            blendMode = BlendMode.Softlight,
+            alpha = 1f
+        )
+
         drawImage(
             image = grainBmp,
             dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
             blendMode = BlendMode.Softlight,
             alpha = 1f
         )
+
+        // “пыль” лучше работает через Multiply
+        drawImage(
+            image = dustBmp,
+            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+            blendMode = BlendMode.Multiply,
+            alpha = 1f
+        )
+
+        drawRect(vignette, blendMode = BlendMode.Multiply)
     }
 }
 
@@ -1146,7 +1200,7 @@ fun Modifier.themeBackgroundOverlay(
     return when (colors.backgroundEffect) {
         BackgroundEffect.NONE -> this
         BackgroundEffect.CLASSIC_LUXURY -> this.classicLuxuryOverlay(anchorPx)
-        BackgroundEffect.IVORY_PAPER -> this.ivoryPaperOverlay(anchorPx)
+        BackgroundEffect.IVORY_PAPER -> this.ivoryMuseumPaperOverlay(anchorPx)
         BackgroundEffect.RUBY_VELVET -> this.rubyVelvetOverlay(anchorPx)
         BackgroundEffect.EMERALD_FELT -> this.emeraldFeltOverlay(anchorPx)
         BackgroundEffect.GOLD_LUXURY -> this.goldLuxuryOverlay(anchorPx)
