@@ -70,6 +70,8 @@ data class BaccaratColors(
     val logoSecondaryColor: Color,
 
     val screenBackgroundBrush: Brush?,
+    val roadBackgroundBrush: Brush? = null,
+
     val backgroundEffect: BackgroundEffect = BackgroundEffect.NONE,
     val effectAnchorDesignPx: Offset = Offset(1053f, 93f),
     val effectDesignSize: IntSize = IntSize(1920, 1080),

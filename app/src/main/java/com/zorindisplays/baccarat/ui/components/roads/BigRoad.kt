@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.takeOrElse
@@ -46,6 +47,7 @@ fun BigRoad(
     rows: Int = 6,
 
     backgroundColor: Color = BaccaratTheme.colors.roadBackground,
+    backgroundBrush: Brush? = BaccaratTheme.colors.roadBackgroundBrush,
 
     showNatural: Boolean = true,
 
@@ -78,10 +80,14 @@ fun BigRoad(
     Box(Modifier.fillMaxSize()) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             // фон
-            drawRect(
+            val topLeft = Offset(left, top)
+            val rectSize = Size(width, height)
+
+            drawPanelRect(
+                topLeft = topLeft,
+                size = rectSize,
                 color = backgroundColor,
-                topLeft = Offset(left, top),
-                size = Size(width, height)
+                brush = backgroundBrush
             )
 
             drawRect(

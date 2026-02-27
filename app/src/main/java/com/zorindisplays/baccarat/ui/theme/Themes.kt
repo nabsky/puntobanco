@@ -4,6 +4,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
@@ -207,7 +208,13 @@ fun themeEmerald(): BaccaratThemeTokens = BaccaratThemeTokens(
 fun themeGold(): BaccaratThemeTokens = BaccaratThemeTokens(
     colors = BaccaratColors(
         screenBackground    = Color(0xFF0A0A0B), // premium black
-        roadBackground      = Color(0xFF121212), // чуть светлее для глубины
+        roadBackground = Color(0xFF121212),
+        roadBackgroundBrush = Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFF171717),
+                Color(0xFF101010)
+            )
+        ),
 
         bankerColor         = Color(0xFFC1121F),
         playerColor         = Color(0xFF3B82F6),
@@ -255,8 +262,13 @@ fun themeObsidian(): BaccaratThemeTokens = BaccaratThemeTokens(
     colors = BaccaratColors(
         screenBackground = Color(0xFF050507),
 
-        // 👇 было слишком близко к фону → добавляем “панель”
-        roadBackground   = Color(0xFF14161A),
+        roadBackground = Color(0xFF14161A),
+        roadBackgroundBrush = Brush.verticalGradient(
+            colors = listOf(
+                Color(0xFF1A1D22),
+                Color(0xFF121419)
+            )
+        ),
 
         bankerColor  = Color(0xFFC1121F),
         playerColor  = Color(0xFF3B82F6),
