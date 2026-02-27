@@ -416,10 +416,11 @@ fun themeBeech(): BaccaratThemeTokens = BaccaratThemeTokens(
         tieColor     = Color(0xFF275F53),
         naturalColor = Color(0xFFB8943A),
 
-        textPrimaryColor   = Color(0xFF1F2937),
-        textSecondaryColor = Color(0xFF475569),
+        // ✅ ТЕПЛЕЕ (но не “коричневый текст” в лоб)
+        textPrimaryColor   = Color(0xFF2B241B), // warm charcoal
+        textSecondaryColor = Color(0xFF5B4A3A), // warm brown-gray
 
-        logoPrimaryColor   = Color(0xFF1F2937),
+        logoPrimaryColor   = Color(0xFF2B241B),
         logoSecondaryColor = Color(0xFFB8943A),
 
         screenBackgroundBrush = Brush.verticalGradient(
@@ -434,7 +435,9 @@ fun themeBeech(): BaccaratThemeTokens = BaccaratThemeTokens(
         gridStrokePx = 1f,
 
         backgroundEffect = BackgroundEffect.BEECH_WOOD,
-        labelColor = Color(0xFF334155)
+
+        // ✅ лейблы тоже теплее
+        labelColor = Color(0xFF3F3327)
     ),
     typography = BaccaratTypography(
         minMaxLabel  = BaseTextStyle.copy(fontSize = 20.sp),
