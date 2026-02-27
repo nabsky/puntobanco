@@ -30,6 +30,7 @@ private sealed class Screen {
     data object Settings : Screen()
     data object Upgrade : Screen()
     data class Stub(val title: String) : Screen()
+    data class History(val playbackEntry: com.zorindisplays.baccarat.model.ShoeHistoryEntry? = null) : Screen()
 }
 
 @Composable
@@ -80,12 +81,13 @@ fun App() {
                                         screen = Screen.Main  // ✅ вернулись в игру
                                     }
 
-                                    MenuItem.History  -> screen = Screen.Stub("HISTORY")
+                                    MenuItem.History  -> screen = Screen.History(null)
                                     MenuItem.Settings -> screen = Screen.Settings
                                     MenuItem.Upgrade  -> screen = Screen.Upgrade
                                     MenuItem.Exit     -> screen = Screen.Main
                                 }
-                            }
+                            },
+                            onPlayback = { entry -> screen = Screen.History(entry) }
                         )
                     }
 
@@ -109,6 +111,26 @@ fun App() {
                                 screen = Screen.Menu
                             }
                         )
+                    }
+
+                    is Screen.History -> {
+                        val playbackEntry = (screen as Screen.History).playbackEntry
+                        if (playbackEntry == null) {
+                            com.zorindisplays.baccarat.ui.screens.HistoryScreen(
+                                onExit = { screen = Screen.Menu },
+                                onPlayback = { entry -> screen = Screen.History(entry) }
+                            )
+                        } else {
+                            MainScreen(
+                                settings = settings!!,
+                                onOpenMenu = { screen = Screen.Menu },
+                                demoRequestId = 0,
+                                onDemoRequestConsumed = {},
+                                playbackMode = true,
+                                playbackHistory = playbackEntry,
+                                onExitPlayback = { screen = Screen.History(null) }
+                            )
+                        }
                     }
 
                     is Screen.Stub -> {

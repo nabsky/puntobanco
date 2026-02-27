@@ -33,13 +33,21 @@ fun MenuScreen(
     onOpen: (MenuItem) -> Unit,
     showHistoryScreen: Boolean = false,
     onCloseHistory: () -> Unit = {},
+    onPlayback: (com.zorindisplays.baccarat.model.ShoeHistoryEntry) -> Unit = {}
 ) {
     var showHistory by remember { mutableStateOf(showHistoryScreen) }
     if (showHistory) {
-        HistoryScreen(onExit = {
-            showHistory = false
-            onCloseHistory()
-        })
+        HistoryScreen(
+            onExit = {
+                showHistory = false
+                onCloseHistory()
+            },
+            onPlayback = { entry ->
+                showHistory = false
+                onCloseHistory()
+                onPlayback(entry)
+            }
+        )
         return
     }
 

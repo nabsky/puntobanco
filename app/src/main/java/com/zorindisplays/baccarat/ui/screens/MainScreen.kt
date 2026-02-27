@@ -9,9 +9,19 @@ import androidx.compose.animation.core.Spring.StiffnessMediumLow
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -21,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
@@ -34,11 +45,14 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.zorindisplays.baccarat.KeyBus
 import com.zorindisplays.baccarat.R
 import com.zorindisplays.baccarat.emulator.DemoEvent
@@ -135,10 +149,14 @@ private fun beadTargetForNewResult(
 }
 
 @Composable
-fun MainScreen(settings: Settings,
-               onOpenMenu: () -> Unit,
-               demoRequestId: Int,
-               onDemoRequestConsumed: () -> Unit
+fun MainScreen(
+    settings: Settings,
+    onOpenMenu: () -> Unit,
+    demoRequestId: Int,
+    onDemoRequestConsumed: () -> Unit,
+    playbackMode: Boolean = false,
+    playbackHistory: ShoeHistoryEntry? = null,
+    onExitPlayback: () -> Unit = {}
 ) {
     val s = LocalStrings.current
     val density = LocalDensity.current
@@ -156,6 +174,22 @@ fun MainScreen(settings: Settings,
     var inputResult by remember { mutableStateOf(InputGameResult()) }
     var shoeHistory by remember { mutableStateOf(ShoeHistory(shoeNumber = 1, tableNumber = settings.tableNumber)) }
     var overlayMode by remember { mutableStateOf(OverlayMode.NONE) }
+
+    // playback state
+    var isPlayback by remember { mutableStateOf(playbackMode) }
+    var playbackIndex by remember { mutableIntStateOf(0) }
+    val playbackResults = playbackHistory?.results ?: emptyList()
+    val playbackStart = playbackHistory?.startDateTime ?: 0L
+    val playbackEnd = playbackHistory?.endDateTime ?: 0L
+    var isPlaying by remember { mutableStateOf(false) }
+    var playbackJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+
+    // Открываем на последней игре
+    LaunchedEffect(isPlayback, playbackResults) {
+        if (isPlayback && playbackResults.isNotEmpty()) {
+            playbackIndex = playbackResults.size
+        }
+    }
 
     // рисуемые значения
     var uiShoeNumber by remember { mutableIntStateOf(1) }
@@ -646,14 +680,58 @@ fun MainScreen(settings: Settings,
         applyGameKey(keyCode)
     }
 
-    LaunchedEffect(Unit) {
-        KeyBus.events.collect { handleKey(it) }
+    // Обработка клавиш управления в режиме воспроизведения
+    fun handlePlaybackKey(keyCode: Int) {
+        when (keyCode) {
+            AndroidKeyEvent.KEYCODE_0 -> {
+                isPlaying = false
+                playbackJob?.cancel()
+                onExitPlayback()
+            }
+            AndroidKeyEvent.KEYCODE_1 -> playbackIndex = 0
+            AndroidKeyEvent.KEYCODE_2 -> {
+                isPlaying = !isPlaying
+                if (isPlaying) {
+                    playbackIndex = 0 // Плей всегда с начала
+                    playbackJob = scope.launch {
+                        while (playbackIndex < playbackResults.size) {
+                            playbackIndex++
+                            delay(700)
+                        }
+                        isPlaying = false
+                    }
+                } else {
+                    playbackJob?.cancel()
+                }
+            }
+            AndroidKeyEvent.KEYCODE_3 -> playbackIndex = playbackResults.size
+            AndroidKeyEvent.KEYCODE_PLUS, AndroidKeyEvent.KEYCODE_EQUALS, AndroidKeyEvent.KEYCODE_NUMPAD_ADD -> playbackIndex = (playbackIndex + 1).coerceAtMost(playbackResults.size)
+            AndroidKeyEvent.KEYCODE_MINUS, AndroidKeyEvent.KEYCODE_NUMPAD_SUBTRACT -> playbackIndex = (playbackIndex - 1).coerceAtLeast(0)
+            else -> {
+                isPlaying = false
+                playbackJob?.cancel()
+                onExitPlayback()
+            }
+        }
     }
 
+    LaunchedEffect(isPlayback) {
+        if (isPlayback) {
+            KeyBus.events.collect { key ->
+                handlePlaybackKey(key)
+            }
+        } else {
+            KeyBus.events.collect { handleKey(it) }
+        }
+    }
+
+    // Если режим воспроизведения активен, отображаем историю выбранного башмака
+    val results = if (isPlayback && playbackHistory != null) playbackResults.take(playbackIndex) else shoeHistory.results
+
     // counters from history
-    val winsAndPairs by remember(shoeHistory) {
+    val winsAndPairs by remember(results) {
         derivedStateOf {
-            val r = shoeHistory.results
+            val r = results
             val bankerWins = r.count { it.winner == Winner.BANKER }
             val tieWins = r.count { it.winner == Winner.TIE }
             val playerWins = r.count { it.winner == Winner.PLAYER }
@@ -673,6 +751,36 @@ fun MainScreen(settings: Settings,
     val pairs = winsAndPairs.second
 
     val overlayActive = overlayMode != OverlayMode.NONE
+
+    // Панель управления воспроизведением
+    if (isPlayback && playbackHistory != null) {
+        PlaybackControls(
+            isPlaying = isPlaying,
+            onPlayPause = {
+                isPlaying = !isPlaying
+                if (isPlaying) {
+                    playbackJob = scope.launch {
+                        while (playbackIndex < playbackResults.size) {
+                            playbackIndex++
+                            kotlinx.coroutines.delay(700)
+                        }
+                        isPlaying = false
+                    }
+                } else {
+                    playbackJob?.cancel()
+                }
+            },
+            onStepBack = { playbackIndex = (playbackIndex - 1).coerceAtLeast(0) },
+            onStepForward = { playbackIndex = (playbackIndex + 1).coerceAtMost(playbackResults.size) },
+            onToStart = { playbackIndex = 0 },
+            onToEnd = { playbackIndex = playbackResults.size },
+            onExit = {
+                isPlaying = false
+                playbackJob?.cancel()
+                onExitPlayback()
+            }
+        )
+    }
 
     Box(Modifier.fillMaxSize()) {
 
@@ -707,7 +815,7 @@ fun MainScreen(settings: Settings,
                 colCount = roads.bigRoad.colCount,
                 showNatural = settings.showNatural,
                 showGrid = settings.showGrid,
-                results = shoeHistory.results
+                results = results
             )
 
             BeadRoad(
@@ -717,7 +825,7 @@ fun MainScreen(settings: Settings,
                 colCount = roads.beadRoad.colCount,
                 rows = roads.beadRoad.rows,
                 overflowShift = roads.beadRoad.overflowShift,
-                results = shoeHistory.results,
+                results = results,
                 showGrid = settings.showGrid,
                 showNatural = settings.showNatural,
                 showScore = settings.showScore,
@@ -735,7 +843,7 @@ fun MainScreen(settings: Settings,
                 cellSize = roads.bigEyeBoy.cellSize,
                 colCount = roads.bigEyeBoy.colCount,
                 showGrid = settings.showGrid,
-                results = shoeHistory.results
+                results = results
             )
             SmallRoadRoad(
                 centerX = roads.smallRoad.centerX,
@@ -743,7 +851,7 @@ fun MainScreen(settings: Settings,
                 cellSize = roads.smallRoad.cellSize,
                 colCount = roads.smallRoad.colCount,
                 showGrid = settings.showGrid,
-                results = shoeHistory.results
+                results = results
             )
             CockroachRoad(
                 centerX = roads.cockroach.centerX,
@@ -751,7 +859,7 @@ fun MainScreen(settings: Settings,
                 cellSize = roads.cockroach.cellSize,
                 colCount = roads.cockroach.colCount,
                 showGrid = settings.showGrid,
-                results = shoeHistory.results
+                results = results
             )
 
             val rMinMax = spec.slots.minMax
@@ -840,7 +948,17 @@ fun MainScreen(settings: Settings,
                 )
             )
 
-            if (settings.showDisclaimer) {
+            // Надпись с датой вместо дисклеймера
+            if (isPlayback && playbackHistory != null) {
+                val rDisc = spec.slots.disclaimer
+                DisclaimerSection(
+                    modifier = Modifier
+                        .requiredSize(pxToDp(rDisc.width), pxToDp(rDisc.height))
+                        .graphicsLayer { translationX = rDisc.left; translationY = rDisc.top },
+                    layout = spec.layout,
+                    text = "${formatDate(playbackStart)} — ${formatDate(playbackEnd)}"
+                )
+            } else if (settings.showDisclaimer) {
                 val rDisc = spec.slots.disclaimer
                 DisclaimerSection(
                     modifier = Modifier
@@ -989,3 +1107,77 @@ fun MainScreen(settings: Settings,
     }
 }
 
+@Composable
+fun PlaybackControls(
+    isPlaying: Boolean,
+    onPlayPause: () -> Unit,
+    onStepBack: () -> Unit,
+    onStepForward: () -> Unit,
+    onToStart: () -> Unit,
+    onToEnd: () -> Unit,
+    onExit: () -> Unit
+) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .zIndex(100f)
+    ) {
+        // Панель управления по центру
+        Row(
+            Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 18.dp)
+                .background(Color(0xCC222B3A), shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .padding(horizontal = 18.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PlaybackButton("⏮", onToStart)
+            Spacer(Modifier.width(8.dp))
+            PlaybackButton("⏪\uFE0E", onStepBack)
+            Spacer(Modifier.width(8.dp))
+            PlaybackButton(if (isPlaying) "⏸\uFE0E" else "▶", onPlayPause)
+            Spacer(Modifier.width(8.dp))
+            PlaybackButton("⏩\uFE0E", onStepForward)
+            Spacer(Modifier.width(8.dp))
+            PlaybackButton("⏭", onToEnd)
+            Spacer(Modifier.width(16.dp))
+            PlaybackButton("✕", onExit)
+        }
+    }
+}
+
+@Composable
+private fun PlaybackButton(text: String, onClick: () -> Unit) {
+    val defaultColor = Color(0xFF1FA7FF)
+    val pressedColor = Color(0xFFFF9800)
+    var pressed by remember { mutableStateOf(false) }
+    Box(
+        Modifier
+            .size(48.dp)
+            .background(if (pressed) pressedColor else defaultColor, shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onPress = {
+                        pressed = true
+                        try {
+                            awaitRelease()
+                        } finally {
+                            pressed = false
+                        }
+                    },
+                    onTap = { onClick() }
+                )
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        BasicText(
+            text = text,
+            style = TextStyle(
+                color = Color.White,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
+        )
+    }
+}

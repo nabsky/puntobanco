@@ -36,7 +36,8 @@ import kotlin.math.min
 
 @Composable
 fun HistoryScreen(
-    onExit: () -> Unit
+    onExit: () -> Unit,
+    onPlayback: (com.zorindisplays.baccarat.model.ShoeHistoryEntry) -> Unit = {}
 ) {
     val context = LocalContext.current
     val repo = remember { ShoeHistoryRepository(context) }
@@ -168,6 +169,12 @@ fun HistoryScreen(
 
                 // Refresh (optional)
                 AndroidKeyEvent.KEYCODE_R -> entries = repo.getAll()
+
+                AndroidKeyEvent.KEYCODE_ENTER, AndroidKeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                    if (filteredEntries.isNotEmpty()) {
+                        onPlayback(filteredEntries[focusedIndex])
+                    }
+                }
 
                 else -> Unit
             }
