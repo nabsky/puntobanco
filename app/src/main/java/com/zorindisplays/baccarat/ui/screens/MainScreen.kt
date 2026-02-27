@@ -307,7 +307,8 @@ fun MainScreen(settings: Settings,
             bankerPairs = shoeHistory.results.count { it.pair.banker },
             playerPairs = shoeHistory.results.count { it.pair.player },
             naturals = shoeHistory.results.count { it.natural },
-            hands = shoeHistory.results.size
+            hands = shoeHistory.results.size,
+            results = shoeHistory.results // сохраняем все раздачи
         )
         historyRepo.add(entry)
         shoeStartTime = now

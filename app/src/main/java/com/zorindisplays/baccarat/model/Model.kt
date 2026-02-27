@@ -154,7 +154,8 @@ data class ShoeHistoryEntry(
     val ties: Int,
     val bankerPairs: Int,
     val playerPairs: Int,
-    val naturals: Int
+    val naturals: Int,
+    val results: List<GameResult> = emptyList() // все раздачи этого башмака
 )
 
 @OptIn(InternalSerializationApi::class)
