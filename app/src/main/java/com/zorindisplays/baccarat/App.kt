@@ -7,11 +7,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import com.zorindisplays.baccarat.model.ColorScheme
 import com.zorindisplays.baccarat.model.HistoryStorageImpl
+import com.zorindisplays.baccarat.model.Language
 import com.zorindisplays.baccarat.model.Settings
 import com.zorindisplays.baccarat.ui.i18n.LocalStrings
 import com.zorindisplays.baccarat.ui.i18n.stringsFor
-import com.zorindisplays.baccarat.ui.layout.logoCenterForLayout
 import com.zorindisplays.baccarat.ui.screens.CloseTableScreen
 import com.zorindisplays.baccarat.ui.screens.MainScreen
 import com.zorindisplays.baccarat.ui.screens.MenuItem
@@ -19,9 +20,7 @@ import com.zorindisplays.baccarat.ui.screens.MenuScreen
 import com.zorindisplays.baccarat.ui.screens.SettingsScreen
 import com.zorindisplays.baccarat.ui.screens.StubScreen
 import com.zorindisplays.baccarat.ui.screens.UpgradeScreen
-import com.zorindisplays.baccarat.ui.theme.BaccaratTheme
 import com.zorindisplays.baccarat.ui.theme.BaccaratThemeProvider
-import com.zorindisplays.baccarat.ui.theme.themeBackgroundOverlay
 import com.zorindisplays.baccarat.ui.theme.tokensForScheme
 
 private sealed class Screen {
@@ -38,7 +37,7 @@ fun App() {
     val context = LocalContext.current
     val storage = remember { HistoryStorageImpl(context) }
 
-    var settings by remember { mutableStateOf(Settings()) }
+    var settings by remember { mutableStateOf<Settings?>(null) }
     var screen by remember { mutableStateOf<Screen>(Screen.Main) }
     var demoRequestId by remember { mutableIntStateOf(0) }
 
@@ -46,9 +45,8 @@ fun App() {
         settings = storage.loadSettings() ?: Settings()
     }
 
-    val tokens = remember(settings.colorScheme) { tokensForScheme(settings.colorScheme) }
-    val strings = remember(settings.language) { stringsFor(settings.language) }
-    val anchor = remember(settings.layout) { logoCenterForLayout(settings.layout) }
+    val tokens = remember(settings?.colorScheme) { tokensForScheme(settings?.colorScheme ?: ColorScheme.CLASSIC) }
+    val strings = remember(settings?.language) { stringsFor(settings?.language ?: Language.EN) }
 
     val bg = tokens.colors.screenBackgroundBrush
         ?: SolidColor(tokens.colors.screenBackground)
@@ -59,17 +57,16 @@ fun App() {
                 Modifier
                     .fillMaxSize()
                     .background(bg)
-                    .themeBackgroundOverlay(tokens.colors, anchor)
             ) {
-                when (val s = screen) {
-                    Screen.Main -> {
-                        MainScreen(
-                            settings = settings,
-                            onOpenMenu = { screen = Screen.Menu },
-                            demoRequestId = demoRequestId,
-                            onDemoRequestConsumed = { demoRequestId = 0 }
-                        )
-                    }
+                if (settings == null) {
+                    // Можно показать сплэш или лоадер
+                } else when (screen) {
+                    Screen.Main -> MainScreen(
+                        settings = settings!!,
+                        onOpenMenu = { screen = Screen.Menu },
+                        demoRequestId = demoRequestId,
+                        onDemoRequestConsumed = { demoRequestId = 0 }
+                    )
 
                     Screen.Menu -> {
                         MenuScreen(
@@ -102,7 +99,7 @@ fun App() {
 
                     Screen.Settings -> {
                         SettingsScreen(
-                            initialSettings = settings,
+                            initialSettings = settings!!,
                             onSave = { newSettings ->
                                 settings = newSettings
                                 storage.saveSettings(newSettings)
@@ -116,7 +113,7 @@ fun App() {
 
                     is Screen.Stub -> {
                         StubScreen(
-                            title = s.title,
+                            title = (screen as Screen.Stub).title,
                             onExit = { screen = Screen.Menu }
                         )
                     }
