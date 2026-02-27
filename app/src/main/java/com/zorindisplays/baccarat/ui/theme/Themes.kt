@@ -907,53 +907,81 @@ fun Modifier.emeraldFeltOverlay(
 
 fun Modifier.goldLuxuryOverlay(
     anchorPx: Offset,
-    glowAlpha: Float = 0.14f,
-    shimmerAlpha: Float = 0.06f,
+    ambientAlpha: Float = 0.20f,   // общий залив “зала”
+    haloAlpha: Float = 0.18f,      // ореол вокруг логотипа
+    coreAlpha: Float = 0.16f,      // белое ядро (самое важное)
+    topSoftboxAlpha: Float = 0.12f,
+    shimmerAlpha: Float = 0.045f,
     seed: Int = 999
 ): Modifier = this.drawWithCache {
 
-    // ✅ золотой glow от логотипа
-    val glow = Brush.radialGradient(
+    val c = anchorPx
+
+    // 1) большой тёплый ambient (чтобы не было плоского #000)
+    val ambient = Brush.radialGradient(
         colors = listOf(
-            Color(0xFFFFE6A3).copy(alpha = glowAlpha), // мягкий gold highlight
+            Color(0xFFFFD48A).copy(alpha = ambientAlpha),
             Color.Transparent
         ),
-        center = anchorPx,
-        radius = size.minDimension * 0.68f
+        center = c,
+        radius = size.minDimension * 2.2f   // 👈 ключ: ОЧЕНЬ большой
     )
 
-    // ✅ металлическая текстура (очень subtle)
+    // 2) ореол золота
+    val halo = Brush.radialGradient(
+        colors = listOf(
+            Color(0xFFFFE6A3).copy(alpha = haloAlpha),
+            Color.Transparent
+        ),
+        center = c,
+        radius = size.minDimension * 0.95f
+    )
+
+    // 3) белое ядро — даёт “сияние”, а не “желтизну”
+    val core = Brush.radialGradient(
+        colors = listOf(
+            Color(0xFFFFFFFF).copy(alpha = coreAlpha),
+            Color.Transparent
+        ),
+        center = c,
+        radius = size.minDimension * 0.45f
+    )
+
+    // 4) верхний софтбокс (как студийный свет)
+    val topSoftbox = Brush.radialGradient(
+        colors = listOf(
+            Color(0xFFFFE6A3).copy(alpha = topSoftboxAlpha),
+            Color.Transparent
+        ),
+        center = Offset(size.width * 0.55f, -size.height * 0.35f),
+        radius = size.maxDimension * 1.4f
+    )
+
     val shimmerBmp = generateNoiseBitmap(
-        width = 180,
-        height = 180,
+        width = 200,
+        height = 200,
         alpha = shimmerAlpha,
         seed = seed,
         mode = NoiseMode.LIGHT
     )
 
-    val lightSweep = Brush.linearGradient(
-        colors = listOf(
-            Color.Transparent,
-            Color.White.copy(alpha = 0.035f),
-            Color.Transparent
-        ),
-        start = Offset(0f, 0f),
-        end = Offset(size.width, size.height)
-    )
-
     onDrawWithContent {
+        // свет под UI
+        drawRect(topSoftbox, blendMode = BlendMode.Screen)
+        drawRect(ambient, blendMode = BlendMode.Screen)
+
         drawContent()
 
-        drawRect(glow)
+        // свет поверх UI (чтобы логотип реально “светил”)
+        drawRect(halo, blendMode = BlendMode.Screen)
+        drawRect(core, blendMode = BlendMode.Screen)
 
         drawImage(
             image = shimmerBmp,
-            dstSize = IntSize(size.width.toInt(), size.height.toInt()),
-            blendMode = BlendMode.Softlight, // выглядит максимально «металл»
+            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+            blendMode = BlendMode.Softlight,
             alpha = 1f
         )
-
-        drawRect(lightSweep, blendMode = BlendMode.Softlight)
     }
 }
 
