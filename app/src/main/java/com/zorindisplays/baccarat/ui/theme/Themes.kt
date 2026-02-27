@@ -431,7 +431,7 @@ fun themeBeech(): BaccaratThemeTokens = BaccaratThemeTokens(
             )
         ),
 
-        gridLineColor = Color(0xFF8B6B4F).copy(alpha = 0.14f),
+        gridLineColor = Color(0xFF8B6B4F).copy(alpha = 0.18f),
         gridStrokePx = 1f,
 
         backgroundEffect = BackgroundEffect.BEECH_WOOD,
@@ -1129,9 +1129,9 @@ fun Modifier.titaniumBrushedOverlay(
 fun Modifier.beechWoodOverlay(
     anchorPx: Offset,
     bloomAlpha: Float = 0.10f,
-    grainAlpha: Float = 0.060f,
     sweepAlpha: Float = 0.035f,
-    vignetteAlpha: Float = 0.07f,
+    grainAlpha: Float = 0.070f,   // было 0.060f
+    vignetteAlpha: Float = 0.09f,  // было 0.07f
     seed: Int = 7070
 ): Modifier = this.drawWithCache {
 
@@ -1177,8 +1177,28 @@ fun Modifier.beechWoodOverlay(
         radius = size.maxDimension * 0.95f
     )
 
+    val topEdge = Brush.verticalGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.10f),
+            Color.Transparent
+        ),
+        startY = 0f,
+        endY = size.height * 0.07f
+    )
+
+    val bottomShade = Brush.verticalGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color(0xFF3B2F25).copy(alpha = 0.06f)
+        ),
+        startY = size.height * 0.8f,
+        endY = size.height
+    )
+
     onDrawWithContent {
         drawRect(base)
+
+        drawRect(topEdge, blendMode = BlendMode.Softlight)
 
         drawContent()
 
@@ -1193,6 +1213,7 @@ fun Modifier.beechWoodOverlay(
         )
 
         drawRect(vignette, blendMode = BlendMode.Multiply)
+        drawRect(bottomShade)
     }
 }
 
