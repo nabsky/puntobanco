@@ -289,8 +289,13 @@ fun MainScreen(settings: Settings,
         }
     }
 
-    fun saveCurrentShoeToHistory() {
+    // Флаг для записи демо башмаков в историю
+    val writeDemoHistory = true // можно быстро отключить
+
+    fun saveCurrentShoeToHistory(force: Boolean = false) {
         if (shoeHistory.results.isEmpty()) return
+        // Не пишем демо башмаки если флаг выключен и demoMode активен
+        if (demoMode && !force && !writeDemoHistory) return
         val now = System.currentTimeMillis()
         val entry = ShoeHistoryEntry(
             shoeNumber = shoeHistory.shoeNumber,
@@ -309,7 +314,8 @@ fun MainScreen(settings: Settings,
     }
 
     fun clearForNewHistory(newShoeNumber: Int) {
-        saveCurrentShoeToHistory()
+        // При demoMode учитываем writeDemoHistory
+        saveCurrentShoeToHistory(force = demoMode && writeDemoHistory)
         shoeHistory = shoeHistory.copy(
             shoeNumber = newShoeNumber,
             tableNumber = settings.tableNumber,
@@ -458,6 +464,9 @@ fun MainScreen(settings: Settings,
                         val myRun = demoRunId
                         while (fly.active) delay(10)
                         if (myRun != demoRunId) continue
+
+                        // Записываем предыдущий демо башмак в историю
+                        saveCurrentShoeToHistory(force = writeDemoHistory)
 
                         shoeHistory = shoeHistory.copy(
                             shoeNumber = ev.shoeNumber,
