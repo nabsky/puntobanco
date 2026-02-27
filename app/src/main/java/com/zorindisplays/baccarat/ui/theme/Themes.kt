@@ -462,6 +462,61 @@ fun themeBeech(): BaccaratThemeTokens = BaccaratThemeTokens(
     prediction = PredictionSectionStyleDefaults.light()
 )
 
+fun themeSilk(): BaccaratThemeTokens = BaccaratThemeTokens(
+    colors = BaccaratColors(
+        // ✅ розовый шелк: светлый, не “барби”, без кислотности
+        screenBackground = Color(0xFFF7EEF3),  // blush porcelain
+        roadBackground   = Color(0xFFFFFBFD),  // почти белый
+
+        // акценты (оставляем baccarat-коды читаемыми)
+        bankerColor  = Color(0xFFC1121F),
+        playerColor  = Color(0xFF0A4FA3),
+        tieColor     = Color(0xFF1F7A63),
+
+        // “шампань” под розовый (чуть теплее чем Ivory)
+        naturalColor = Color(0xFFD6B26A),
+
+        // текст — графит, чтобы не спорил с розовым
+        textPrimaryColor   = Color(0xFF111827),
+        textSecondaryColor = Color(0xFF6B7280),
+
+        logoPrimaryColor   = Color(0xFFB01F2E),
+        logoSecondaryColor = Color(0xFF111827),
+
+        // ✅ шелковый фон: мягкая диагональная “ткань”
+        screenBackgroundBrush = Brush.linearGradient(
+            colors = listOf(
+                Color(0xFFFFF7FB), // холодный хайлайт
+                Color(0xFFF7EEF3), // тело
+                Color(0xFFEFE1EA)  // низ/угол чуть глубже
+            ),
+            start = Offset.Zero, // если ругнётся — можно Offset.Zero
+            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
+        ),
+
+        // сетка — очень subtle, иначе будет “таблица”
+        gridLineColor = Color(0xFF6B7280).copy(alpha = 0.08f),
+        gridStrokePx = 1f,
+
+        backgroundEffect = BackgroundEffect.SILK,
+
+        // лейблы чуть темнее secondary
+        labelColor = Color(0xFF374151)
+    ),
+    typography = BaccaratTypography(
+        minMaxLabel  = BaseTextStyle.copy(fontSize = 20.sp),
+        minMaxValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        tableLabel   = BaseTextStyle.copy(fontSize = 20.sp),
+        tableValue   = BaseTextStyle.copy(fontSize = 80.sp),
+        resultTitle  = BaseTextStyle.copy(fontSize = 20.sp),
+        resultValue  = BaseTextStyle.copy(fontSize = 40.sp),
+        pairTitle    = BaseTextStyle.copy(fontSize = 20.sp),
+        pairValue    = BaseTextStyle.copy(fontSize = 40.sp),
+        beadRoadItem = BaseTextStyle.copy(fontSize = 30.sp),
+    ),
+    prediction = PredictionSectionStyleDefaults.light()
+)
+
 fun tokensForScheme(scheme: ColorScheme): BaccaratThemeTokens = when (scheme) {
     ColorScheme.CLASSIC  -> classicTheme()
     ColorScheme.IVORY    -> themeIvory()
@@ -472,6 +527,7 @@ fun tokensForScheme(scheme: ColorScheme): BaccaratThemeTokens = when (scheme) {
     ColorScheme.PORCELAIN -> themePorcelain()
     ColorScheme.TITAN     -> themeTitan()
     ColorScheme.BEECH     -> themeBeech()
+    ColorScheme.SILK      -> themeSilk()
 }
 
 private enum class NoiseMode { LIGHT, MID, DARK }
@@ -1255,6 +1311,82 @@ fun Modifier.beechWoodOverlay(
         drawRect(bottomShade)
     }
 }
+fun Modifier.silkOverlay(
+    anchorPx: Offset,
+    bloomAlpha: Float = 0.12f,     // мягкий блик около anchor
+    sweepAlpha: Float = 0.070f,    // “шелковый перелив”
+    weaveAlpha: Float = 0.050f,    // ткань
+    grainAlpha: Float = 0.010f,    // микро-зерно
+    vignetteAlpha: Float = 0.045f,  // сборка краёв
+    seed: Int = 9090
+): Modifier = this.drawWithCache {
+
+    val bloom = Brush.radialGradient(
+        colors = listOf(
+            Color.White.copy(alpha = bloomAlpha),
+            Color.Transparent
+        ),
+        center = anchorPx,
+        radius = size.minDimension * 0.95f
+    )
+
+    val silkSweep = Brush.linearGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color(0xFFFFF7FB).copy(alpha = sweepAlpha), // холодный шелковый хайлайт
+            Color.Transparent
+        ),
+        start = Offset(size.width * -0.15f, size.height * 0.20f),
+        end   = Offset(size.width * 1.15f,  size.height * 0.85f)
+    )
+
+    val weaveBmp = generateWeaveBitmap(
+        width = 220,
+        height = 220,
+        alpha = weaveAlpha,
+        seed = seed
+    )
+
+    val grainBmp = generateNoiseBitmap(
+        width = 160,
+        height = 160,
+        alpha = grainAlpha,
+        seed = seed + 13,
+        mode = NoiseMode.LIGHT
+    )
+
+    val vignette = Brush.radialGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color(0xFF111827).copy(alpha = vignetteAlpha)
+        ),
+        center = Offset(size.width * 0.55f, size.height * 0.40f),
+        radius = size.maxDimension * 0.95f
+    )
+
+    onDrawWithContent {
+        drawContent()
+
+        drawRect(bloom)
+        drawRect(silkSweep, blendMode = BlendMode.Softlight)
+
+        drawImage(
+            image = weaveBmp,
+            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+            blendMode = BlendMode.Softlight,
+            alpha = 1f
+        )
+
+        drawImage(
+            image = grainBmp,
+            dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
+            blendMode = BlendMode.Softlight,
+            alpha = 1f
+        )
+
+        drawRect(vignette, blendMode = BlendMode.Multiply)
+    }
+}
 
 fun Modifier.themeBackgroundOverlay(
     colors: BaccaratColors,
@@ -1271,6 +1403,7 @@ fun Modifier.themeBackgroundOverlay(
         BackgroundEffect.PEARL_GLASS -> this.pearlGlassOverlay(anchorPx)
         BackgroundEffect.TITANIUM_BRUSHED -> this.titaniumBrushedOverlay(anchorPx)
         BackgroundEffect.BEECH_WOOD -> this.beechWoodOverlay(anchorPx)
+        BackgroundEffect.SILK -> this.silkOverlay(anchorPx)
     }
 }
 
