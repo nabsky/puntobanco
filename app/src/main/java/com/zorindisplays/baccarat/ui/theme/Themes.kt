@@ -253,40 +253,37 @@ fun themeGold(): BaccaratThemeTokens = BaccaratThemeTokens(
 
 fun themeObsidian(): BaccaratThemeTokens = BaccaratThemeTokens(
     colors = BaccaratColors(
-
-        // 🖤 база — почти чёрный, но НЕ #000000
         screenBackground = Color(0xFF050507),
-        roadBackground   = Color(0xFF111113),
 
-        // 🎯 акценты (чуть более “электронные”)
-        bankerColor  = Color(0xFFC1121F),   // твой красный уже хороший
-        playerColor  = Color(0xFF3B82F6),   // electric / sapphire blue
+        // 👇 было слишком близко к фону → добавляем “панель”
+        roadBackground   = Color(0xFF14161A),
+
+        bankerColor  = Color(0xFFC1121F),
+        playerColor  = Color(0xFF3B82F6),
         tieColor     = Color(0xFF2E7D32),
 
-        // 💎 холодное золото вместо тёплого
-        naturalColor = Color(0xFFE6C27A),
+        naturalColor = Color(0xFFE2C17C),  // чуть теплее и светлее
 
-        // ✨ текст
-        textPrimaryColor   = Color(0xFFF5F7FA),
-        textSecondaryColor = Color(0xFF7C8796),
+        textPrimaryColor   = Color(0xFFF4F6FA),
+        textSecondaryColor = Color(0xFF9AA3AF), // было 7C8796 → чуть чище
 
-        // 👑 логотип — тут Obsidian раскрывается максимально
-        logoPrimaryColor   = Color(0xFFE6C27A),
-        logoSecondaryColor = Color(0xFFF5F7FA),
 
-        // 🪞 стеклянная глубина (очень важный момент)
+        logoPrimaryColor = Color(0xFFE2C17C),
+        logoSecondaryColor = Color(0xFFF4F6FA),
+
         screenBackgroundBrush = Brush.verticalGradient(
             colors = listOf(
-                Color(0xFF0B0B0E),  // верхний мягкий хайлайт
-                Color(0xFF050507),  // база
-                Color(0xFF000000)   // низ чуть глубже
+                Color(0xFF0C0F14), // верхний “студийный”
+                Color(0xFF050507),
+                Color(0xFF000000)
             )
         ),
 
         backgroundEffect = BackgroundEffect.OBSIDIAN_GLASS,
 
-        // ✅ NEW (если у тебя уже вынесен grid цвет — идеально сюда)
-        gridLineColor = Color(0xFF1F2328)
+        // 👇 сетка сейчас чуть “плоская”, делаем мягче
+        gridLineColor = Color(0xFF2A2F36).copy(alpha = 0.55f),
+        gridStrokePx = 1f
     ),
 
     typography = BaccaratTypography(
@@ -894,66 +891,96 @@ fun Modifier.goldLuxuryOverlay(
 
 fun Modifier.obsidianGlassOverlay(
     anchorPx: Offset,
-    topGlowAlpha: Float = 0.07f,
-    noiseAlpha: Float = 0.028f,
-    vignetteAlpha: Float = 0.18f,
+    topGlowAlpha: Float = 0.085f,     // чуть сильнее
+    sweepAlpha: Float = 0.045f,       // NEW: диагональный отражатель
+    noiseAlpha: Float = 0.016f,       // было 0.028f → меньше “грязи”
+    vignetteAlpha: Float = 0.16f,     // чуть мягче
     seed: Int = 4242
 ): Modifier = this.drawWithCache {
 
-    // 1) базовая глубина (лак)
+    // 1) базовая “глубина”
     val base = Brush.verticalGradient(
         colors = listOf(
-            Color(0xFF15171A), // верх чуть светлее
-            Color(0xFF0B0C0F)  // низ глубже
+            Color(0xFF12151A), // верх чуть светлее
+            Color(0xFF06070A),
+            Color(0xFF000000)
         )
     )
 
-    // 2) верхний студийный свет (самая важная часть Obsidian)
+    // 2) верхний студийный софтбокс (главный блик “стекла”)
     val topGlow = Brush.radialGradient(
         colors = listOf(
-            Color(0xFFFFE6B0).copy(alpha = topGlowAlpha), // тёплый “lux” блик
+            Color(0xFFFFE6B0).copy(alpha = topGlowAlpha),
             Color.Transparent
         ),
-        center = Offset(size.width * 0.5f, -size.height * 0.55f),
-        radius = size.maxDimension * 1.45f
+        center = Offset(size.width * 0.55f, -size.height * 0.55f),
+        radius = size.maxDimension * 1.55f
     )
 
-    // 3) микро-текстура (лак/стекло)
+    // 3) диагональный отражатель (даёт “премиум”)
+    val sweep = Brush.linearGradient(
+        colors = listOf(
+            Color.Transparent,
+            Color.White.copy(alpha = sweepAlpha),
+            Color.Transparent
+        ),
+        start = Offset(size.width * -0.2f, size.height * 0.15f),
+        end   = Offset(size.width * 1.2f,  size.height * 0.85f)
+    )
+
+    // 4) “лак” — мелкое, тёмное, очень subtle
     val noiseBmp = generateNoiseBitmap(
-        width = 160,
-        height = 160,
+        width = 200,
+        height = 200,
         alpha = noiseAlpha,
         seed = seed,
         mode = NoiseMode.DARK
     )
 
-    // 4) лёгкое затемнение низа (добавляет веса)
-    val vignette = Brush.verticalGradient(
+    // 5) виньетка — собираем края
+    val vignette = Brush.radialGradient(
         colors = listOf(
             Color.Transparent,
             Color.Black.copy(alpha = vignetteAlpha)
-        )
+        ),
+        center = Offset(size.width * 0.55f, size.height * 0.45f),
+        radius = size.maxDimension * 0.95f
     )
 
+    // 6) локальный блик у логотипа/якоря (очень лёгкий)
     val anchorGlow = Brush.radialGradient(
         colors = listOf(
             Color.White.copy(alpha = 0.03f),
             Color.Transparent
         ),
         center = anchorPx,
-        radius = size.minDimension * 0.9f
+        radius = size.minDimension * 0.85f
+    )
+
+    // 7) тонкий верхний edge (как у лака)
+    val topEdge = Brush.verticalGradient(
+        colors = listOf(
+            Color.White.copy(alpha = 0.10f),
+            Color.Transparent
+        ),
+        startY = 0f,
+        endY = size.height * 0.08f
     )
 
     onDrawWithContent {
-        // фон рисуем ДО контента
+        // фон под контентом
         drawRect(base)
         drawRect(topGlow)
         drawRect(anchorGlow)
+        drawRect(topEdge, blendMode = BlendMode.Softlight)
 
         // UI
         drawContent()
 
-        // поверх UI — микрофактура лака
+        // отражатель поверх UI (как стекло)
+        drawRect(sweep, blendMode = BlendMode.Softlight)
+
+        // микрофактура лака
         drawImage(
             image = noiseBmp,
             dstSize = IntSize(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1)),
@@ -961,7 +988,7 @@ fun Modifier.obsidianGlassOverlay(
             alpha = 1f
         )
 
-        // и только потом виньетка
+        // сборка краёв
         drawRect(vignette, blendMode = BlendMode.Multiply)
     }
 }
