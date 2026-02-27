@@ -834,7 +834,8 @@ fun MainScreen(
                 markDiameterRatio = markDiameterRatio,
                 markStrokeRatio = markStrokeRatio,
                 markTextRatio = markTextRatio,
-                markTextYOffsetRatio = markTextYOffsetRatio
+                markTextYOffsetRatio = markTextYOffsetRatio,
+                layout = spec.layout // <--- добавлено
             )
 
             BigEyeBoyRoad(
