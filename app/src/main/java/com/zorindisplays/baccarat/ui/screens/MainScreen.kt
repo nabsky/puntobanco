@@ -326,8 +326,9 @@ fun MainScreen(settings: Settings,
     LaunchedEffect(demoRequestId) {
         if (demoRequestId == 0) return@LaunchedEffect
 
-        // ✅ при старте демо делаем reset
+        // ✅ при старте демо делаем reset и создаём новый башмак
         stopDemoImmediately()
+        clearForNewHistory(newShoeNumber = 1)
         startDemoNow(startShoeNumber = 1, startHandNumber = 1)
 
         // ✅ запускаем демо
@@ -585,9 +586,9 @@ fun MainScreen(settings: Settings,
 
     fun handleKey(keyCode: Int) {
         // если демо работает — любая кнопка мгновенно выключает демо и чистит всё, без оверлеев
-        if (demoMode && isGameKey(keyCode)) {
+        if (demoMode) {
             stopDemoImmediately()
-            if (keyCode == AndroidKeyEvent.KEYCODE_D) return
+            return
         }
 
         // overlay confirm/cancel
@@ -603,11 +604,11 @@ fun MainScreen(settings: Settings,
         // если летит — блокируем
         if (fly.active) return
 
-        // D (когда демо выключено) — показываем подтверждение
-        if (keyCode == AndroidKeyEvent.KEYCODE_D) {
-            overlayMode = OverlayMode.DEMO
-            return
-        }
+        // D (когда демо выключено) — убираем запуск демо по кнопке D
+        // if (keyCode == AndroidKeyEvent.KEYCODE_D) {
+        //     overlayMode = OverlayMode.DEMO
+        //     return
+        // }
 
         if (keyCode == AndroidKeyEvent.KEYCODE_M) {
             onOpenMenu()
@@ -836,7 +837,7 @@ fun MainScreen(settings: Settings,
                         .requiredSize(pxToDp(rDisc.width), pxToDp(rDisc.height))
                         .graphicsLayer { translationX = rDisc.left; translationY = rDisc.top },
                     layout = spec.layout,
-                    text = s.disclaimerMalfunctionsVoidAllResults
+                    text = if (demoMode) s.disclaimerDemoMode else s.disclaimerMalfunctionsVoidAllResults
                 )
             }
 
@@ -977,3 +978,4 @@ fun MainScreen(settings: Settings,
         }
     }
 }
+
