@@ -475,7 +475,8 @@ fun MainScreen(
                                             cellSize = bead.cellSize,
                                             colCount = bead.colCount,
                                             rows = bead.rows,
-                                            overflowShift = bead.overflowShift
+                                            overflowShift = bead.overflowShift,
+                                            itemScale = spec.fly.beadTarget.itemScale // ✅ ДОБАВЬ
                                         ),
                                         appearFromBelowPx = flySpec.appearFromBelowPx
                                     )
@@ -594,7 +595,8 @@ fun MainScreen(
                                     cellSize = bead.cellSize,
                                     colCount = bead.colCount,
                                     rows = bead.rows,
-                                    overflowShift = bead.overflowShift
+                                    overflowShift = bead.overflowShift,
+                                    itemScale = spec.fly.beadTarget.itemScale // ✅ ДОБАВЬ
                                 ),
                                 appearFromBelowPx = flySpec.appearFromBelowPx
                             )

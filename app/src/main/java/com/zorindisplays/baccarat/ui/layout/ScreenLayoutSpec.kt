@@ -63,6 +63,7 @@ data class BeadTargetSpec(
     val colCount: Int,
     val rows: Int,
     val overflowShift: OverflowShift,
+    val itemScale: Float = 1f,
 )
 
 /**

@@ -35,7 +35,8 @@ data class BeadTarget(
     val cellSize: Float,
     val colCount: Int,
     val rows: Int,
-    val overflowShift: OverflowShift
+    val overflowShift: OverflowShift,
+    val itemScale: Float = 1f // ✅ ДОБАВЬ
 )
 
 private fun beadTargetForNewResult(
@@ -114,7 +115,7 @@ class FlyController {
         val bigSize = geomNow.bigSize
         val bead = geomNow.bead
 
-        val targetTopLeft = beadTargetForNewResult(
+        val targetCellTopLeft = beadTargetForNewResult(
             centerX = bead.centerX,
             topY = bead.topY,
             cellSize = bead.cellSize,
@@ -124,7 +125,17 @@ class FlyController {
             allResultsCountAfterCommit = allResultsCountAfterCommit
         ).let { Offset(it.x.roundToInt().toFloat(), it.y.roundToInt().toFloat()) }
 
-        val targetScale = bead.cellSize / min(bigSize.width, bigSize.height)
+// ✅ учитываем уменьшенный item внутри клетки (RETRO)
+        val itemSize = bead.cellSize * bead.itemScale
+        val inset = (bead.cellSize - itemSize) / 2f
+
+        val targetTopLeft = Offset(
+            targetCellTopLeft.x + inset,
+            targetCellTopLeft.y + inset
+        )
+
+// ✅ финальный scale должен соответствовать itemSize, а не cellSize
+        val targetScale = itemSize / min(bigSize.width, bigSize.height)
 
         active = true
         currentCoroutineContext().ensureActive()

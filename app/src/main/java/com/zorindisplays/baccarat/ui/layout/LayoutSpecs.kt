@@ -339,7 +339,8 @@ private fun retroSpec(): ScreenLayoutSpec {
                 cellSize = beadSpec.cellSize,
                 colCount = beadSpec.colCount,
                 rows = beadSpec.rows,
-                overflowShift = beadSpec.overflowShift
+                overflowShift = beadSpec.overflowShift,
+                itemScale = 0.86f
             ),
             bigCircleDiameter = 612f,
             bigCircleStrokeWidth = 22f,

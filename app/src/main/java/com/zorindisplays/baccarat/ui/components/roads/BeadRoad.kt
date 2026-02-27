@@ -84,6 +84,11 @@ fun BeadRoad(
     val lunkStroke = cellSize * 0.07f
     val lunkDiameter = cellSize * 0.78f
 
+    // ✅ RETRO: уменьшаем item внутри ячейки и центрируем (чтобы лучше попадал в “лунки”)
+    val retroScale = if (layout == UiLayout.RETRO) 0.86f else 1f
+    val itemSizePx = cellSize * retroScale
+    val insetPx = (cellSize - itemSizePx) / 2f
+
     Box(modifier = Modifier.fillMaxSize()) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val topLeft = Offset(left, top)
@@ -145,6 +150,7 @@ fun BeadRoad(
                     for (row in 0 until rows) {
                         val x = left + col * cellSize + cellSize / 2f
                         val y = top + row * cellSize + cellSize / 2f
+
                         // Основной контур
                         drawCircle(
                             color = lunkColor,
@@ -197,8 +203,9 @@ fun BeadRoad(
             val col = index / rows
             val row = index % rows
 
-            val x = left + col * cellSize
-            val y = top + row * cellSize
+            // ✅ позиция внутри ячейки (RETRO: с inset)
+            val x = left + col * cellSize + insetPx
+            val y = top + row * cellSize + insetPx
 
             val beadResult = when (r.winner) {
                 Winner.BANKER -> BeadResult.BANKER
@@ -215,7 +222,7 @@ fun BeadRoad(
             BeadRoadItem(
                 modifier = Modifier
                     .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
-                    .size(pxToDp(cellSize)),
+                    .size(pxToDp(itemSizePx)), // ✅ RETRO: уменьшенный item
                 result = beadResult,
                 isBankerPair = r.pair.banker,
                 isPlayerPair = r.pair.player,
