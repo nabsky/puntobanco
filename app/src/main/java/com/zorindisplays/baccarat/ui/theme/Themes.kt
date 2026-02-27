@@ -514,7 +514,7 @@ fun themeSilk(): BaccaratThemeTokens = BaccaratThemeTokens(
         pairValue    = BaseTextStyle.copy(fontSize = 40.sp),
         beadRoadItem = BaseTextStyle.copy(fontSize = 30.sp),
     ),
-    prediction = PredictionSectionStyleDefaults.light()
+    prediction = PredictionSectionStyleDefaults.silk()
 )
 
 fun tokensForScheme(scheme: ColorScheme): BaccaratThemeTokens = when (scheme) {
@@ -1446,5 +1446,26 @@ object PredictionSectionStyleDefaults {
 
         derivedSymbolScale = 0.70f,
         derivedStrokeScale = 1.08f       // 👈 на тёмном чуть толще линии
+    )
+
+    fun silk() = PredictionSectionStyle(
+
+        // 🎀 RIBBON — сатин + микро-blush
+        ribbonTopHighlight = 0.24f,     // было 0.22
+        ribbonBottomShade  = 0.11f,     // было 0.12
+        ribbonWeaveAlpha   = 0.018f,    // чуть чище
+        ribbonWeaveBlend   = BlendMode.Softlight,
+        ribbonSweepAlpha   = 0.095f,    // было 0.11 — мягче
+        ribbonStitchAlpha  = 0.07f,
+
+        // 🧊 TILE — без изменений
+        tileShadowAlpha    = 0.10f,
+        tileBaseLift       = +0.04f,
+        tileHighlightAlpha = 0.22f,
+        tileBorderAlpha    = 0.14f,
+        tileGrainAlpha     = 0.008f,
+
+        derivedSymbolScale = 0.72f,
+        derivedStrokeScale = 1.02f
     )
 }
