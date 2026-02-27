@@ -29,6 +29,7 @@ interface Strings {
     val pressEnterStartDemo: String
 
     val disclaimerMalfunctionsVoidAllResults: String
+    val disclaimerDemoMode: String
     val maximumTableDifferentialLabel: String
 
     val tableClosedTitle: String

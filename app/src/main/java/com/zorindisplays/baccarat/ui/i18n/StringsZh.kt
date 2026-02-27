@@ -28,6 +28,7 @@ object StringsZh : Strings {
     override val pressEnterStartDemo = "按回车开始演示，按任意其他键取消"
 
     override val disclaimerMalfunctionsVoidAllResults = "设备故障或操作员错误将使所有结果无效"
+    override val disclaimerDemoMode = "演示模式 – 所有结果均为模拟且无效"
     override val maximumTableDifferentialLabel = "最大台差："
 
     override val tableClosedTitle = "赌桌已关闭"

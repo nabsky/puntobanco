@@ -28,6 +28,7 @@ object StringsPt : Strings {
     override val pressEnterStartDemo = "PRESSIONE ENTER PARA INICIAR O DEMO OU QUALQUER OUTRA TECLA PARA CANCELAR"
 
     override val disclaimerMalfunctionsVoidAllResults = "AVARIAS OU ERROS DO OPERADOR ANULAM TODOS OS RESULTADOS"
+    override val disclaimerDemoMode = "MODO DEMO – TODOS OS RESULTADOS SÃO SIMULADOS E NULOS"
     override val maximumTableDifferentialLabel = "DIFERENCIAL MÁXIMO DA MESA:"
 
     override val tableClosedTitle = "MESA FECHADA"
