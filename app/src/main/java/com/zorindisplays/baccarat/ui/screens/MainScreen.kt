@@ -806,7 +806,7 @@ fun MainScreen(
                             translationY = rLogo.top
                         },
                     layout = spec.layout,
-                    logoResId = R.drawable.logo_princess
+                    logoResId = R.drawable.logo
                 )
             }
 

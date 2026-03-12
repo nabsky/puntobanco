@@ -294,11 +294,11 @@ private fun retroSpec(): ScreenLayoutSpec {
     val bigItemRect = Rect(Offset(640f, 220f), Size(640f, 640f))
 
     // Info block: Logo над Prediction, ниже строка Result/Prediction/Pair
-    val logoRect = Rect(Offset(infoBlockRect.left, infoBlockRect.top), Size(910f, 100f))
+    val logoRect = Rect(Offset(infoBlockRect.left, infoBlockRect.top + 10f), Size(900f, 100f))
     val rowTop = infoBlockRect.top + 110f
-    val resultRect = Rect(Offset(infoBlockRect.left, rowTop), Size(380f, 190f))
-    val predictionRect = Rect(Offset(infoBlockRect.left + 380f, rowTop), Size(150f, 290f))
-    val pairRect = Rect(Offset(infoBlockRect.left + 380f + 150f, rowTop), Size(380f, 190f))
+    val resultRect = Rect(Offset(infoBlockRect.left, rowTop), Size(375f, 190f))
+    val predictionRect = Rect(Offset(infoBlockRect.left + 375f, rowTop), Size(150f, 290f))
+    val pairRect = Rect(Offset(infoBlockRect.left + 375f + 150f, rowTop), Size(375f, 190f))
 
     return ScreenLayoutSpec(
         layout = UiLayout.RETRO,
