@@ -135,13 +135,13 @@ fun PairSection(
             fun titleMaxWidthForSlot(horizontalPaddingPx: Float): Float =
                 (slotW - 2f * horizontalPaddingPx).coerceAtLeast(0f)
 
-            val bankerMaxW = titleMaxWidthForSlot(horizontalPaddingPx = 0f)
+            val naturalMaxW = titleMaxWidthForSlot(horizontalPaddingPx = 0f)
             val playerMaxW = titleMaxWidthForSlot(horizontalPaddingPx = columnInnerPaddingPx)
-            val naturalMaxW = titleMaxWidthForSlot(horizontalPaddingPx = columnInnerPaddingPx)
+            val bankerMaxW = titleMaxWidthForSlot(horizontalPaddingPx = columnInnerPaddingPx)
 
-            val s1 = fitScaleForWidth(bankerTitle, bankerMaxW, baseTitleStyle, titleMinScale)
-            val s3 = fitScaleForWidth(playerTitle, playerMaxW, baseTitleStyle, titleMinScale)
-            val s2 = if (showNatural) fitScaleForWidth(naturalTitle, naturalMaxW, baseTitleStyle, titleMinScale) else 1f
+            val s1 = if (showNatural) fitScaleForWidth(naturalTitle, naturalMaxW, baseTitleStyle, titleMinScale) else 1f
+            val s2 = fitScaleForWidth(playerTitle, playerMaxW, baseTitleStyle, titleMinScale)
+            val s3 = fitScaleForWidth(bankerTitle, bankerMaxW, baseTitleStyle, titleMinScale)
 
             val unifiedScale = min(1f, min(s1, min(s2, s3))).coerceIn(titleMinScale, 1f)
             val unifiedTitleStyle =
@@ -152,37 +152,13 @@ fun PairSection(
                 modifier = Modifier.fillMaxSize(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                PairSlotModern(
-                    title = bankerTitle,
-                    titleStyle = unifiedTitleStyle,
-                    value = bankerPairCount.toString(),
-                    alignment = Alignment.CenterStart,
-                    horizontalPaddingPx = 0f,
-                    anchorHeightPx = anchorHeightPx,
-                    titleYOffsetPx = titleYOffsetPx,
-                    valueYOffsetPx = valueYOffsetPx,
-                    titleColor = titleColor,
-                    valueColor = valueColor,
-                    ringRadiusPx = ringRadiusPx,
-                    ringStrokeWidthPx = ringStrokeWidthPx,
-                    ringGapPx = ringGapPx,
-                    ringCenterYOffsetPx = ringCenterYOffsetPx,
-                    badgeType = PairBadgeType.BANKER,
-                    badgeRadiusPx = badgeRadiusPx,
-                    badgeStrokeWidthPx = badgeStrokeWidthPx,
-                    bankerColor = bankerColor,
-                    playerColor = playerColor,
-                    naturalColor = naturalColor,
-                    badgeStrokeColor = badgeStrokeColor
-                )
-
                 if (showNatural) {
                     PairSlotModern(
                         title = naturalTitle,
                         titleStyle = unifiedTitleStyle,
                         value = naturalCount.toString(),
-                        alignment = Alignment.Center,
-                        horizontalPaddingPx = columnInnerPaddingPx,
+                        alignment = Alignment.CenterStart,
+                        horizontalPaddingPx = 0f,
                         anchorHeightPx = anchorHeightPx,
                         titleYOffsetPx = titleYOffsetPx,
                         valueYOffsetPx = valueYOffsetPx,
@@ -206,7 +182,7 @@ fun PairSection(
                     title = playerTitle,
                     titleStyle = unifiedTitleStyle,
                     value = playerPairCount.toString(),
-                    alignment = Alignment.CenterEnd,
+                    alignment = if (showNatural) Alignment.Center else Alignment.CenterStart,
                     horizontalPaddingPx = columnInnerPaddingPx,
                     anchorHeightPx = anchorHeightPx,
                     titleYOffsetPx = titleYOffsetPx,
@@ -218,6 +194,30 @@ fun PairSection(
                     ringGapPx = ringGapPx,
                     ringCenterYOffsetPx = ringCenterYOffsetPx,
                     badgeType = PairBadgeType.PLAYER,
+                    badgeRadiusPx = badgeRadiusPx,
+                    badgeStrokeWidthPx = badgeStrokeWidthPx,
+                    bankerColor = bankerColor,
+                    playerColor = playerColor,
+                    naturalColor = naturalColor,
+                    badgeStrokeColor = badgeStrokeColor
+                )
+
+                PairSlotModern(
+                    title = bankerTitle,
+                    titleStyle = unifiedTitleStyle,
+                    value = bankerPairCount.toString(),
+                    alignment = Alignment.CenterEnd,
+                    horizontalPaddingPx = columnInnerPaddingPx,
+                    anchorHeightPx = anchorHeightPx,
+                    titleYOffsetPx = titleYOffsetPx,
+                    valueYOffsetPx = valueYOffsetPx,
+                    titleColor = titleColor,
+                    valueColor = valueColor,
+                    ringRadiusPx = ringRadiusPx,
+                    ringStrokeWidthPx = ringStrokeWidthPx,
+                    ringGapPx = ringGapPx,
+                    ringCenterYOffsetPx = ringCenterYOffsetPx,
+                    badgeType = PairBadgeType.BANKER,
                     badgeRadiusPx = badgeRadiusPx,
                     badgeStrokeWidthPx = badgeStrokeWidthPx,
                     bankerColor = bankerColor,
@@ -338,9 +338,9 @@ fun PairSection(
 
         val titleMaxHPx = rowHPx // same row; height constraint = row height
 
-        val t1 = fitScale(bankerTitle, titleMaxWPx, titleMaxHPx, baseTitleStyle, titleMinScale)
+        val t1 = fitScale(naturalTitle, titleMaxWPx, titleMaxHPx, baseTitleStyle, titleMinScale)
         val t2 = fitScale(playerTitle, titleMaxWPx, titleMaxHPx, baseTitleStyle, titleMinScale)
-        val t3 = fitScale(naturalTitle, titleMaxWPx, titleMaxHPx, baseTitleStyle, titleMinScale)
+        val t3 = fitScale(bankerTitle, titleMaxWPx, titleMaxHPx, baseTitleStyle, titleMinScale)
 
         val unifiedTitleScale = min(1f, min(t1, min(t2, t3))).coerceIn(titleMinScale, 1f)
         val unifiedTitleStyle =
@@ -348,11 +348,12 @@ fun PairSection(
             else baseTitleStyle
 
         Column(modifier = Modifier.fillMaxSize()) {
+            // Always draw NATURAL row first; value is empty when showNatural=false.
             PairRowClassic(
                 modifier = Modifier.height(rowH),
-                title = bankerTitle,
-                valueText = bankerPairCount.toString(),
-                badgeType = PairBadgeType.BANKER,
+                title = naturalTitle,
+                valueText = if (showNatural) naturalCount.toString() else "",
+                badgeType = PairBadgeType.NATURAL,
                 titleStyle = unifiedTitleStyle,
                 valueStyle = baseValueStyle,
                 titleColor = titleColor,
@@ -396,12 +397,11 @@ fun PairSection(
                 fitValueScale = { text, w, h -> fitScale(text, w, h, baseValueStyle, classicValueMinScale) },
             )
 
-            // ✅ always draw NATURAL row; value is empty when showNatural=false
             PairRowClassic(
                 modifier = Modifier.height(rowH),
-                title = naturalTitle,
-                valueText = if (showNatural) naturalCount.toString() else "",
-                badgeType = PairBadgeType.NATURAL,
+                title = bankerTitle,
+                valueText = bankerPairCount.toString(),
+                badgeType = PairBadgeType.BANKER,
                 titleStyle = unifiedTitleStyle,
                 valueStyle = baseValueStyle,
                 titleColor = titleColor,

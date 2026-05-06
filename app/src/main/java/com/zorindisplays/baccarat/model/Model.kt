@@ -104,18 +104,18 @@ data class Settings(
     val minBankerPlayerBet: Int = 10,
     val maxBankerPlayerBet: Int = 5000,
     val minTieBet: Int = 10,
-    val maxTieBet: Int = 1000,
+    val maxTieBet: Int = 50,
     val minPairBet: Int = 10,
-    val maxPairBet: Int = 500,
-    val maxTableDifferential: Int = 100000, // максимальный дифференциал
+    val maxPairBet: Int = 250,
+    val maxTableDifferential: Int = 25000, // максимальный дифференциал
 
-    val currency: Currency = Currency.EUR,
-    val currencyPosition: CurrencyPosition = CurrencyPosition.AFTER, // BEFORE, AFTER or TITLE
+    val currency: Currency = Currency.USD,
+    val currencyPosition: CurrencyPosition = CurrencyPosition.BEFORE, // BEFORE, AFTER or TITLE
 
     val showTableDifferential: Boolean = true, // показывать ли дифференциал на табло
     val showDisclaimer: Boolean = true, // показывать ли дисклеймер при запуске
 
-    val language: Language = Language.EN,
+    val language: Language = Language.ES,
     val useChineseSymbols: Boolean = false, // показывать ли китайские символы для результатов (天, 地, 和)
     val colorScheme: ColorScheme = ColorScheme.CLASSIC, // CLASSIC, IVORY, etc.
     val layout: UiLayout = UiLayout.MODERN, // CLASSIC, MODERN

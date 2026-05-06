@@ -212,9 +212,9 @@ fun PredictionSection(
     val tm = rememberTextMeasurer()
 
     val predictions = remember(results) {
-        val forBanker = predictAllLogical(results, Winner.BANKER)
         val forPlayer = predictAllLogical(results, Winner.PLAYER)
-        forBanker to forPlayer
+        val forBanker = predictAllLogical(results, Winner.BANKER)
+        forPlayer to forBanker
     }
 
     // design canvas size
@@ -622,17 +622,17 @@ fun PredictionSection(
             }
 
             // ===== Draw =====
-            val bankerLetter = s.bankerGlyph(useChineseSymbols)
             val playerLetter = s.playerGlyph(useChineseSymbols)
+            val bankerLetter = s.bankerGlyph(useChineseSymbols)
 
             if (premium) {
-                drawPremiumTopSquareWithCircleAndLetter(leftSquareTopLeft, bankerColor, bankerLetter)
-                drawPremiumTopSquareWithCircleAndLetter(rightSquareTopLeft, playerColor, playerLetter)
-                drawFabricRibbon(leftRibbonTopLeft, bankerColor, seed = 9001)
-                drawFabricRibbon(rightRibbonTopLeft, playerColor, seed = 9002)
+                drawPremiumTopSquareWithCircleAndLetter(leftSquareTopLeft, playerColor, playerLetter)
+                drawPremiumTopSquareWithCircleAndLetter(rightSquareTopLeft, bankerColor, bankerLetter)
+                drawFabricRibbon(leftRibbonTopLeft, playerColor, seed = 9001)
+                drawFabricRibbon(rightRibbonTopLeft, bankerColor, seed = 9002)
             } else {
-                drawPath(ribbonPath(leftRibbonTopLeft), color = bankerColor)
-                drawPath(ribbonPath(rightRibbonTopLeft), color = playerColor)
+                drawPath(ribbonPath(leftRibbonTopLeft), color = playerColor)
+                drawPath(ribbonPath(rightRibbonTopLeft), color = bankerColor)
             }
 
             // derived centers
@@ -648,20 +648,20 @@ fun PredictionSection(
                 DerivedRoadShape.COCKROACH
             )
 
-            val (bankerPred, playerPred) = predictions
-            val bankerList = listOf(bankerPred.bigEyeBoy, bankerPred.smallRoad, bankerPred.cockroach)
+            val (playerPred, bankerPred) = predictions
             val playerList = listOf(playerPred.bigEyeBoy, playerPred.smallRoad, playerPred.cockroach)
+            val bankerList = listOf(bankerPred.bigEyeBoy, bankerPred.smallRoad, bankerPred.cockroach)
 
             for (i in 0..2) {
                 val cy = centersYLocal.getOrNull(i) ?: continue
                 val shape = shapes[i]
 
-                bankerList.getOrNull(i)?.let { col ->
+                playerList.getOrNull(i)?.let { col ->
                     if (premium) drawPremiumPredictionTile(leftRibbonTopLeft, cy, col, shape)
                     else drawFlatPredictionSquare(leftRibbonTopLeft, cy, col, shape)
                 }
 
-                playerList.getOrNull(i)?.let { col ->
+                bankerList.getOrNull(i)?.let { col ->
                     if (premium) drawPremiumPredictionTile(rightRibbonTopLeft, cy, col, shape)
                     else drawFlatPredictionSquare(rightRibbonTopLeft, cy, col, shape)
                 }

@@ -9,9 +9,9 @@ object StringsEs : Strings {
 
     override val min = "MÍN"
     override val max = "MÁX"
-    override val bankerPlayer = "BANCA / PUNTO"
+    override val bankerPlayer = "PUNTO / BANCA"
     override val tie = "EMPATE"
-    override val pair = "PAR BANCA / PAR PUNTO"
+    override val pair = "PAR PUNTO / PAR BANCA"
 
     override val bankerPair = "PAR BANCA"
     override val playerPair = "PAR PUNTO"

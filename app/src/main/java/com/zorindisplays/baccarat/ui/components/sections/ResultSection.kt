@@ -56,15 +56,32 @@ fun ResultSection(
     val valueStyle = BaccaratTheme.typography.resultValue.copy(color = valueColor)
 
     if (layout == UiLayout.MODERN) {
-        // --- MODERN: 3 columns, like before ---
+        // --- MODERN: 3 columns ---
         Row(
             modifier = modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ModernResultSlot(
+                title = playerTitle,
+                score = playerScore,
+                result = BeadResult.PLAYER,
+                alignment = Alignment.CenterStart,
+                beadSizePx = beadCellSizePx,
+                gapPx = iconTextGapPx,
+                titleStyle = titleStyle,
+                valueStyle = valueStyle,
+                useChineseSymbols = useChineseSymbols,
+                markDiameterRatio = markDiameterRatio,
+                markStrokeRatio = markStrokeRatio,
+                markTextRatio = markTextRatio,
+                markTextYOffsetRatio = markTextYOffsetRatio,
+            )
+
+            ModernResultSlot(
                 title = bankerTitle,
                 score = bankerScore,
                 result = BeadResult.BANKER,
+                alignment = Alignment.Center,
                 beadSizePx = beadCellSizePx,
                 gapPx = iconTextGapPx,
                 titleStyle = titleStyle,
@@ -80,21 +97,7 @@ fun ResultSection(
                 title = tieTitle,
                 score = tieScore,
                 result = BeadResult.TIE,
-                beadSizePx = beadCellSizePx,
-                gapPx = iconTextGapPx,
-                titleStyle = titleStyle,
-                valueStyle = valueStyle,
-                useChineseSymbols = useChineseSymbols,
-                markDiameterRatio = markDiameterRatio,
-                markStrokeRatio = markStrokeRatio,
-                markTextRatio = markTextRatio,
-                markTextYOffsetRatio = markTextYOffsetRatio,
-            )
-
-            ModernResultSlot(
-                title = playerTitle,
-                score = playerScore,
-                result = BeadResult.PLAYER,
+                alignment = Alignment.CenterEnd,
                 beadSizePx = beadCellSizePx,
                 gapPx = iconTextGapPx,
                 titleStyle = titleStyle,
@@ -163,12 +166,12 @@ fun ResultSection(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Top
         ) {
-            // порядок: BANKER, PLAYER, TIE
+            // order: PLAYER, BANKER, TIE
             ClassicResultRow(
                 modifier = Modifier.height(rowH),
-                title = bankerTitle,
-                scoreText = bankerScore.toString(),
-                result = BeadResult.BANKER,
+                title = playerTitle,
+                scoreText = playerScore.toString(),
+                result = BeadResult.PLAYER,
                 beadSizePx = classicBeadPx,
                 gapPx = classicGapPx,
                 titleStyle = titleStyle,
@@ -185,9 +188,9 @@ fun ResultSection(
 
             ClassicResultRow(
                 modifier = Modifier.height(rowH),
-                title = playerTitle,
-                scoreText = playerScore.toString(),
-                result = BeadResult.PLAYER,
+                title = bankerTitle,
+                scoreText = bankerScore.toString(),
+                result = BeadResult.BANKER,
                 beadSizePx = classicBeadPx,
                 gapPx = classicGapPx,
                 titleStyle = titleStyle,
@@ -229,6 +232,7 @@ private fun RowScope.ModernResultSlot(
     title: String,
     score: Int,
     result: BeadResult,
+    alignment: Alignment,
     beadSizePx: Float,
     gapPx: Float,
     titleStyle: TextStyle,
@@ -244,11 +248,7 @@ private fun RowScope.ModernResultSlot(
 
     Box(
         modifier = Modifier.weight(1f),
-        contentAlignment = when (result) {
-            BeadResult.BANKER -> Alignment.CenterStart
-            BeadResult.PLAYER -> Alignment.CenterEnd
-            else -> Alignment.Center
-        }
+        contentAlignment = alignment
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
 
