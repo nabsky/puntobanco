@@ -93,18 +93,18 @@ private fun modernSpec(): ScreenLayoutSpec {
 
 private fun classicSpec(): ScreenLayoutSpec {
     // Classic из SVG:
-    // bead=14, bigRoad=37, smallRoad=74.
+    // bead=14, bigRoad=37, bigEyeBoy=74.
     //
-    // Derived-пара (bigEye + cockroach) в SVG визуально одинаковой ширины,
+    // Нижняя derived-пара (smallRoad + cockroach) в SVG визуально одинаковой ширины,
     // но по факту ты перераспределил общую ширину 1850 так:
-    // bigEyeBoy = 38 колонок (38*25=950)
+    // smallRoad = 38 колонок (38*25=950)
     // cockroach = 36 колонок (36*25=900)
-    // Итого 950+900=1850 (то есть "big eye стал больше за счёт cockroach").
+    // Итого 950+900=1850.
 
     val beadRect = Rect(Offset(35f, 20f), Size(910f, 390f))
     val bigRoadRect = Rect(Offset(35f, 430f), Size(1850f, 300f))
-    val smallRoadRect = Rect(Offset(35f, 740f), Size(1850f, 150f))
-    val bigEyeRect = Rect(Offset(35f, 900f), Size(925f, 150f))
+    val bigEyeRect = Rect(Offset(35f, 740f), Size(1850f, 150f))
+    val smallRoadRect = Rect(Offset(35f, 900f), Size(925f, 150f))
     val cockroachRect = Rect(Offset(960f, 900f), Size(925f, 150f))
 
     val bigItemRect = Rect(Offset(640f, 220f), Size(640f, 640f))
@@ -119,17 +119,18 @@ private fun classicSpec(): ScreenLayoutSpec {
         overflowShift = OverflowShift.COLUMN
     )
 
-    // Derived pair (bigEye + cockroach) — считаем центры от общего левого края группы
+    // Derived pair (smallRoad + cockroach) — считаем центры от общего левого края группы
     val derivedCell = 25f
-    val bigEyeCols = 38
+    val bigEyeCols = 74
     val cockroachCols = 36
 
-    val derivedGroupLeft = bigEyeRect.left // общий левый край пары (как в SVG)
-    val bigEyeGridW = bigEyeCols * derivedCell          // 950
+    val derivedGroupLeft = smallRoadRect.left // общий левый край пары (как в SVG)
+    val smallRoadCols = 38
+    val smallRoadGridW = smallRoadCols * derivedCell    // 950
     val cockroachGridW = cockroachCols * derivedCell    // 900
 
-    val bigEyeCenterX = derivedGroupLeft + bigEyeGridW / 2f
-    val cockroachCenterX = derivedGroupLeft + bigEyeGridW + cockroachGridW / 2f
+    val smallRoadCenterX = derivedGroupLeft + smallRoadGridW / 2f
+    val cockroachCenterX = derivedGroupLeft + smallRoadGridW + cockroachGridW / 2f
 
     return ScreenLayoutSpec(
         layout = UiLayout.CLASSIC,
@@ -142,16 +143,16 @@ private fun classicSpec(): ScreenLayoutSpec {
             ),
             beadRoad = beadSpec,
             bigEyeBoy = DerivedRoadSpec(
-                centerX = bigEyeCenterX,
-                topY = bigEyeRect.top, // 900
+                centerX = bigEyeRect.left + bigEyeRect.width / 2f, // 960
+                topY = bigEyeRect.top, // 740
                 cellSize = derivedCell,
                 colCount = bigEyeCols
             ),
             smallRoad = DerivedRoadSpec(
-                centerX = smallRoadRect.left + smallRoadRect.width / 2f, // 960
-                topY = smallRoadRect.top,                                 // 740
-                cellSize = 25f,
-                colCount = 74
+                centerX = smallRoadCenterX,
+                topY = smallRoadRect.top, // 900
+                cellSize = derivedCell,
+                colCount = smallRoadCols
             ),
             cockroach = DerivedRoadSpec(
                 centerX = cockroachCenterX,
